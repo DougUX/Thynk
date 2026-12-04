@@ -1,0 +1,79 @@
+# THYNK Website — Project Guide for Claude
+
+## Overview
+Official website for **THYNK** (`https://www.thynk.uk`), a multidisciplinary creative and product design studio (London · International).
+
+- **Project root**: `/Users/doug/Business/ThYnk/ThynkSite`
+- **Stack**: Next.js 13.5.6 (App Router), React 18, TypeScript, Tailwind CSS 3.3.5, Framer Motion 11
+- **Export mode**: Static export (`output: 'export'`, `trailingSlash: true`) → builds into `out/`
+- **Hosting**: LiteSpeed shared hosting (`thynk.uk`) deployed via `lftp`
+
+---
+
+## Critical Project Rules
+1. **Client component header**: Always put `// @ts-nocheck` on line 1 and `'use client';` on line 2 of all client components.
+2. **Imports**: Do **not** use `@/` path aliases — use relative paths only (`../components/...`, `../../data/projects`).
+3. **Tailwind CSS v3.3.5**: The default opacity scale here is 0/5/10/20/25/30/40/50/60/70/75/80/90/95/100 only. `tailwind.config.js` extends it with 8/15/35/45/55/65/85 (and durations 250/400). Any other step (e.g. `/12`, `/6`) silently outputs no CSS — add it to the config or use brackets (`/[0.12]`). Use `thynkGreen` tokens, not `[#03FFD1]`. Smallest text is `text-[10px]`; body/caption text on black should be `text-white/50` or brighter (WCAG AA).
+4. **Deployment safety**: Never delete the remote `/demo/` directory on FTP (`--exclude=^demo/`), and use `--parallel=3` in `lftp`.
+5. **Custom project routes**: `src/app/work/[slug]/page.tsx` excludes `['velvora', 'valoire']` in `generateStaticParams` because they have bespoke pages at `src/app/work/velvora/page.tsx` and `src/app/work/valoire/page.tsx`.
+
+---
+
+## Brand System
+- **Background**: `#000000`
+- **Accent (thynkGreen)**: `#03FFD1`
+- **Primary font**: `Futura` (`font-futura`)
+- **Logo wordmark font**: Google Fonts `Syncopate` Bold (`700`), uppercase, `0.2em` (200) letter spacing — loaded in `src/app/layout.tsx`
+- **Logo component**: `src/components/ThynkLogo.tsx` uses `/assets/brand/thynk-logo.jpg` with a self-contained SVG `feColorMatrix` luma-to-alpha key (transparent chrome on any background).
+
+---
+
+## Key Pages & Components
+
+### Layout & Chrome
+- `src/app/layout.tsx` — Root layout, Google Fonts `Syncopate:wght@400;700`, `PageLoader`, `Cursor`, `SiteHeader` (no water-ripple cursor filter).
+- `src/components/PageLoader.tsx` — Full-screen (`100vw × 100dvh`) intro loader playing `/Thynk-Lab-Videos/loader.mp4` once (`object-cover`), extracting the final-frame transparent teal `#03FFD1` T via canvas, fading in `"THYNK"` (`Syncopate 700`, `0.2em`), then docking both elements in a 650 ms eased transition to `[data-header-mark]` and `[data-header-wordmark]` in `SiteHeader`.
+- `src/components/SiteHeader.tsx` — Fixed top header (`ThynkLogo` + `[ Contact ]` + `[ Menu ]` full-screen drawer) synchronized with `PageLoader` handoff events (`thynk-loader-start`, `thynk-loader-reveal-header`).
+- `src/components/Cursor.tsx` — Custom `#03FFD1` circular reticle (`data-cursor="view" | "play" | "drag" | "next"`).
+
+### Homepage (`/`)
+- `src/app/page.tsx` — `<Hero />` + `<LogoMarquee />`.
+- `src/components/Hero.tsx`:
+  - Dual-layer `<video>` (`videoA` + `videoB`) playing `/Thynk-Lab-Videos/home.mp4?v=2` (chandelier ballroom awards clip) with a 1.2s smoothstep optical crossfade loop (no visible loop cut).
+  - Relative horizontal mouse scrubbing inside the hero (`pointermove` anchors to current frame on first move — zero jump; scrubs forward right / backward left via RAF + `seeked` retention; resumes smoothly after 300 ms idle or immediately on `pointerleave`).
+  - Left-aligned column (`WE TH×YNK / BEYOND / THE OBVIOUS.` at `4.6vw`, intro copy, `Start a Project →`) leaving both 2015 & 2016 Luxury Packaging Awards trophies on the right unobstructed.
+
+### Work (`/work` & `/work/[slug]`)
+- `src/data/projects.ts` — 17 projects (13 with full photography/video: `VELVORA`, `VALOIRE`, `LUMORA`, `McLAREN W1`, `MAYFAIR AMBER`, `SOLARIS`, `LUMIÈRE DE PARIS`, `DAWN KISS`, `VEILED MUSE`, `LUMÉRA`, `SCULPTURA`, `NUIT DE PARIS`, `ARCHE`, plus 4 digital/brand archive cases).
+- `src/components/work/WorkGrid.tsx` — Smooth native-scrolling editorial portfolio with category filters, Grid/List toggle, dual-image hover reveals (`secondaryImage`), video hover previews, and full-screen lightbox (`⤢`).
+- `src/app/work/[slug]/page.tsx` — Dynamic case study page rendering real product photography via `ProjectHeroImage`, `TwoImageGrid`, and `FullWidthMedia`.
+
+### Studio (`/studio`)
+- `src/app/studio/page.tsx` — Main hero visual uses `/assets/studio/refined-champagne-perfume-box.png`, plus `AboutScreenForm` (`lumora-gold.jpg` + `mclaren-w1.jpg`), `dawn-kiss.jpg`, and `valoire-sketch.webp`.
+
+### Lab (`/lab`)
+- `src/app/lab/page.tsx` — Server Component that reads `public/assets/lab/gallery/` and `public/assets/lab/line-to-form/` via `fs.readdirSync` at build time.
+- `src/components/lab/LabLineToForm.tsx` — 7-step `FROM A LINE TO A FORM.` horizontal progression rail (`01 · Rough Pencil Sketch` → `07 · Alternative Form Study`) with lightbox.
+- `src/components/lab/LabSketchWall.tsx` — Responsive masonry archive displaying all synced Lab images with click-to-inspect lightbox.
+
+### Contact (`/contact`)
+- `src/app/contact/page.tsx` — Delivers inquiries to `hi2doug@gmail.com` via FormSubmit AJAX (`https://formsubmit.co/ajax/hi2doug@gmail.com`) as primary (DKIM/SPF authenticated) with `/api-contact.php` (`public/api-contact.php`) as server-side PHP fallback.
+
+---
+
+## Asset Folders & Deployment
+Source media folders on this Mac:
+- `/Users/doug/Business/ThYnk/ThYnk-Lab-Images` → synced into `public/assets/lab/gallery/` and `public/assets/lab/line-to-form/`
+- `/Users/doug/Business/ThYnk/Thynk-Lab-Videos` (`home.mp4`, `loader.mp4`) → synced into `public/Thynk-Lab-Videos/`
+
+### Build & Deploy
+Run the existing sync, build, and FTP deploy script:
+```bash
+bash /Users/doug/Business/ThYnk/ThynkSite/sync-and-deploy.sh
+```
+Or build locally:
+```bash
+cd /Users/doug/Business/ThYnk/ThynkSite
+npm run dev       # local preview on http://localhost:3000
+npm run build     # generates static export in out/
+```

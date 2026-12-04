@@ -1,0 +1,271 @@
+// @ts-nocheck
+'use client';
+import { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
+import ThynkLogo from './ThynkLogo';
+
+const EASE = [0.16, 1, 0.3, 1];
+const EASE_SHARP = [0.76, 0, 0.24, 1];
+
+const NAV_ITEMS = [
+  { label: 'Work',    href: '/work'    },
+  { label: 'Studio',  href: '/studio'  },
+  { label: 'Lab',     href: '/lab'     },
+  { label: 'Contact', href: '/contact' },
+];
+
+/* ────────────────────────────────────────────────────────────────────
+   RollText  — produx-style hover: top text rolls up, bottom (green)
+   rolls in from below — letter by letter
+──────────────────────────────────────────────────────────────────── */
+function RollText({ text, hoverColor = '#03FFD1' }: { text: string; hoverColor?: string }) {
+  return (
+    <span className="inline-flex">
+      <span className="sr-only">{text}</span>
+      {text.split('').map((ch, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className="relative inline-block overflow-hidden"
+          style={{ marginRight: ch === ' ' ? '0.25em' : undefined }}
+        >
+          {/* Top layer — visible at rest, slides UP on hover */}
+          <span
+            className="block transition-transform"
+            style={{
+              transitionDuration: '400ms',
+              transitionTimingFunction: 'cubic-bezier(0.76,0,0.24,1)',
+              transitionDelay: `${i * 18}ms`,
+            }}
+            data-roll-top=""
+          >
+            {ch === ' ' ? '\u00A0' : ch}
+          </span>
+
+          {/* Bottom layer — hidden below, rolls UP to replace on hover */}
+          <span
+            className="absolute inset-0 block translate-y-full transition-transform"
+            style={{
+              color: hoverColor,
+              transitionDuration: '400ms',
+              transitionTimingFunction: 'cubic-bezier(0.76,0,0.24,1)',
+              transitionDelay: `${i * 18}ms`,
+            }}
+            data-roll-bottom=""
+          >
+            {ch === ' ' ? '\u00A0' : ch}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/* CSS injected once to make group-hover work on the roll layers */
+const rollCSS = `
+  .nav-roll-item:hover [data-roll-top] { transform: translateY(-100%); }
+  .nav-roll-item:hover [data-roll-bottom] { transform: translateY(0); }
+  .nav-roll-item:focus-visible [data-roll-top] { transform: translateY(-100%); }
+  .nav-roll-item:focus-visible [data-roll-bottom] { transform: translateY(0); }
+  @media (prefers-reduced-motion: reduce) {
+    [data-roll-top], [data-roll-bottom] { transition-duration: 0ms !important; transition-delay: 0ms !important; }
+  }
+`;
+
+export default function SiteHeader() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [brandHidden, setBrandHidden] = useState(true);
+  const close = () => setMenuOpen(false);
+  const closeBtnRef = useRef(null);
+  const menuBtnRef = useRef(null);
+
+  /* Menu open: lock page scroll, Escape closes, focus moves into the menu
+     and returns to the [ Menu ] button when it closes. */
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false); };
+    window.addEventListener('keydown', onKey);
+    const t = setTimeout(() => closeBtnRef.current?.focus(), 50);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+      clearTimeout(t);
+      menuBtnRef.current?.focus();
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.__thynkLoaderDone) {
+      setBrandHidden(false);
+    }
+    const onHide = () => setBrandHidden(true);
+    const onReveal = () => setBrandHidden(false);
+    window.addEventListener('thynk-loader-start', onHide);
+    window.addEventListener('thynk-loader-reveal-header', onReveal);
+    return () => {
+      window.removeEventListener('thynk-loader-start', onHide);
+      window.removeEventListener('thynk-loader-reveal-header', onReveal);
+    };
+  }, []);
+
+  return (
+    <>
+      <style>{rollCSS}</style>
+
+      {/* ── Header bar ── */}
+      <header
+        className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 md:px-14 py-5"
+        style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.95) 60%, transparent)' }}
+      >
+        {/* Logo — sculptural metallic T/Y emblem + tracked THYNK wordmark */}
+        <span
+          data-lens="logo"
+          style={{
+            opacity: brandHidden ? 0 : 1,
+            transition: 'opacity 140ms ease-out',
+          }}
+        >
+          <Link href="/" aria-label="THYNK Home" className="inline-flex items-center">
+            <ThynkLogo variant="horizontal" glow headerBrand />
+          </Link>
+        </span>
+
+        <div className="flex items-center gap-6 md:gap-8">
+          <span data-lens="nav">
+            <Link
+              href="/contact"
+              className="font-futura text-[13px] md:text-[14px] tracking-[0.25em] uppercase text-white/80 hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thynkGreen rounded"
+            >
+              [ Contact ]
+            </Link>
+          </span>
+          <span data-lens="nav">
+            <button
+              ref={menuBtnRef}
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={menuOpen}
+              aria-controls="site-menu"
+              className="font-futura text-[13px] md:text-[14px] tracking-[0.25em] uppercase text-white/80 hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thynkGreen rounded"
+            >
+              [ Menu ]
+            </button>
+          </span>
+        </div>
+      </header>
+
+      {/* ── Full-screen menu overlay ── */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            id="site-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site navigation"
+            className="fixed inset-0 z-[200] bg-black flex flex-col justify-between px-8 md:px-14 pt-5 pb-8 overflow-hidden"
+            initial={{ clipPath: 'polygon(0 0, 100% 0, 100% 0, 0 0)' }}
+            animate={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)' }}
+            exit={{ clipPath: 'polygon(0 0, 100% 0, 100% 0, 0 0)' }}
+            transition={{ duration: 0.72, ease: EASE }}
+          >
+
+            {/* Top: logo + close */}
+            <div className="relative z-10 flex items-center justify-between">
+              <Link href="/" onClick={close} aria-label="THYNK Home" className="inline-flex items-center">
+                <ThynkLogo variant="horizontal" glow />
+              </Link>
+
+              <motion.button
+                ref={closeBtnRef}
+                onClick={close}
+                aria-label="Close navigation menu"
+                className="nav-roll-item font-futura text-[13px] tracking-[0.25em] uppercase text-white/70 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thynkGreen rounded"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.35 }}
+              >
+                <RollText text="[ Close ]" hoverColor="#03FFD1" />
+              </motion.button>
+            </div>
+
+            {/* ── Nav links — rise from below on open + roll on hover ── */}
+            <nav className="flex flex-col gap-2 md:gap-3 mt-auto mb-auto">
+              {NAV_ITEMS.map(({ label, href }, i) => (
+                <div key={label} style={{ overflow: 'hidden' }}>
+                  <motion.div
+                    initial={{ y: '110%' }}
+                    animate={{ y: 0 }}
+                    exit={{ y: '110%' }}
+                    transition={{ duration: 0.65, delay: 0.22 + i * 0.08, ease: EASE }}
+                  >
+                    <Link
+                      href={href}
+                      onClick={close}
+                      className="nav-roll-item group flex items-baseline gap-4 md:gap-6 w-fit"
+                    >
+                      {/* Index number */}
+                      <span
+                        className="font-futura text-[12px] tracking-[0.3em] text-white/50 flex-shrink-0 leading-none pb-1"
+                      >
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+
+                      {/* Roll text — letter by letter */}
+                      <span
+                        className="font-futura font-bold text-white leading-none tracking-tight"
+                        style={{ fontSize: 'clamp(3rem, 9vw, 10rem)' }}
+                      >
+                        <RollText text={label} />
+                      </span>
+                    </Link>
+                  </motion.div>
+                </div>
+              ))}
+            </nav>
+
+            {/* ── Bottom strip ── */}
+            <motion.div
+              className="flex items-end justify-between pt-6 border-t border-white/8"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ delay: 0.6, duration: 0.4 }}
+            >
+              <div className="flex flex-col gap-1">
+                <p className="font-futura text-[12px] tracking-[0.3em] uppercase text-white/55">
+                  THYNK Studio
+                </p>
+                <p className="font-futura text-[12px] tracking-[0.3em] uppercase text-white/40">
+                  London · International
+                </p>
+              </div>
+
+              <div className="flex items-center gap-5">
+                {['Instagram', 'LinkedIn', 'X'].map(s => (
+                  <span
+                    key={s}
+                    className="nav-roll-item font-futura text-[12px] tracking-[0.3em] uppercase text-white/50 cursor-pointer"
+                  >
+                    <RollText text={s} hoverColor="rgba(255,255,255,0.9)" />
+                  </span>
+                ))}
+              </div>
+
+              <p className="font-futura text-[12px] tracking-[0.3em] uppercase text-white/45">
+                © 2026
+              </p>
+            </motion.div>
+
+            {/* Subtle metallic monogram watermark inside full-screen menu */}
+            <div className="pointer-events-none absolute right-[8%] top-1/2 -translate-y-1/2 opacity-[0.07] hidden md:block scale-[2.6]">
+              <ThynkLogo variant="mark" size="xl" />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

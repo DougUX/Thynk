@@ -1,0 +1,127 @@
+import { notFound } from 'next/navigation';
+import { getProject, getNextProject, projects } from '../../../data/projects';
+
+import BackButton from '../../../components/BackButton';
+import ProjectHero from '../../../components/work/ProjectHero';
+import ProjectHeroImage from '../../../components/work/ProjectHeroImage';
+import ProjectIntro from '../../../components/work/ProjectIntro';
+import TwoImageGrid from '../../../components/work/TwoImageGrid';
+import LargeStatement from '../../../components/work/LargeStatement';
+import FullWidthMedia from '../../../components/work/FullWidthMedia';
+import ProjectOutcome from '../../../components/work/ProjectOutcome';
+import ProjectInformation from '../../../components/work/ProjectInformation';
+import ProjectQuote from '../../../components/work/ProjectQuote';
+import SeeMoreProjects from '../../../components/work/SeeMoreProjects';
+import NextProject from '../../../components/work/NextProject';
+
+export async function generateStaticParams() {
+  // Exclude slugs that have their own custom page at /work/[slug]/page.tsx
+  const CUSTOM_PAGES = ['velvora', 'valoire'];
+  return projects.filter((p) => !CUSTOM_PAGES.includes(p.slug)).map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({ params }: { params: { slug: string } }) {
+  const project = getProject(params.slug);
+  if (!project) return {};
+  return {
+    title: `${project.name} — THYNK`,
+    description: project.tagline,
+  };
+}
+
+export default function ProjectPage({ params }: { params: { slug: string } }) {
+  const project = getProject(params.slug);
+  if (!project) notFound();
+
+  const nextProject = getNextProject(params.slug);
+
+  // Build "see more" list: the next 2 projects with imagery after this one
+  // (wrapping round), skipping the one already shown as "Next Project".
+  const idx = projects.findIndex((p) => p.slug === params.slug);
+  const seeMore = [...projects.slice(idx + 1), ...projects.slice(0, idx)]
+    .filter((p) => p.image && p.slug !== nextProject?.slug)
+    .slice(0, 2)
+    .map((p) => ({
+      slug: p.slug,
+      name: p.name,
+      disciplines: p.disciplines,
+      label: `${p.name} — project overview visual`,
+      image: p.image,
+    }));
+
+  return (
+    <main className="bg-black min-h-screen">
+      <BackButton href="/work" />
+      {/* 1. Hero typography */}
+      <ProjectHero
+        name={project.name}
+        tagline={project.tagline}
+        disciplines={project.disciplines}
+        year={project.year}
+      />
+
+      {/* 2. Hero image with subtle scroll parallax */}
+      <ProjectHeroImage
+        label={`${project.name} — hero visual`}
+        src={project.image}
+        height="85vh"
+      />
+
+      {/* 3. Design direction intro */}
+      <ProjectIntro
+        directionTitle={project.directionTitle}
+        directionCopy={project.directionCopy}
+      />
+
+      {/* 4. Dual view comparison (shown when project has paired photography) */}
+      {project.image && project.secondaryImage && (
+        <TwoImageGrid
+          labelA={`${project.name} — primary study`}
+          labelB={`${project.name} — ${project.hoverLabel || 'detail view'}`}
+          srcA={project.image}
+          srcB={project.secondaryImage}
+        />
+      )}
+
+      {/* 5. Large editorial statement */}
+      <LargeStatement text={project.largeStatement} />
+
+      {/* 6. Full-width studio showcase */}
+      {project.image && (
+        <FullWidthMedia
+          label={`${project.name} — studio study`}
+          src={project.secondaryImage || project.image}
+          height="82vh"
+        />
+      )}
+
+      {/* 7. Project outcome statement */}
+      <ProjectOutcome outcome={project.outcome} />
+
+      {/* 8. Project information grid */}
+      <ProjectInformation
+        name={project.name}
+        year={project.year}
+        disciplines={project.disciplines}
+        services={project.services}
+        industry={project.industry}
+      />
+
+      {/* 9. Quote (if exists) */}
+      {project.quote && <ProjectQuote quote={project.quote} />}
+
+      {/* 10. See more projects */}
+      <SeeMoreProjects projects={seeMore} />
+
+      {/* 11. Next project full-width banner */}
+      {nextProject && (
+        <NextProject
+          slug={nextProject.slug}
+          name={nextProject.name}
+          label={`${nextProject.name} — next project preview`}
+          image={nextProject.image}
+        />
+      )}
+    </main>
+  );
+}

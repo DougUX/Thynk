@@ -1,0 +1,174 @@
+/* Base dark palette */
+:root {
+  --color-bg: #0a0a0a;          /* near‑black */
+  --color-primary: #c0a080;    /* restrained bronze */
+  --color-accent: #d4af37;     /* antique gold */
+  --color-highlight: #e5d8b3;  /* champagne metallic */
+  --color-text: #f0f0f0;       /* off‑white for contrast */
+  --cursor-size: 8px;
+}
+
+/* Global resets */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html, body {
+  height: 100%;
+  overflow-x: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  scroll-behavior: smooth; /* fallback */
+}
+
+/* Minimal custom cursor */
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--cursor-size);
+  height: var(--cursor-size);
+  background: var(--color-primary);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease-out, background 0.2s;
+  z-index: 9999;
+}
+body:hover .cursor {
+  background: var(--color-accent);
+}
+
+/* Top navigation */
+.top-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 2rem;
+  font-size: 0.9rem;
+  opacity: 0.8;
+  backdrop-filter: blur(4px);
+  background: rgba(10,10,10,0.3);
+  z-index: 1000;
+}
+.top-nav .nav-left {
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.top-nav .nav-right {
+  list-style: none;
+  display: flex;
+  gap: 1.5rem;
+}
+.top-nav .nav-right li a {
+  color: var(--color-text);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.top-nav .nav-right li a:hover {
+  color: var(--color-primary);
+}
+
+/* Thin progress bar */
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: var(--color-primary);
+  width: 0%;
+  z-index: 1001;
+}
+
+/* Section layout */
+.section {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5vh 2rem;
+  position: relative;
+}
+.hero {
+  flex-direction: column;
+  text-align: center;
+}
+.hero-title {
+  font-size: 4rem;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  margin-bottom: 1rem;
+  opacity: 0;
+}
+.hero-subtitle {
+  font-size: 1.5rem;
+  opacity: 0;
+}
+
+/* Sculpture image stack */
+.image-stack {
+  position: relative;
+  width: 80vw;
+  max-width: 800px;
+  height: 80vh;
+  overflow: hidden;
+}
+.image-stack img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transform: scale(1.02);
+}
+
+/* Video section */
+.video-section {
+  position: relative;
+  height: 100vh;
+}
+.story-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Simple heading styles for other sections */
+section h2 {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+  opacity: 0;
+}
+section p {
+  max-width: 600px;
+  text-align: center;
+  opacity: 0;
+}
+
+/* Utility classes for reveal animations */
+.fade-in {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+/* Hide scrollbars for a clean look */
+body::-webkit-scrollbar {
+  display: none;
+}
+
+/* Media queries – keep typography readable */
+@media (max-width: 768px) {
+  .hero-title {font-size: 2.5rem;}
+  .hero-subtitle {font-size: 1.2rem;}
+}

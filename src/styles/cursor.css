@@ -1,0 +1,44 @@
+/* Custom cursor */
+.custom-cursor {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #03FFD1; /* THYNK green */
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: difference; /* makes it visible on dark backgrounds */
+  transition: all 0.15s ease-out;
+  z-index: 9999;
+}
+
+.custom-cursor.default {
+  background: transparent;
+}
+
+.custom-cursor.view,
+.custom-cursor.play,
+.custom-cursor.drag,
+.custom-cursor.next {
+  background: #03FFD1;
+  border-color: #03FFD1;
+}
+
+.cursor-label {
+  position: absolute;
+  top: 28px; /* below cursor */
+  left: 50%;
+  transform: translateX(-50%);
+  color: #03FFD1;
+  font-size: 0.75rem;
+  font-family: Futura, system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Hide native cursor on non‑touch devices */
+@media (hover: hover) and (pointer: fine) {
+  body {
+    cursor: none;
+  }
+}

@@ -1,0 +1,34 @@
+import './globals.css';
+import { Cursor } from '../components/Cursor';
+import SiteHeader from '../components/SiteHeader';
+import PageLoader from '../components/PageLoader';
+import MotionProvider from '../components/MotionProvider';
+
+export const metadata = {
+  title: 'THYNK — Multidisciplinary Creative & Product Design Studio',
+  description: 'Beyond the obvious. Screen. Form. Intelligence.',
+  viewport: 'width=device-width,initial-scale=1',
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className="bg-black text-white antialiased">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&display=swap"
+        />
+      </head>
+      <body className="relative overflow-x-hidden">
+        <MotionProvider>
+          <PageLoader />
+          <Cursor />
+          <SiteHeader />
+          {children}
+        </MotionProvider>
+      </body>
+    </html>
+  );
+}

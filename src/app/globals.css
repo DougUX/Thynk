@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ────────────────────────────────────────────────
+   TYPOGRAPHY
+──────────────────────────────────────────────── */
+html, body {
+  font-family: 'Futura', 'Century Gothic', system-ui, sans-serif;
+  background: #000;
+  color: #fff;
+  line-height: 1.6;
+}
+
+/* ────────────────────────────────────────────────
+   FOCUS — keyboard navigation visible, mouse hidden
+──────────────────────────────────────────────── */
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid #03FFD1;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #03FFD1;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* ────────────────────────────────────────────────
+   CUSTOM CURSOR
+──────────────────────────────────────────────── */
+@media (hover: hover) and (pointer: fine) {
+  body { cursor: none; }
+}
+
+.custom-cursor {
+  position: fixed;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid #03FFD1;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 9999;
+  transition: width 0.2s ease, height 0.2s ease, background 0.2s ease;
+}
+
+.custom-cursor.view,
+.custom-cursor.play,
+.custom-cursor.drag,
+.custom-cursor.next {
+  width: 64px;
+  height: 64px;
+  background: rgba(3, 255, 209, 0.08);
+  border-color: #03FFD1;
+}
+
+.cursor-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #03FFD1;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  font-family: 'Futura', 'Century Gothic', system-ui, sans-serif;
+  font-weight: 600;
+}
+
+/* ────────────────────────────────────────────────
+   REDUCED MOTION — stop looping/decorative CSS motion
+──────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-marquee,
+  .animate-marquee-slow { animation: none !important; }
+}
