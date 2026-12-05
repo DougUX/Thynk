@@ -6,6 +6,11 @@ import { motion, useInView } from 'framer-motion';
 
 const EASE = [0.16, 1, 0.3, 1];
 
+// Where the PHP mailer lives. On Vercel, set NEXT_PUBLIC_CONTACT_ENDPOINT to
+// https://mailer.thynk.uk/api-contact.php (the cPanel host keeps running PHP).
+// FTP builds leave it unset and post to the same-origin file.
+const CONTACT_ENDPOINT = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || '/api-contact.php';
+
 const SERVICES = [
   'Product Design',
   'Digital / UX',
@@ -130,11 +135,11 @@ export default function ContactPage() {
       setSelected([]);
     };
 
-    // 1. Primary: PHP mailer on thynk.uk. Sends the themed "Message from THYNK"
+    // 1. Primary: PHP mailer on the cPanel host. Sends the themed "Message from THYNK"
     //    email to the studio and a confirmation email to the visitor.
     let serverError = '';
     try {
-      const res = await fetch('/api-contact.php', {
+      const res = await fetch(CONTACT_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(payload),

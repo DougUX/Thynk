@@ -12,6 +12,25 @@
  */
 header('Content-Type: application/json; charset=UTF-8');
 
+// CORS: the site itself is served by Vercel (www.thynk.uk), while this mailer
+// stays on the cPanel host at mailer.thynk.uk. Only THYNK's own origins may call it.
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$allowed = preg_match(
+  '#^https://((www\.)?thynk\.uk|thynk(-[a-z0-9-]+)?\.vercel\.app)$#i',
+  $origin
+);
+if ($allowed) {
+  header('Access-Control-Allow-Origin: ' . $origin);
+  header('Vary: Origin');
+  header('Access-Control-Allow-Methods: POST, OPTIONS');
+  header('Access-Control-Allow-Headers: Content-Type, Accept');
+  header('Access-Control-Max-Age: 86400');
+}
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+  http_response_code($allowed ? 204 : 403);
+  exit;
+}
+
 const STUDIO_INBOX = 'hi2doug@gmail.com';
 const FROM_ADDRESS = 'hi2doug@thynk.uk';
 const FROM_NAME    = 'THYNK Studio';
