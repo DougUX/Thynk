@@ -6,6 +6,46 @@ import { motion, AnimatePresence } from 'framer-motion';
 import ThynkLogo from './ThynkLogo';
 
 const EASE = [0.16, 1, 0.3, 1];
+
+/* Brutalist menu glyph: two thick square bars instead of the usual three lines.
+   Closed: a long bar over a short right-aligned one; on hover the short bar
+   stretches and turns teal. Open: the bars snap into a red X (teal on hover).
+   Hover state comes from the parent button's whileHover="hover" variant. */
+const SNAP = { type: 'spring', stiffness: 520, damping: 30, mass: 0.7 };
+const GLYPH = {
+  closed: [
+    { rest: { y: -4, rotate: 0, width: 28, x: 0 }, hover: { y: -4, rotate: 0, width: 28, x: 0 } },
+    { rest: { y: 4, rotate: 0, width: 16, x: 12 }, hover: { y: 4, rotate: 0, width: 28, x: 0 } },
+  ],
+  open: [
+    { rest: { y: 0, rotate: 45, width: 28, x: 0 }, hover: { y: 0, rotate: 135, width: 28, x: 0 } },
+    { rest: { y: 0, rotate: -45, width: 28, x: 0 }, hover: { y: 0, rotate: 45, width: 28, x: 0 } },
+  ],
+};
+
+function MenuGlyph({ open = false }: { open?: boolean }) {
+  return (
+    <span aria-hidden="true" className="relative block w-7 h-5">
+      {[0, 1].map((i) => (
+        <motion.span
+          key={i}
+          className={`absolute left-0 top-1/2 -mt-[1.5px] h-[3px] transition-colors duration-200 ${
+            open
+              ? 'bg-thynkRed group-hover/menu:bg-thynkGreen'
+              : i === 1
+              ? 'bg-white group-hover/menu:bg-thynkGreen'
+              : 'bg-white'
+          }`}
+          variants={{
+            ...(open ? { from: GLYPH.closed[i].rest } : {}),
+            rest: { ...(open ? GLYPH.open : GLYPH.closed)[i].rest, transition: SNAP },
+            hover: { ...(open ? GLYPH.open : GLYPH.closed)[i].hover, transition: SNAP },
+          }}
+        />
+      ))}
+    </span>
+  );
+}
 const EASE_SHARP = [0.76, 0, 0.24, 1];
 
 const NAV_ITEMS = [
@@ -146,16 +186,19 @@ export default function SiteHeader() {
             </Link>
           </span>
           <span data-lens="nav">
-            <button
+            <motion.button
               ref={menuBtnRef}
+              initial="rest"
+              animate="rest"
+              whileHover="hover"
               onClick={() => setMenuOpen(true)}
               aria-label="Open navigation menu"
               aria-expanded={menuOpen}
               aria-controls="site-menu"
-              className="inline-flex items-center min-h-[44px] whitespace-nowrap font-futura text-[12px] sm:text-[13px] md:text-[14px] tracking-[0.1em] min-[375px]:tracking-[0.18em] sm:tracking-[0.25em] uppercase text-white/80 hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thynkGreen rounded"
+              className="group/menu inline-flex items-center justify-center w-11 h-11 -mr-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thynkGreen"
             >
-              [ Menu ]
-            </button>
+              <MenuGlyph />
+            </motion.button>
           </span>
         </div>
       </header>
@@ -185,12 +228,12 @@ export default function SiteHeader() {
                 ref={closeBtnRef}
                 onClick={close}
                 aria-label="Close navigation menu"
-                className="nav-roll-item font-futura text-[13px] tracking-[0.25em] uppercase text-white/70 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thynkGreen rounded"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.35 }}
+                initial="from"
+                animate="rest"
+                whileHover="hover"
+                className="group/menu inline-flex items-center justify-center w-11 h-11 -mr-2 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thynkGreen"
               >
-                <RollText text="[ Close ]" hoverColor="#03FFD1" />
+                <MenuGlyph open />
               </motion.button>
             </div>
 
