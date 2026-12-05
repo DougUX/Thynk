@@ -34,7 +34,7 @@ Official website for **THYNK** (`https://www.thynk.uk`), a multidisciplinary cre
 ### Layout & Chrome
 - `src/app/layout.tsx` — Root layout, Google Fonts `Syncopate:wght@400;700`, `PageLoader`, `Cursor`, `SiteHeader` (no water-ripple cursor filter).
 - `src/components/PageLoader.tsx` — Full-screen (`100vw × 100dvh`) intro loader playing `/Thynk-Lab-Videos/loader.mp4` once (`object-cover`), extracting the final-frame transparent teal `#03FFD1` T via canvas, fading in `"THYNK"` (`Syncopate 700`, `0.2em`), then docking both elements in a 650 ms eased transition to `[data-header-mark]` and `[data-header-wordmark]` in `SiteHeader`.
-- `src/components/SiteHeader.tsx` — Fixed top header (`ThynkLogo` + `[ Contact ]` + `[ Menu ]` full-screen drawer) synchronized with `PageLoader` handoff events (`thynk-loader-start`, `thynk-loader-reveal-header`).
+- `src/components/SiteHeader.tsx` — Fixed top header (`ThynkLogo` + `[ Contact ]` + two-bar menu glyph (`MenuGlyph`, snaps to a red X) opening a full-screen drawer) synchronized with `PageLoader` handoff events (`thynk-loader-start`, `thynk-loader-reveal-header`).
 - `src/components/Cursor.tsx` — Custom `#03FFD1` circular reticle (`data-cursor="view" | "play" | "drag" | "next"`).
 
 ### Homepage (`/`)
