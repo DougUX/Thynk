@@ -52,7 +52,7 @@ export default function AboutHero() {
           animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 60 }}
           transition={{ duration: 0.9, ease: EASE, delay: 0.35 }}
         >
-          PRODUCTS<span style={{ color: '#03FFD1' }}>.</span>
+          PRODUCTS<span className="text-thynkRed">.</span>
         </motion.span>
       </span>
 

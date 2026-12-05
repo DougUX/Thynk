@@ -75,7 +75,7 @@ export default function LabHero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, ease: EASE, delay: 0.35 }}
             >
-              BEGIN<span style={{ color: '#03FFD1' }}>.</span>
+              BEGIN<span className="text-thynkRed">.</span>
             </motion.span>
           </div>
         </h1>

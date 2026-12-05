@@ -34,7 +34,7 @@ export default function LabSketchbook({
         animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
         transition={{ duration: 0.7, ease: EASE, delay: 0 }}
       >
-        <span className="w-1.5 h-1.5 rounded-full bg-thynkGreen" />
+        <span className="w-1.5 h-1.5 bg-thynkRed" />
         <span>SKETCHBOOK</span>
       </motion.p>
 

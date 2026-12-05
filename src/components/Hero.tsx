@@ -433,8 +433,8 @@ export default function Hero() {
               WE TH<span className="relative inline-block">
                 <span className="opacity-30">I</span>
                 <span
-                  className="absolute inset-0 flex items-center justify-center font-bold"
-                  style={{ color: '#FF2D2D', fontSize: '0.9em', lineHeight: 1 }}
+                  className="absolute inset-0 flex items-center justify-center font-bold text-thynkRed"
+                  style={{ fontSize: '0.9em', lineHeight: 1 }}
                 >
                   ×
                 </span>
@@ -458,7 +458,7 @@ export default function Hero() {
               aria-hidden="true"
               className="block text-[10vw] sm:text-[7vw] md:text-[4.6vw] font-bold leading-[0.94] tracking-tight text-white uppercase"
             >
-              THE OBVIOUS<span style={{ color: '#03FFD1' }}>.</span>
+              THE OBVIOUS<span className="text-thynkRed">.</span>
             </motion.span>
           </h1>
 
