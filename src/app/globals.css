@@ -13,6 +13,24 @@ html, body {
 }
 
 /* ────────────────────────────────────────────────
+   MOBILE & TABLET
+──────────────────────────────────────────────── */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Full-height sections fit the visible area on phones, where 100vh
+   sits behind the browser's toolbar. */
+@supports (height: 100svh) {
+  .min-h-screen { min-height: 100svh; }
+  .h-screen { height: 100svh; }
+}
+
+/* ────────────────────────────────────────────────
    FOCUS — keyboard navigation visible, mouse hidden
 ──────────────────────────────────────────────── */
 :focus { outline: none; }

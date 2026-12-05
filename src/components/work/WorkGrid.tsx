@@ -299,7 +299,11 @@ function ProjectCard({ project, index, onQuickView }) {
                   : 'FILM'
                 : hovered
                 ? project.hoverLabel || 'ALTERNATE VIEW'
-                : '2 VIEWS · HOVER'}
+                : (
+                  <>
+                    2 VIEWS<span className="[@media(hover:none)]:hidden"> · HOVER</span>
+                  </>
+                )}
             </span>
           )}
 
@@ -582,12 +586,12 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
             {/* Studio Case Studies (non-photo digital / brand archive — clean editorial rows, zero grey placeholder boxes) */}
             {archiveProjects.length > 0 && (
               <div className={visualProjects.length > 0 ? 'mt-28 pt-16 border-t border-white/10' : ''}>
-                <div className="flex items-baseline justify-between mb-10">
+                <div className="flex items-baseline justify-between gap-4 mb-10">
                   <p className="flex items-center gap-2.5 font-futura text-[11px] tracking-[0.3em] uppercase text-white/45">
                     <span className="w-1.5 h-1.5 rounded-full bg-white/60" />
                     <span>Digital, Brand & AI Archive</span>
                   </p>
-                  <span className="font-futura text-[11px] tracking-[0.25em] text-white/50">
+                  <span className="shrink-0 font-futura text-[11px] tracking-[0.25em] text-white/50">
                     {String(archiveProjects.length).padStart(2, '0')} CASES
                   </span>
                 </div>

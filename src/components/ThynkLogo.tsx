@@ -145,7 +145,7 @@ export default function ThynkLogo({
 
   // Default: "horizontal" — sculpted chrome T/Y emblem + sleek wide-tracked THYNK wordmark
   return (
-    <span className={`group/logo inline-flex items-center gap-3.5 select-none ${className}`}>
+    <span className={`group/logo inline-flex items-center gap-2.5 sm:gap-3.5 select-none ${className}`}>
       <ChromeKeyFilter id={filterId} />
       <span
         data-header-mark={headerBrand ? 'true' : undefined}
@@ -180,7 +180,7 @@ export default function ThynkLogo({
 
       <span
         data-header-wordmark={headerBrand ? 'true' : undefined}
-        className="text-[14px] md:text-[16px] text-white/95 group-hover/logo:text-white transition-colors duration-300 uppercase leading-none"
+        className="text-[12px] min-[360px]:text-[14px] md:text-[16px] text-white/95 group-hover/logo:text-white transition-colors duration-300 uppercase leading-none"
         style={{
           fontFamily: "'Syncopate', sans-serif",
           fontWeight: 700,

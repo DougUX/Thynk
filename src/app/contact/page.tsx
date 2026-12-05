@@ -43,7 +43,7 @@ function Field({ label, type = 'text', name, value, onChange, required = true, m
   const filled = value.length > 0;
 
   const baseClass =
-    'w-full bg-transparent text-white font-futura outline-none border-b pb-3 pt-6 text-[15px] tracking-wide resize-none transition-colors duration-300';
+    'w-full bg-transparent text-white font-futura outline-none border-b pb-3 pt-6 text-base md:text-[15px] tracking-wide resize-none transition-colors duration-300';
   const borderColor = focused ? '#03FFD1' : 'rgba(255,255,255,0.2)';
 
   return (

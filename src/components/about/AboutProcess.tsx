@@ -30,21 +30,21 @@ function Step({
 }) {
   return (
     <motion.div
-      className={`flex md:flex-col items-center md:items-start pt-8 pb-8 md:pb-0 md:pt-10 gap-4 md:gap-0
-        ${!isLast ? 'border-b md:border-b-0 md:border-r border-white/10' : ''}
-        ${idx > 0 ? 'md:pl-8' : ''}
-        ${!isLast ? 'md:pr-8' : ''}
+      className={`flex lg:flex-col items-center lg:items-start pt-6 pb-6 md:pt-8 md:pb-8 lg:pb-0 lg:pt-10 gap-4 lg:gap-0 lg:flex-1 lg:min-w-0
+        ${!isLast ? 'border-b lg:border-b-0 lg:border-r border-white/10' : ''}
+        ${idx > 0 ? 'lg:pl-6 xl:pl-8' : ''}
+        ${!isLast ? 'lg:pr-6 xl:pr-8' : ''}
       `}
       initial={{ opacity: 0, y: 30 }}
       animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
       transition={{ duration: 0.9, ease: EASE, delay: 0.1 + idx * 0.08 }}
     >
-      <span className="text-white/50 font-futura text-[0.65rem] tracking-[0.3em] md:mb-4 w-6 md:w-auto shrink-0">
+      <span className="text-white/50 font-futura text-[0.65rem] tracking-[0.3em] lg:mb-4 w-6 lg:w-auto shrink-0">
         {String(idx + 1).padStart(2, '0')}
       </span>
       <span
         className="text-white font-futura font-bold tracking-tight leading-tight"
-        style={{ fontSize: 'clamp(0.85rem, 1.3vw, 1.4rem)' }}
+        style={{ fontSize: 'clamp(0.95rem, 1.3vw, 1.4rem)' }}
       >
         {step}
       </span>
@@ -72,7 +72,7 @@ export default function AboutProcess() {
       </motion.p>
 
       {/* Step sequence */}
-      <div className="flex flex-col md:flex-row md:items-stretch border-t border-white/10">
+      <div className="flex flex-col lg:flex-row lg:items-stretch border-t border-white/10">
         {steps.map((step, idx) => (
           <Step
             key={step}
