@@ -6,10 +6,11 @@ import { motion, useInView } from 'framer-motion';
 
 const EASE = [0.16, 1, 0.3, 1];
 
-// Where the PHP mailer lives. On Vercel, set NEXT_PUBLIC_CONTACT_ENDPOINT to
-// https://mailer.thynk.uk/api-contact.php (the cPanel host keeps running PHP).
-// FTP builds leave it unset and post to the same-origin file.
-const CONTACT_ENDPOINT = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || '/api-contact.php';
+// Where the PHP mailer lives: the cPanel host keeps running PHP at
+// mailer.thynk.uk, since Vercel can't. NEXT_PUBLIC_CONTACT_ENDPOINT can
+// override it (for example for a local test).
+const CONTACT_ENDPOINT =
+  process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || 'https://mailer.thynk.uk/api-contact.php';
 
 const SERVICES = [
   'Product Design',
