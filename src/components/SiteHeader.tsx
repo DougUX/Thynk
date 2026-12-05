@@ -120,12 +120,10 @@ export default function SiteHeader() {
         className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 md:px-14 py-5"
         style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.95) 60%, transparent)' }}
       >
-        {/* Brutalist signal rule along the top edge */}
-        <span aria-hidden="true" className="pointer-events-none absolute top-0 left-0 right-0 h-1 bg-thynkRed" />
-
         {/* Logo — sculptural metallic T/Y emblem + tracked THYNK wordmark */}
         <span
           data-lens="logo"
+          className="relative"
           style={{
             opacity: brandHidden ? 0 : 1,
             transition: 'opacity 140ms ease-out',
@@ -134,6 +132,8 @@ export default function SiteHeader() {
           <Link href="/" aria-label="THYNK Home" className="inline-flex items-center">
             <ThynkLogo variant="horizontal" glow headerBrand />
           </Link>
+          {/* Brand tab — short red rule under the logo */}
+          <span aria-hidden="true" className="pointer-events-none absolute left-0 -bottom-2 w-10 h-[3px] bg-thynkRed" />
         </span>
 
         <div className="flex items-center gap-6 md:gap-8">

@@ -13,7 +13,6 @@ export default function Hero() {
   const videoBRef = useRef(null);
   const soundOnRef = useRef(false);
   const activeIdxRef = useRef(0);
-  const [soundOn, setSoundOn] = useState(false);
 
   useEffect(() => {
     const hero = heroRef.current;
@@ -325,21 +324,12 @@ export default function Hero() {
     transition: { duration: 0.9, delay, ease: [0.16, 1, 0.3, 1] },
   });
 
-  function toggleSound() {
-    const next = !soundOn;
-    soundOnRef.current = next;
-    setSoundOn(next);
-    const videos = [videoARef.current, videoBRef.current];
-    const active = videos[activeIdxRef.current];
-    const standby = videos[1 - activeIdxRef.current];
-    if (active) active.muted = !next;
-    if (standby) standby.muted = true;
-  }
+
 
   return (
     <section
       ref={heroRef}
-      className="relative min-h-screen flex flex-col overflow-hidden bg-black"
+      className="relative min-h-screen md:min-h-0 md:flex-1 flex flex-col overflow-hidden bg-black"
     >
       {/* ── DUAL-LAYER SEAMLESS CROSSFADE BACKGROUND VIDEO ── */}
       <video
@@ -379,41 +369,6 @@ export default function Hero() {
             'linear-gradient(to right, rgba(0,0,0,0.46) 0%, rgba(0,0,0,0.16) 46%, rgba(0,0,0,0.04) 100%), linear-gradient(to bottom, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0.06) 48%, rgba(0,0,0,0.68) 100%)',
         }}
       />
-
-      {/* ── SOUND TOGGLE ── */}
-      <motion.button
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.6, duration: 0.6 }}
-        onClick={toggleSound}
-        className="absolute top-24 right-8 md:right-14 z-20 flex items-center gap-2 group"
-        aria-label={soundOn ? 'Mute audio' : 'Unmute audio'}
-      >
-        <span className="flex items-end gap-[3px] h-4">
-          {[1, 0.5, 0.8, 0.3, 1].map((h, i) => (
-            <span
-              key={i}
-              className="w-[2px] rounded-full bg-white/50 group-hover:bg-thynkGreen transition-colors duration-300"
-              style={{
-                height: `${h * 100}%`,
-                animation: soundOn
-                  ? `soundBar 0.8s ease-in-out ${i * 0.1}s infinite alternate`
-                  : 'none',
-              }}
-            />
-          ))}
-        </span>
-        <span className="text-[10px] tracking-[0.25em] uppercase text-white/50 group-hover:text-thynkGreen transition-colors duration-300">
-          {soundOn ? 'Sound\u00a0on' : 'Sound\u00a0off'}
-        </span>
-      </motion.button>
-
-      <style>{`
-        @keyframes soundBar {
-          from { transform: scaleY(0.4); }
-          to   { transform: scaleY(1.0); }
-        }
-      `}</style>
 
       {/* ── HERO BODY (left-aligned column — keeps both awards unobstructed on the right) ── */}
       <div className="relative z-10 flex flex-col justify-center flex-1 px-8 md:px-16 pb-20 pt-28 md:pt-32 max-w-[100vw]">
@@ -494,16 +449,6 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        {/* Scroll indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.4, duration: 1 }}
-          className="absolute bottom-5 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 pointer-events-none"
-        >
-          <span className="text-[10px] tracking-[0.3em] uppercase text-white/50">Scroll</span>
-          <div className="w-px h-7 bg-gradient-to-b from-white/30 to-transparent" />
-        </motion.div>
       </div>
 
       {/* ── MANIFESTO STRIP ── */}
