@@ -18,7 +18,7 @@ export default function AboutExperience() {
     <section ref={ref} className="py-32 md:py-40 px-8 md:px-16">
       {/* Label */}
       <motion.p
-        className="text-thynkGreen text-xs tracking-[0.4em] uppercase font-futura mb-12 md:mb-16"
+        className="w-fit bg-thynkRed text-black px-2.5 py-1 text-xs tracking-[0.4em] uppercase font-futura mb-12 md:mb-16"
         initial={{ opacity: 0, y: 20 }}
         animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
         transition={{ duration: 0.9, ease: EASE, delay: 0.05 }}

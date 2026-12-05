@@ -200,7 +200,7 @@ export default function ContactPage() {
 
       {/* ── Hero ── */}
       <FadeUp>
-        <p className="font-futura text-thynkGreen text-[10px] tracking-[0.4em] uppercase mb-6">
+        <p className="font-futura w-fit bg-thynkRed text-black px-2.5 py-1 text-[10px] tracking-[0.4em] uppercase mb-6">
           Get in Touch
         </p>
       </FadeUp>
@@ -308,7 +308,7 @@ export default function ContactPage() {
               {errorMsg && (
                 <p
                   role="alert"
-                  className="font-futura text-xs tracking-wide text-red-400 border border-red-400/30 bg-red-500/10 px-4 py-3"
+                  className="font-futura text-xs tracking-wide text-thynkRed border border-thynkRed/40 bg-thynkRed/10 px-4 py-3"
                 >
                   {errorMsg}
                 </p>

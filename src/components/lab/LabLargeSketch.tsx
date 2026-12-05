@@ -47,7 +47,7 @@ export default function LabLargeSketch({
         />
         <div className="absolute bottom-8 left-8 md:left-16 pointer-events-none">
           <p className="flex items-center gap-2.5 text-white/75 text-[10px] tracking-[0.3em] uppercase font-futura">
-            <span className="w-1.5 h-1.5 rounded-full bg-thynkGreen" />
+            <span className="w-1.5 h-1.5 bg-thynkRed" />
             <span>{image?.label || 'Form Study / 001'}</span>
           </p>
         </div>

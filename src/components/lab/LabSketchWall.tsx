@@ -36,7 +36,7 @@ export default function LabSketchWall({
       {/* Header */}
       <div className="flex items-baseline justify-between gap-4 mb-12 border-b border-white/10 pb-6">
         <p className="flex items-center gap-2.5 text-white/50 text-[10px] tracking-[0.4em] uppercase font-futura">
-          <span className="w-1.5 h-1.5 rounded-full bg-thynkGreen" />
+          <span className="w-1.5 h-1.5 bg-thynkRed" />
           <span>LAB ARCHIVE · ALL EXPERIMENTS</span>
         </p>
         <span className="text-white/50 text-[10px] tracking-[0.3em] uppercase font-futura">

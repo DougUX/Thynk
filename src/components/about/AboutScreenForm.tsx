@@ -38,7 +38,7 @@ export default function AboutScreenForm() {
             }}
           />
           <div className="absolute bottom-6 left-6 flex items-center gap-2.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-thynkGreen" />
+            <span className="w-1.5 h-1.5 bg-thynkRed" />
             <span className="text-white/80 text-[10px] tracking-[0.3em] uppercase font-futura">
               Form · Physical Object
             </span>
@@ -66,7 +66,7 @@ export default function AboutScreenForm() {
             }}
           />
           <div className="absolute bottom-6 left-6 flex items-center gap-2.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-thynkGreen" />
+            <span className="w-1.5 h-1.5 bg-thynkRed" />
             <span className="text-white/80 text-[10px] tracking-[0.3em] uppercase font-futura">
               Systems · Design Direction
             </span>

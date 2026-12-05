@@ -64,7 +64,7 @@ export default function AboutVisual({
           />
           <div className="absolute bottom-6 left-8 md:left-16 right-8 flex items-center justify-between pointer-events-none">
             <span className="flex items-center gap-2.5 text-white/75 text-[10px] tracking-[0.3em] uppercase font-futura">
-              <span className="w-1.5 h-1.5 rounded-full bg-thynkGreen" />
+              <span className="w-1.5 h-1.5 bg-thynkRed" />
               <span>{caption || label}</span>
             </span>
           </div>
