@@ -124,77 +124,69 @@ export default function ContactPage() {
       _gotcha: honeypot,
     };
 
-    // 1. Primary: DKIM/SPF-authenticated FormSubmit AJAX delivery -> hi2doug@gmail.com
+    const done = () => {
+      setStatus('sent');
+      setForm({ name: '', email: '', company: '', message: '' });
+      setSelected([]);
+    };
+
+    // 1. Primary: PHP mailer on thynk.uk. Sends the themed "Message from THYNK"
+    //    email to the studio and a confirmation email to the visitor.
+    let serverError = '';
+    try {
+      const res = await fetch('/api-contact.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = await res.json();
+        if (res.ok && data?.ok) return done();
+        // Validation / rate-limit errors are the visitor's to fix: show them.
+        if (res.status === 400 || res.status === 429) {
+          setErrorMsg(data?.error || 'Please check the form and try again.');
+          setStatus('error');
+          return;
+        }
+        serverError = data?.error || '';
+      }
+    } catch {
+      // Fall through to FormSubmit
+    }
+
+    // 2. Fallback: FormSubmit -> hi2doug@gmail.com (also sends the visitor an auto-reply).
+    //    Only a real success counts: an un-activated form answers success:false.
     try {
       const fsRes = await fetch('https://formsubmit.co/ajax/hi2doug@gmail.com', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           name: payload.name,
           email: payload.email,
           company: payload.company || 'Not provided',
           services: payload.services.length ? payload.services.join(', ') : 'Not specified',
           message: payload.message,
-          _subject: `New THYNK Project Inquiry — ${payload.name}`,
+          _subject: 'Message from THYNK',
           _replyto: payload.email,
           _template: 'table',
           _captcha: 'false',
+          _autoresponse:
+            'Thanks for getting in touch with THYNK. Your message reached the studio, and a member of the team will reply within 1-2 business days.',
         }),
       });
-
       const fsData = await fsRes.json().catch(() => null);
-      const isOk =
-        fsRes.ok &&
-        (fsData?.success === true ||
-          fsData?.success === 'true' ||
-          /activated|activation/i.test(fsData?.message || ''));
-
-      if (isOk) {
-        setStatus('sent');
-        setForm({ name: '', email: '', company: '', message: '' });
-        setSelected([]);
-        return;
-      }
+      if (fsRes.ok && (fsData?.success === true || fsData?.success === 'true')) return done();
     } catch {
-      // Fall through to PHP server fallback
+      // handled below
     }
 
-    // 2. Fallback: LiteSpeed PHP mailer on thynk.uk -> hi2doug@gmail.com
-    try {
-      const res = await fetch('/api-contact.php', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const contentType = res.headers.get('content-type') || '';
-      if (res.ok && contentType.includes('application/json')) {
-        const data = await res.json();
-        if (data?.ok) {
-          setStatus('sent');
-          setForm({ name: '', email: '', company: '', message: '' });
-          setSelected([]);
-          return;
-        }
-        if (data?.error) {
-          setErrorMsg(data.error);
-          setStatus('error');
-          return;
-        }
-      }
-
-      setErrorMsg('Could not send your message right now. Please try again in a moment.');
-      setStatus('error');
-    } catch {
-      setErrorMsg('Network error. Please check your connection and try again.');
-      setStatus('error');
-    }
+    setErrorMsg(
+      serverError
+        ? 'Could not send your message right now. Please email hi2doug@gmail.com directly.'
+        : 'Could not send your message right now. Please check your connection and try again.'
+    );
+    setStatus('error');
   };
 
   return (
