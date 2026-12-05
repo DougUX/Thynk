@@ -21,7 +21,8 @@ Official website for **THYNK** (`https://www.thynk.uk`), a multidisciplinary cre
 
 ## Brand System
 - **Background**: `#000000`
-- **Accent (thynkGreen)**: `#03FFD1`
+- **Accent (thynkGreen)**: `#03FFD1` — interaction colour: hover, focus, CTAs, cursor, active filters.
+- **Signal red (thynkRed)**: `#FF2D2D` — used sparingly as punctuation only: headline full stops, the hero ×, square eyebrow markers, Lab step numbers, form errors, text selection. Never for hover/CTA states.
 - **Primary font**: `Futura` (`font-futura`)
 - **Logo wordmark font**: Google Fonts `Syncopate` Bold (`700`), uppercase, `0.2em` (200) letter spacing — loaded in `src/app/layout.tsx`
 - **Logo component**: `src/components/ThynkLogo.tsx` uses `/assets/brand/thynk-logo.jpg` with a self-contained SVG `feColorMatrix` luma-to-alpha key (transparent chrome on any background).
