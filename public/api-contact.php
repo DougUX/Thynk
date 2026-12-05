@@ -1,84 +1,248 @@
 <?php
+/**
+ * THYNK contact form mailer (primary delivery route).
+ *
+ * Sends two emails, both styled in the site's brutalist black / thynkGreen theme:
+ *   1. The inquiry to the studio inbox, subject "Message from THYNK".
+ *   2. A confirmation to the visitor.
+ *
+ * The confirmation deliberately does NOT repeat the visitor's message text, so
+ * the form can't be abused to send arbitrary content to arbitrary addresses.
+ * A per-IP rate limit and a honeypot field keep bots out.
+ */
 header('Content-Type: application/json; charset=UTF-8');
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-  http_response_code(405);
-  echo json_encode(['ok' => false, 'error' => 'Method not allowed']);
+const STUDIO_INBOX = 'hi2doug@gmail.com';
+const FROM_ADDRESS = 'hi2doug@thynk.uk';
+const FROM_NAME    = 'THYNK Studio';
+const SITE_URL     = 'https://www.thynk.uk';
+const RATE_LIMIT   = 5;     // submissions…
+const RATE_WINDOW  = 3600;  // …per hour, per IP
+
+function respond($code, $payload) {
+  http_response_code($code);
+  echo json_encode($payload);
   exit;
 }
 
-$raw = file_get_contents('php://input');
-$data = json_decode($raw, true);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+  respond(405, ['ok' => false, 'error' => 'Method not allowed']);
+}
+
+$data = json_decode(file_get_contents('php://input'), true);
 if (!is_array($data)) {
   $data = $_POST;
 }
 
-// Silent honeypot spam check
+// Silent honeypot: pretend it worked.
 if (!empty($data['_gotcha'])) {
-  echo json_encode(['ok' => true]);
-  exit;
+  respond(200, ['ok' => true]);
 }
 
-$cleanHeader = function ($str) {
-  return trim(preg_replace("/[\r\n]+/", ' ', (string)$str));
+$clean = function ($str, $max = 200) {
+  $str = trim(preg_replace("/[\r\n\t]+/", ' ', (string)$str));
+  return function_exists('mb_substr') ? mb_substr($str, 0, $max) : substr($str, 0, $max);
 };
 
-$name     = $cleanHeader($data['name'] ?? '');
-$email    = $cleanHeader($data['email'] ?? '');
-$company  = $cleanHeader($data['company'] ?? '');
+$name     = $clean($data['name'] ?? '', 120);
+$email    = $clean($data['email'] ?? '', 254);
+$company  = $clean($data['company'] ?? '', 160);
 $message  = trim((string)($data['message'] ?? ''));
+$message  = function_exists('mb_substr') ? mb_substr($message, 0, 8000) : substr($message, 0, 8000);
 $services = isset($data['services']) && is_array($data['services'])
-  ? implode(', ', array_map($cleanHeader, $data['services']))
-  : $cleanHeader($data['services'] ?? '');
+  ? implode(', ', array_map(function ($s) use ($clean) { return $clean($s, 60); }, array_slice($data['services'], 0, 10)))
+  : $clean($data['services'] ?? '', 300);
 
 if ($name === '' || $email === '' || $message === '') {
-  http_response_code(400);
-  echo json_encode(['ok' => false, 'error' => 'Please fill in your name, email, and message.']);
-  exit;
+  respond(400, ['ok' => false, 'error' => 'Please fill in your name, email, and message.']);
 }
-
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-  http_response_code(400);
-  echo json_encode(['ok' => false, 'error' => 'Please enter a valid email address.']);
-  exit;
+  respond(400, ['ok' => false, 'error' => 'Please enter a valid email address.']);
 }
 
-$to = 'hi2doug@gmail.com';
-$subject = 'New THYNK Project Inquiry — ' . $name;
+// Per-IP rate limit (file based, works on shared hosting).
+$ip      = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+$rlFile  = sys_get_temp_dir() . '/thynk_contact_' . hash('sha256', $ip);
+$now     = time();
+$hits    = [];
+if (is_readable($rlFile)) {
+  $hits = array_filter(array_map('intval', explode(',', (string)@file_get_contents($rlFile))), function ($t) use ($now) {
+    return $t > $now - RATE_WINDOW;
+  });
+}
+if (count($hits) >= RATE_LIMIT) {
+  respond(429, ['ok' => false, 'error' => 'Too many messages. Please try again later, or email us directly.']);
+}
+$hits[] = $now;
+@file_put_contents($rlFile, implode(',', $hits), LOCK_EX);
 
-$bodyLines = [
-  'New project inquiry submitted via thynk.uk',
+$h = function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); };
+
+/* ── Shared email shell: black page, white hard borders, thynkGreen accent ── */
+function thynk_email_shell($preheader, $eyebrow, $headline, $innerHtml) {
+  $font = "Futura,'Century Gothic','Trebuchet MS',Arial,sans-serif";
+  $mono = "'Courier New',Courier,monospace";
+  $site = SITE_URL;
+  $year = gmdate('Y');
+  return <<<HTML
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title>{$headline}</title>
+</head>
+<body style="margin:0;padding:0;background:#000000;color:#FFFFFF;-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">{$preheader}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#000000" style="background:#000000;">
+<tr><td align="center" style="padding:32px 16px;">
+  <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border:2px solid #FFFFFF;background:#000000;">
+    <!-- Masthead -->
+    <tr>
+      <td style="padding:22px 28px;border-bottom:2px solid #FFFFFF;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td style="font-family:{$font};font-size:20px;font-weight:bold;letter-spacing:6px;color:#FFFFFF;">THYNK<span style="color:#03FFD1;">.</span></td>
+          <td align="right" style="font-family:{$mono};font-size:11px;letter-spacing:2px;color:#03FFD1;text-transform:uppercase;">{$eyebrow}</td>
+        </tr></table>
+      </td>
+    </tr>
+    <!-- Headline block -->
+    <tr>
+      <td bgcolor="#03FFD1" style="background:#03FFD1;padding:28px;border-bottom:2px solid #FFFFFF;">
+        <div style="font-family:{$font};font-size:38px;line-height:40px;font-weight:bold;color:#000000;text-transform:uppercase;letter-spacing:-0.5px;">{$headline}</div>
+      </td>
+    </tr>
+    <!-- Body -->
+    <tr><td style="padding:0;">{$innerHtml}</td></tr>
+    <!-- Footer -->
+    <tr>
+      <td style="padding:18px 28px;border-top:2px solid #FFFFFF;font-family:{$mono};font-size:11px;letter-spacing:1px;color:#BFBFBF;text-transform:uppercase;">
+        <a href="{$site}" style="color:#03FFD1;text-decoration:none;">thynk.uk</a> &nbsp;/&nbsp; London &middot; International &nbsp;/&nbsp; &copy; {$year}
+      </td>
+    </tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>
+HTML;
+}
+
+function thynk_row($label, $valueHtml, $last = false) {
+  $font = "Futura,'Century Gothic','Trebuchet MS',Arial,sans-serif";
+  $mono = "'Courier New',Courier,monospace";
+  $border = $last ? '' : 'border-bottom:2px solid #333333;';
+  return "<tr><td width=\"150\" valign=\"top\" style=\"padding:16px 28px;{$border}font-family:{$mono};font-size:11px;letter-spacing:2px;color:#BFBFBF;text-transform:uppercase;\">{$label}</td>"
+       . "<td valign=\"top\" style=\"padding:16px 28px 16px 0;{$border}font-family:{$font};font-size:16px;line-height:24px;color:#FFFFFF;\">{$valueHtml}</td></tr>";
+}
+
+function thynk_send($to, $subject, $html, $text, $replyTo = null) {
+  $boundary = 'thynk_' . bin2hex(random_bytes(12));
+  $headers = [
+    'MIME-Version: 1.0',
+    'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
+    'From: ' . FROM_NAME . ' <' . FROM_ADDRESS . '>',
+    'X-Mailer: THYNK-Contact-Form',
+  ];
+  if ($replyTo) $headers[] = 'Reply-To: ' . $replyTo;
+
+  $body  = "--{$boundary}\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+         . chunk_split(base64_encode($text)) . "\r\n";
+  $body .= "--{$boundary}\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+         . chunk_split(base64_encode($html)) . "\r\n";
+  $body .= "--{$boundary}--\r\n";
+
+  $encSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
+  $hdr = implode("\r\n", $headers);
+  $ok = @mail($to, $encSubject, $body, $hdr, '-f' . FROM_ADDRESS);
+  if (!$ok) $ok = @mail($to, $encSubject, $body, $hdr);
+  return $ok;
+}
+
+$sentAt   = gmdate('d M Y, H:i') . ' UTC';
+$mailto   = 'mailto:' . rawurlencode($email) . '?subject=' . rawurlencode('Re: your message to THYNK');
+
+/* ── 1. Inquiry to the studio ─────────────────────────────────────────── */
+$rows  = thynk_row('Name', $h($name));
+$rows .= thynk_row('Email', '<a href="mailto:' . $h($email) . '" style="color:#03FFD1;text-decoration:none;">' . $h($email) . '</a>');
+$rows .= thynk_row('Company', $company !== '' ? $h($company) : '<span style="color:#808080;">&mdash;</span>');
+$rows .= thynk_row('Interested in', $services !== '' ? $h($services) : '<span style="color:#808080;">&mdash;</span>', true);
+
+$studioInner =
+  '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' . $rows . '</table>'
+  . '<div style="border-top:2px solid #FFFFFF;padding:24px 28px;">'
+  .   '<div style="font-family:\'Courier New\',Courier,monospace;font-size:11px;letter-spacing:2px;color:#03FFD1;text-transform:uppercase;margin-bottom:12px;">/ The project</div>'
+  .   '<div style="font-family:Futura,\'Century Gothic\',\'Trebuchet MS\',Arial,sans-serif;font-size:16px;line-height:26px;color:#FFFFFF;">' . nl2br($h($message)) . '</div>'
+  . '</div>'
+  . '<div style="padding:0 28px 28px;">'
+  .   '<a href="' . $h($mailto) . '" style="display:inline-block;background:#FFFFFF;color:#000000;border:2px solid #FFFFFF;padding:14px 22px;font-family:Futura,\'Century Gothic\',Arial,sans-serif;font-size:13px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;text-decoration:none;">Reply to ' . $h($name) . ' &rarr;</a>'
+  .   '<div style="margin-top:14px;font-family:\'Courier New\',Courier,monospace;font-size:11px;color:#BFBFBF;">Received ' . $h($sentAt) . ' via thynk.uk/contact</div>'
+  . '</div>';
+
+$studioHtml = thynk_email_shell(
+  $h("New inquiry from {$name}"),
+  'New inquiry',
+  'Message<br>from ' . $h($name) . '.',
+  $studioInner
+);
+$studioText = implode("\r\n", [
+  'MESSAGE FROM THYNK — new inquiry via thynk.uk/contact',
   '------------------------------------------------------------',
-  'Name:      ' . $name,
-  'Email:     ' . $email,
-  'Company:   ' . ($company !== '' ? $company : 'Not provided'),
-  'Services:  ' . ($services !== '' ? $services : 'Not specified'),
+  'Name:          ' . $name,
+  'Email:         ' . $email,
+  'Company:       ' . ($company !== '' ? $company : '-'),
+  'Interested in: ' . ($services !== '' ? $services : '-'),
   '------------------------------------------------------------',
   '',
-  'Project Details:',
   $message,
   '',
-  '------------------------------------------------------------',
-  'Sent: ' . gmdate('Y-m-d H:i:s') . ' UTC',
-];
-$body = implode("\r\n", $bodyLines);
+  'Received ' . $sentAt,
+]);
 
-$headers = [
-  'MIME-Version: 1.0',
-  'Content-Type: text/plain; charset=UTF-8',
-  'From: THYNK Studio <hi2doug@thynk.uk>',
-  'Reply-To: ' . $name . ' <' . $email . '>',
-  'X-Mailer: THYNK-Contact-Form',
-];
+$sent = thynk_send(STUDIO_INBOX, 'Message from THYNK', $studioHtml, $studioText, $name . ' <' . $email . '>');
 
-$sent = @mail($to, $subject, $body, implode("\r\n", $headers), '-fhi2doug@thynk.uk');
 if (!$sent) {
-  $sent = @mail($to, $subject, $body, implode("\r\n", $headers));
+  respond(500, ['ok' => false, 'error' => 'Server mail delivery failed.']);
 }
 
-if ($sent) {
-  echo json_encode(['ok' => true]);
-} else {
-  http_response_code(500);
-  echo json_encode(['ok' => false, 'error' => 'Server mail delivery failed.']);
-}
+/* ── 2. Confirmation to the visitor ───────────────────────────────────── */
+$first = $h(preg_split('/\s+/', $name)[0]);
+$confirmInner =
+  '<div style="padding:28px;font-family:Futura,\'Century Gothic\',\'Trebuchet MS\',Arial,sans-serif;font-size:17px;line-height:27px;color:#FFFFFF;">'
+  .   '<p style="margin:0 0 18px;">Hi ' . $first . ',</p>'
+  .   '<p style="margin:0 0 18px;">Thanks for getting in touch. Your message reached the THYNK studio, and a member of the team will reply within 1&ndash;2 business days.</p>'
+  .   '<p style="margin:0;color:#BFBFBF;">If anything is urgent, just reply to this email.</p>'
+  . '</div>'
+  . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:2px solid #FFFFFF;">'
+  .   thynk_row('Sent', $h($sentAt))
+  .   thynk_row('Interested in', $services !== '' ? $h($services) : '<span style="color:#808080;">&mdash;</span>', true)
+  . '</table>'
+  . '<div style="padding:24px 28px 28px;border-top:2px solid #FFFFFF;">'
+  .   '<a href="' . SITE_URL . '/work/" style="display:inline-block;background:#03FFD1;color:#000000;border:2px solid #03FFD1;padding:14px 22px;font-family:Futura,\'Century Gothic\',Arial,sans-serif;font-size:13px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;text-decoration:none;">See our work &rarr;</a>'
+  . '</div>';
+
+$confirmHtml = thynk_email_shell(
+  'We received your message. We will reply within 1-2 business days.',
+  'Received',
+  'Message<br>received.',
+  $confirmInner
+);
+$confirmText = implode("\r\n", [
+  'Hi ' . preg_split('/\s+/', $name)[0] . ',',
+  '',
+  'Thanks for getting in touch. Your message reached the THYNK studio, and a',
+  'member of the team will reply within 1-2 business days.',
+  '',
+  'If anything is urgent, just reply to this email.',
+  '',
+  '— THYNK',
+  SITE_URL,
+]);
+
+// Best effort: the inquiry is already delivered, so a failed confirmation
+// must not turn into an error for the visitor.
+thynk_send($email, 'We received your message — THYNK', $confirmHtml, $confirmText, FROM_NAME . ' <' . FROM_ADDRESS . '>');
+
+respond(200, ['ok' => true]);

@@ -57,7 +57,7 @@ Official website for **THYNK** (`https://www.thynk.uk`), a multidisciplinary cre
 - `src/components/lab/LabSketchWall.tsx` — Responsive masonry archive displaying all synced Lab images with click-to-inspect lightbox.
 
 ### Contact (`/contact`)
-- `src/app/contact/page.tsx` — Delivers inquiries to `hi2doug@gmail.com` via FormSubmit AJAX (`https://formsubmit.co/ajax/hi2doug@gmail.com`) as primary (DKIM/SPF authenticated) with `/api-contact.php` (`public/api-contact.php`) as server-side PHP fallback.
+- `src/app/contact/page.tsx` — Posts to `/api-contact.php` (`public/api-contact.php`) first: PHP `mail()` sends a brutalist-themed HTML email (subject `Message from THYNK`) to `hi2doug@gmail.com` plus a themed confirmation to the visitor (no copy of their message, to prevent relay abuse; per-IP rate limit 5/hour). FormSubmit AJAX (`formsubmit.co/ajax/hi2doug@gmail.com`) is the fallback; only `success: true` counts as delivered (an un-activated form returns `success: "false"`).
 
 ---
 
