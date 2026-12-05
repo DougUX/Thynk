@@ -116,13 +116,13 @@ export default function ValoirePage() {
         <motion.div style={{ position: 'relative', zIndex: 2, textAlign: 'center', opacity: heroOpacity }}>
           <motion.p
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.3 }}
-            style={{ fontFamily: "'Archivo',sans-serif", fontWeight: 400, fontSize: 'clamp(.8rem,1.2vw,.9rem)', letterSpacing: '0.42em', textTransform: 'uppercase', color: T.gold, marginBottom: '1.4rem' }}
+            style={{ fontFamily: "'Archivo',sans-serif", fontWeight: 400, fontSize: 'clamp(.8rem,1.2vw,.9rem)', letterSpacing: 'clamp(0.2em,1vw,0.42em)', textTransform: 'uppercase', color: T.gold, marginBottom: '1.4rem' }}
           >
             THYNK · Product Design · 2025
           </motion.p>
           <motion.h1
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.2, delay: 0.5 }}
-            style={{ fontFamily: "'Fraunces',Georgia,serif", fontWeight: 300, lineHeight: 1, letterSpacing: '0.22em', fontSize: 'clamp(3rem,10vw,9rem)', color: T.ivory, whiteSpace: 'nowrap' }}
+            style={{ fontFamily: "'Fraunces',Georgia,serif", fontWeight: 300, lineHeight: 1, letterSpacing: '0.22em', fontSize: 'clamp(2.25rem,10.5vw,9rem)', color: T.ivory, whiteSpace: 'nowrap' }}
           >
             VALOIRE
           </motion.h1>
@@ -168,7 +168,7 @@ export default function ValoirePage() {
       {/* ══ 4. DIRECTION ════════════════════════════════════════ */}
       <section style={{ padding: 'clamp(5rem,10vh,9rem) clamp(1.5rem,7vw,7rem)' }}>
         <FadeUp>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'clamp(3rem,6vw,7rem)', alignItems: 'start' }}>
+          <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: 'clamp(2rem,6vw,7rem)', alignItems: 'start' }}>
             <div>
               <Label>Design Direction</Label>
               <h2 style={{ fontFamily: "'Fraunces',Georgia,serif", fontWeight: 300, fontSize: 'clamp(2rem,5.5vw,4.4rem)', lineHeight: 1.04, letterSpacing: '.01em', color: T.ivory, marginBottom: '2rem' }}>
@@ -240,7 +240,7 @@ export default function ValoirePage() {
           { n: '03', title: 'Material', copy: 'Surface finish, cap weight and collar detail were refined until each piece communicated the same level of care as the fragrance inside.' },
         ].map((s, i) => (
           <FadeUp key={s.n} delay={i * 0.1} style={{ marginBottom: 'clamp(3rem,5vh,5rem)' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'clamp(2rem,5vw,6rem)', alignItems: 'start', borderTop: `1px solid ${T.line}`, paddingTop: 'clamp(2rem,4vh,3.5rem)' }}>
+            <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: 'clamp(1rem,5vw,6rem)', alignItems: 'start', borderTop: `1px solid ${T.line}`, paddingTop: 'clamp(2rem,4vh,3.5rem)' }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1.4rem' }}>
                 <span style={{ fontFamily: "'Fraunces',serif", fontStyle: 'italic', color: T.gold, fontSize: '1rem', opacity: .8 }}>{s.n}</span>
                 <h3 style={{ fontFamily: "'Fraunces',Georgia,serif", fontWeight: 300, fontSize: 'clamp(1.8rem,4.5vw,3.5rem)', lineHeight: 1.04, letterSpacing: '.01em', color: T.ivory }}>{s.title}</h3>
@@ -257,7 +257,8 @@ export default function ValoirePage() {
           <motion.p
             animate={{ x: [0, -18, 0] }}
             transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
-            style={{ fontFamily: "'Fraunces',Georgia,serif", fontWeight: 300, fontSize: 'clamp(4rem,14vw,13rem)', lineHeight: .92, letterSpacing: '.02em', color: T.ivory, whiteSpace: 'nowrap', padding: '0 clamp(1.5rem,5vw,5rem)' }}
+            className="whitespace-normal md:whitespace-nowrap"
+            style={{ fontFamily: "'Fraunces',Georgia,serif", fontWeight: 300, fontSize: 'clamp(3rem,14vw,13rem)', lineHeight: .92, letterSpacing: '.02em', color: T.ivory, padding: '0 clamp(1.5rem,5vw,5rem)' }}
           >
             THREE SCENTS. <em style={{ color: T.gold }}>ONE</em> LANGUAGE.
           </motion.p>
@@ -284,7 +285,7 @@ export default function ValoirePage() {
           { label: 'Studio', value: 'THYNK · 2025' },
         ].map((d, i) => (
           <FadeUp key={d.label} delay={i * 0.07}>
-            <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr', gap: '2rem', padding: 'clamp(1rem,2vh,1.6rem) 0', borderTop: `1px solid ${T.line}`, alignItems: 'start' }}>
+            <div className="grid grid-cols-[124px_1fr] gap-4 sm:grid-cols-[180px_1fr] sm:gap-8" style={{ padding: 'clamp(1rem,2vh,1.6rem) 0', borderTop: `1px solid ${T.line}`, alignItems: 'start' }}>
               <p style={{ fontFamily: "'Archivo',sans-serif", fontWeight: 500, fontSize: '.82rem', letterSpacing: '.3em', textTransform: 'uppercase', color: T.mist }}>{d.label}</p>
               <p style={{ fontFamily: "'Archivo',sans-serif", fontWeight: 300, fontSize: 'clamp(1rem,1.2vw,1.1rem)', lineHeight: 1.65, color: T.ivory }}>{d.value}</p>
             </div>

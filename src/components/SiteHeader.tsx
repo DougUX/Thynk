@@ -117,7 +117,7 @@ export default function SiteHeader() {
 
       {/* ── Header bar ── */}
       <header
-        className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 md:px-14 py-5"
+        className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between gap-3 px-4 min-[360px]:px-5 sm:px-8 md:px-14 py-4 md:py-5"
         style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.95) 60%, transparent)' }}
       >
         {/* Logo — sculptural metallic T/Y emblem + tracked THYNK wordmark */}
@@ -136,11 +136,11 @@ export default function SiteHeader() {
           <span aria-hidden="true" className="pointer-events-none absolute left-0 -bottom-2 w-10 h-[3px] bg-thynkRed" />
         </span>
 
-        <div className="flex items-center gap-6 md:gap-8">
+        <div className="flex items-center gap-3 min-[375px]:gap-4 sm:gap-6 md:gap-8">
           <span data-lens="nav">
             <Link
               href="/contact"
-              className="font-futura text-[13px] md:text-[14px] tracking-[0.25em] uppercase text-white/80 hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thynkGreen rounded"
+              className="inline-flex items-center min-h-[44px] whitespace-nowrap font-futura text-[12px] sm:text-[13px] md:text-[14px] tracking-[0.1em] min-[375px]:tracking-[0.18em] sm:tracking-[0.25em] uppercase text-white/80 hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thynkGreen rounded"
             >
               [ Contact ]
             </Link>
@@ -152,7 +152,7 @@ export default function SiteHeader() {
               aria-label="Open navigation menu"
               aria-expanded={menuOpen}
               aria-controls="site-menu"
-              className="font-futura text-[13px] md:text-[14px] tracking-[0.25em] uppercase text-white/80 hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thynkGreen rounded"
+              className="inline-flex items-center min-h-[44px] whitespace-nowrap font-futura text-[12px] sm:text-[13px] md:text-[14px] tracking-[0.1em] min-[375px]:tracking-[0.18em] sm:tracking-[0.25em] uppercase text-white/80 hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thynkGreen rounded"
             >
               [ Menu ]
             </button>
@@ -168,7 +168,7 @@ export default function SiteHeader() {
             role="dialog"
             aria-modal="true"
             aria-label="Site navigation"
-            className="fixed inset-0 z-[200] bg-black flex flex-col justify-between px-8 md:px-14 pt-5 pb-8 overflow-hidden"
+            className="fixed inset-0 z-[200] bg-black flex flex-col justify-between px-5 sm:px-8 md:px-14 pt-4 md:pt-5 pb-8 overflow-hidden"
             initial={{ clipPath: 'polygon(0 0, 100% 0, 100% 0, 0 0)' }}
             animate={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)' }}
             exit={{ clipPath: 'polygon(0 0, 100% 0, 100% 0, 0 0)' }}
@@ -231,7 +231,7 @@ export default function SiteHeader() {
 
             {/* ── Bottom strip ── */}
             <motion.div
-              className="flex items-end justify-between pt-6 border-t border-white/8"
+              className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pt-6 border-t border-white/8"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}

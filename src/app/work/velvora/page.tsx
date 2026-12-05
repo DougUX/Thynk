@@ -86,14 +86,14 @@ function Hero() {
         <div>
           <motion.p
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.3 }}
-            style={{ fontFamily: "'Archivo',sans-serif", fontWeight: 400, fontSize: 'clamp(.8rem,1.2vw,.9rem)', letterSpacing: '0.42em', textTransform: 'uppercase', color: T.gold, marginBottom: '1.4rem' }}
+            style={{ fontFamily: "'Archivo',sans-serif", fontWeight: 400, fontSize: 'clamp(.8rem,1.2vw,.9rem)', letterSpacing: 'clamp(0.2em,1vw,0.42em)', textTransform: 'uppercase', color: T.gold, marginBottom: '1.4rem' }}
           >
             THYNK · Product Design · 2026
           </motion.p>
 
           <motion.h1
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.2, delay: 0.5 }}
-            style={{ fontFamily: "'Fraunces',Georgia,serif", fontWeight: 300, lineHeight: 1, letterSpacing: '0.22em', fontSize: 'clamp(3rem,10vw,9rem)', color: T.ivory, whiteSpace: 'nowrap' }}
+            style={{ fontFamily: "'Fraunces',Georgia,serif", fontWeight: 300, lineHeight: 1, letterSpacing: '0.22em', fontSize: 'clamp(2.25rem,10.5vw,9rem)', color: T.ivory, whiteSpace: 'nowrap' }}
           >
             VELVORA
           </motion.h1>
@@ -260,7 +260,7 @@ function MaterialSection() {
 
       {/* Captions */}
       <FadeUp delay={0.15}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, padding: '1.4rem clamp(1.5rem,7vw,7rem) 0', marginBottom: 'clamp(4rem,8vh,8rem)' }}>
+        <div className="grid grid-cols-2 gap-x-4 sm:gap-x-1" style={{ padding: '1.4rem clamp(1.5rem,7vw,7rem) 0', marginBottom: 'clamp(4rem,8vh,8rem)' }}>
           <p style={{ fontFamily: "'Archivo',sans-serif", fontWeight: 300, fontSize: '.82rem', letterSpacing: '.24em', textTransform: 'uppercase', color: T.muted }}>
             VELVORA Sculpture Pour Homme — Amber glass, gold collar
           </p>
@@ -338,7 +338,7 @@ function LargeStat() {
   return (
     <section ref={ref} style={{ padding: 'clamp(3rem,5vh,5rem) 0', overflow: 'hidden', background: T.black }}>
       <motion.div style={{ x }}>
-        <p style={{ fontFamily: "'Fraunces',Georgia,serif", fontWeight: 300, fontSize: 'clamp(4rem,14vw,13rem)', lineHeight: .92, letterSpacing: '.02em', color: T.ivory, whiteSpace: 'nowrap', padding: '0 clamp(1.5rem,5vw,5rem)' }}>
+        <p className="whitespace-normal md:whitespace-nowrap" style={{ fontFamily: "'Fraunces',Georgia,serif", fontWeight: 300, fontSize: 'clamp(3rem,14vw,13rem)', lineHeight: .92, letterSpacing: '.02em', color: T.ivory, padding: '0 clamp(1.5rem,5vw,5rem)' }}>
           THE DETAIL <em style={{ fontStyle: 'italic', color: T.champ }}>CHANGES</em> EVERYTHING.
         </p>
       </motion.div>
@@ -370,7 +370,7 @@ function ProductInfo() {
         <div>
           {details.map((d, i) => (
             <FadeUp key={d.label} delay={i * 0.07}>
-              <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr', gap: '2rem', padding: 'clamp(1rem,2vh,1.6rem) 0', borderTop: `1px solid ${T.line}`, alignItems: 'start' }}>
+              <div className="grid grid-cols-[124px_1fr] gap-4 sm:grid-cols-[180px_1fr] sm:gap-8" style={{ padding: 'clamp(1rem,2vh,1.6rem) 0', borderTop: `1px solid ${T.line}`, alignItems: 'start' }}>
                 <p style={{ fontFamily: "'Archivo',sans-serif", fontWeight: 500, fontSize: '.82rem', letterSpacing: '.3em', textTransform: 'uppercase', color: T.mist }}>{d.label}</p>
                 <p style={{ fontFamily: "'Archivo',sans-serif", fontWeight: 300, fontSize: 'clamp(1rem,1.2vw,1.1rem)', lineHeight: 1.65, color: T.ivory }}>{d.value}</p>
               </div>
