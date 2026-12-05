@@ -21,7 +21,7 @@ export default function AboutHero() {
     >
       {/* Label */}
       <motion.p
-        className="text-thynkGreen text-xs tracking-[0.4em] uppercase font-futura mb-10 md:mb-14"
+        className="w-fit bg-thynkRed text-black px-2.5 py-1 text-xs tracking-[0.4em] uppercase font-futura mb-10 md:mb-14"
         initial={{ opacity: 0, y: 20 }}
         animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
         transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}

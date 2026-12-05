@@ -418,10 +418,22 @@ export default function Hero() {
       {/* ── HERO BODY (left-aligned column — keeps both awards unobstructed on the right) ── */}
       <div className="relative z-10 flex flex-col justify-center flex-1 px-8 md:px-16 pb-20 pt-28 md:pt-32 max-w-[100vw]">
         <div className="w-full md:max-w-[46%] lg:max-w-[45%]">
-          <motion.p {...fadeUp(0.2)} className="text-thynkGreen text-[10px] md:text-[11px] tracking-[0.3em] uppercase mb-5">
+          <motion.p {...fadeUp(0.2)} className="w-fit bg-thynkRed text-black px-2.5 py-1 text-[10px] md:text-[11px] tracking-[0.3em] uppercase mb-5">
             Multidisciplinary Creative Studio
           </motion.p>
 
+          <div className="relative">
+          {/* Brutalist award stamp — sits in the gap right of BEYOND */}
+          <motion.div
+            initial={{ opacity: 0, scale: 1.25, rotate: -14 }}
+            animate={{ opacity: 1, scale: 1, rotate: -8 }}
+            transition={{ duration: 0.35, delay: 1.1, ease: [0.16, 1, 0.3, 1] }}
+            aria-hidden="true"
+            className="hidden md:flex absolute z-10 left-[68%] top-[22%] flex-col whitespace-nowrap items-center border-[3px] border-thynkRed text-thynkRed px-4 py-2 font-futura font-bold uppercase leading-none pointer-events-none select-none"
+          >
+            <span className="text-[clamp(14px,1.5vw,22px)] tracking-[0.12em]">2× Winner</span>
+            <span className="mt-1.5 pt-1.5 border-t-2 border-thynkRed text-[10px] tracking-[0.25em]">Luxury Packaging Awards</span>
+          </motion.div>
           <h1 className="overflow-hidden" aria-label="We think beyond the obvious.">
             <motion.span
               initial={{ opacity: 0, y: 60 }}
@@ -461,6 +473,7 @@ export default function Hero() {
               THE OBVIOUS<span className="text-thynkRed">.</span>
             </motion.span>
           </h1>
+          </div>
 
           <motion.p
             {...fadeUp(0.75)}

@@ -120,6 +120,9 @@ export default function SiteHeader() {
         className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 md:px-14 py-5"
         style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.95) 60%, transparent)' }}
       >
+        {/* Brutalist signal rule along the top edge */}
+        <span aria-hidden="true" className="pointer-events-none absolute top-0 left-0 right-0 h-1 bg-thynkRed" />
+
         {/* Logo — sculptural metallic T/Y emblem + tracked THYNK wordmark */}
         <span
           data-lens="logo"

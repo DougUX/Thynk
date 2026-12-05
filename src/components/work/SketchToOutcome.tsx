@@ -17,7 +17,7 @@ export default function SketchToOutcome({ sketchLabel, outcomeLabel }: SketchToO
     <section ref={ref} className="py-24 md:py-32 px-8 md:px-16">
       {/* Label */}
       <motion.p
-        className="text-thynkGreen text-xs tracking-[0.3em] uppercase font-futura mb-8"
+        className="w-fit bg-thynkRed text-black px-2.5 py-1 text-xs tracking-[0.3em] uppercase font-futura mb-8"
         initial={{ opacity: 0, y: 16 }}
         animate={inView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}

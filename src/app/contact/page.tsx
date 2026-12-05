@@ -194,7 +194,7 @@ export default function ContactPage() {
 
       {/* ── Hero ── */}
       <FadeUp>
-        <p className="font-futura text-thynkGreen text-[10px] tracking-[0.4em] uppercase mb-6">
+        <p className="font-futura w-fit bg-thynkRed text-black px-2.5 py-1 text-[10px] tracking-[0.4em] uppercase mb-6">
           Get in Touch
         </p>
       </FadeUp>

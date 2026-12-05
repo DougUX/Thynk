@@ -20,7 +20,7 @@ export default function LabSketchToProduct({
     <section ref={ref} className="bg-black px-8 md:px-16 py-24 md:py-40">
       {/* Tiny accent label */}
       <motion.p
-        className="text-thynkGreen text-[10px] tracking-[0.4em] uppercase font-futura mb-8"
+        className="w-fit bg-thynkRed text-black px-2.5 py-1 text-[10px] tracking-[0.4em] uppercase font-futura mb-8"
         initial={{ opacity: 0, y: 20 }}
         animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
         transition={{ duration: 0.7, ease: EASE, delay: 0 }}
