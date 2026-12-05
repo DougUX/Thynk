@@ -11,6 +11,9 @@ module.exports = {
         black: "#000000",
         white: "#FFFFFF",
         thynkGreen: "#03FFD1",
+        // Signal red: used sparingly for punctuation and markers, never for
+        // interaction (hover, focus, CTAs stay thynkGreen).
+        thynkRed: "#FF2D2D",
         charcoal: "#212121",
         offWhite: "#F5F5F5"
       },

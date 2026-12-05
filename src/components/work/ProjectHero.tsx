@@ -15,7 +15,7 @@ export default function ProjectHero({ name, tagline, disciplines, year }: Projec
     <section className="min-h-[70vh] flex flex-col justify-end px-8 md:px-16 pb-16 pt-32">
       {/* VIEW label */}
       <motion.p
-        className="text-thynkGreen text-[10px] tracking-[0.3em] uppercase font-futura mb-6"
+        className="w-fit bg-thynkRed text-black px-2.5 py-1 text-[10px] tracking-[0.3em] uppercase font-futura mb-6"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: 0.05 }}

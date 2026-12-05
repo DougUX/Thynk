@@ -45,7 +45,7 @@ export default function LabHero() {
       <div className="relative z-10">
         {/* Tiny accent label */}
         <motion.p
-          className="text-thynkGreen text-[10px] tracking-[0.4em] uppercase font-futura mb-8"
+          className="w-fit bg-thynkRed text-black px-2.5 py-1 text-[10px] tracking-[0.4em] uppercase font-futura mb-8"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: EASE, delay: 0.1 }}
@@ -75,7 +75,7 @@ export default function LabHero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, ease: EASE, delay: 0.35 }}
             >
-              BEGIN<span style={{ color: '#03FFD1' }}>.</span>
+              BEGIN<span className="text-thynkRed">.</span>
             </motion.span>
           </div>
         </h1>

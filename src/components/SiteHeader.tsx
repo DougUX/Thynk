@@ -123,6 +123,7 @@ export default function SiteHeader() {
         {/* Logo — sculptural metallic T/Y emblem + tracked THYNK wordmark */}
         <span
           data-lens="logo"
+          className="relative"
           style={{
             opacity: brandHidden ? 0 : 1,
             transition: 'opacity 140ms ease-out',
@@ -131,6 +132,8 @@ export default function SiteHeader() {
           <Link href="/" aria-label="THYNK Home" className="inline-flex items-center">
             <ThynkLogo variant="horizontal" glow headerBrand />
           </Link>
+          {/* Brand tab — short red rule under the logo */}
+          <span aria-hidden="true" className="pointer-events-none absolute left-0 -bottom-2 w-10 h-[3px] bg-thynkRed" />
         </span>
 
         <div className="flex items-center gap-3 min-[375px]:gap-4 sm:gap-6 md:gap-8">

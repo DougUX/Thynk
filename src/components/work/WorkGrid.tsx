@@ -499,7 +499,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
               transition={{ duration: 0.7, ease: EASE }}
               className="flex items-center gap-2.5 font-futura text-[11px] tracking-[0.3em] uppercase text-white/45 mb-5"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-thynkGreen" />
+              <span className="w-1.5 h-1.5 bg-thynkRed" />
               <span>Selected Portfolio · {String(filtered.length).padStart(2, '0')} Projects</span>
             </motion.p>
 
@@ -509,7 +509,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
               transition={{ duration: 0.85, delay: 0.08, ease: EASE }}
               className="font-futura font-bold text-5xl sm:text-6xl md:text-8xl tracking-tight uppercase leading-[0.9] text-white"
             >
-              WORK<span className="text-thynkGreen">.</span>
+              WORK<span className="text-thynkRed">.</span>
             </motion.h1>
           </div>
 

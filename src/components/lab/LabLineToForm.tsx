@@ -102,7 +102,7 @@ export default function LabLineToForm({
           transition={{ duration: 0.9, ease: EASE, delay: 0.08 }}
         >
           <p className="flex items-center gap-2.5 text-thynkGreen text-[10px] tracking-[0.4em] uppercase font-futura mb-5">
-            <span className="w-1.5 h-1.5 rounded-full bg-thynkGreen" />
+            <span className="w-1.5 h-1.5 bg-thynkRed" />
             <span>Design Progression · 01 — 07</span>
           </p>
           <h2
@@ -111,7 +111,7 @@ export default function LabLineToForm({
           >
             <span className="block">FROM A LINE</span>
             <span className="block">
-              TO A FORM<span className="text-thynkGreen">.</span>
+              TO A FORM<span className="text-thynkRed">.</span>
             </span>
           </h2>
         </motion.div>
@@ -208,7 +208,7 @@ export default function LabLineToForm({
             {/* Step Title & Description */}
             <div className="mt-4 pr-2">
               <h3 className="font-futura font-bold text-sm md:text-base tracking-[0.14em] uppercase text-white group-hover:text-thynkGreen transition-colors duration-300">
-                <span className="text-thynkGreen mr-2">{item.step} ·</span>
+                <span className="text-thynkRed mr-2">{item.step} ·</span>
                 {item.title}
               </h3>
               <p className="mt-2 font-futura text-xs md:text-sm text-white/50 leading-relaxed">

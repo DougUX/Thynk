@@ -41,7 +41,7 @@ export default function LabSketchIntro({
                 }}
               />
               <p className="absolute bottom-6 left-6 flex items-center gap-2 text-white/75 text-[10px] tracking-[0.3em] uppercase font-futura">
-                <span className="w-1.5 h-1.5 rounded-full bg-thynkGreen" />
+                <span className="w-1.5 h-1.5 bg-thynkRed" />
                 <span>{image.label}</span>
               </p>
             </>
