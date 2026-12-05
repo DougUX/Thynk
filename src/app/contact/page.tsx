@@ -146,11 +146,11 @@ export default function ContactPage() {
       });
 
       const fsData = await fsRes.json().catch(() => null);
+      // Only a real delivery counts. FormSubmit answers an un-activated
+      // address with success:false and an "activation" message: nothing was
+      // delivered, so fall through to the PHP mailer instead of showing "sent".
       const isOk =
-        fsRes.ok &&
-        (fsData?.success === true ||
-          fsData?.success === 'true' ||
-          /activated|activation/i.test(fsData?.message || ''));
+        fsRes.ok && (fsData?.success === true || fsData?.success === 'true');
 
       if (isOk) {
         setStatus('sent');
