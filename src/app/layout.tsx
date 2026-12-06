@@ -3,6 +3,7 @@ import { Cursor } from '../components/Cursor';
 import SiteHeader from '../components/SiteHeader';
 import PageLoader from '../components/PageLoader';
 import MotionProvider from '../components/MotionProvider';
+import { WhatsAppFloat } from '../components/WhatsApp';
 
 export const metadata = {
   title: 'THYNK — Multidisciplinary Creative & Product Design Studio',
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Cursor />
           <SiteHeader />
           {children}
+          <WhatsAppFloat />
         </MotionProvider>
       </body>
     </html>

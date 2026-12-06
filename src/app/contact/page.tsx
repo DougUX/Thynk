@@ -3,6 +3,7 @@
 
 import { useState, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
+import { WhatsAppIcon, WHATSAPP_URL, WHATSAPP_NUMBER_DISPLAY } from '../../components/WhatsApp';
 
 const EASE = [0.16, 1, 0.3, 1];
 
@@ -346,6 +347,28 @@ export default function ContactPage() {
                 London, United Kingdom<br />
                 Working globally
               </p>
+            </div>
+
+            <div>
+              <p className="font-futura text-[10px] tracking-[0.4em] uppercase text-white/50 mb-3">
+                WhatsApp
+              </p>
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Message Doug on WhatsApp, ${WHATSAPP_NUMBER_DISPLAY}`}
+                className="group inline-flex items-center gap-4 border border-white/70 px-5 py-4 text-white hover:border-thynkGreen hover:text-thynkGreen focus-visible:outline-none focus-visible:border-thynkGreen focus-visible:text-thynkGreen transition-colors duration-200"
+              >
+                <WhatsAppIcon className="w-6 h-6 shrink-0" />
+                <span className="flex flex-col gap-1">
+                  <span className="font-futura text-[11px] tracking-[0.3em] uppercase">Chat with Doug</span>
+                  <span className="font-futura text-[13px] tracking-wide text-white/60 group-hover:text-thynkGreen transition-colors duration-200">
+                    {WHATSAPP_NUMBER_DISPLAY}
+                  </span>
+                </span>
+                <span aria-hidden="true" className="font-futura text-sm ml-2">→</span>
+              </a>
             </div>
 
             <div>
