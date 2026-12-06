@@ -171,10 +171,8 @@ export default function SiteHeader() {
           }}
         >
           <Link href="/" aria-label="THYNK Home" className="inline-flex items-center">
-            <ThynkLogo variant="horizontal" glow headerBrand />
+            <ThynkLogo variant="horizontal" glow headerBrand brandTab />
           </Link>
-          {/* Brand tab — short red rule under the logo */}
-          <span aria-hidden="true" className="pointer-events-none absolute left-0 -bottom-2 w-10 h-[3px] bg-thynkRed" />
         </span>
 
         <div className="flex items-center gap-3 min-[375px]:gap-4 sm:gap-6 md:gap-8">

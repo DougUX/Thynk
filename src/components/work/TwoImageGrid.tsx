@@ -19,9 +19,9 @@ export default function TwoImageGrid({ labelA, labelB, srcA, srcB }: TwoImageGri
 
   // Hard wipe up from the bottom; the second frame follows a beat later.
   const frame = (delay) => ({
-    initial: reduce ? { opacity: 0 } : { clipPath: WIPE_HIDDEN },
-    animate: inView ? (reduce ? { opacity: 1 } : { clipPath: WIPE_SHOWN }) : {},
-    transition: reduce ? { duration: 0.6, delay } : wipeTransition(delay),
+    initial: { clipPath: WIPE_HIDDEN },
+    animate: inView ? { clipPath: WIPE_SHOWN } : {},
+    transition: reduce ? { duration: 0 } : wipeTransition(delay),
   });
   const settle = (delay) => ({
     initial: { scale: 1.15 },
