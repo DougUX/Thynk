@@ -3,10 +3,10 @@
 
 import { usePathname } from 'next/navigation';
 
-// Doug's WhatsApp: +44 7497 392319 (dialled from the UK as 00447497392319).
-export const WHATSAPP_NUMBER_DISPLAY = '+44 7497 392319';
+// Doug's WhatsApp: +44 7397 392319 (dialled from the UK as 00447397392319).
+export const WHATSAPP_NUMBER_DISPLAY = '+44 7397 392319';
 export const WHATSAPP_URL =
-  'https://wa.me/447497392319?text=' + encodeURIComponent('Hi Doug, I found THYNK and would like to talk about a project.');
+  'https://wa.me/447397392319?text=' + encodeURIComponent('Hi Doug, I found THYNK and would like to talk about a project.');
 
 /* The WhatsApp glyph (speech bubble with handset), single path, inherits currentColor. */
 export function WhatsAppIcon({ className = 'w-4 h-4' }: { className?: string }) {
