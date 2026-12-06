@@ -1,7 +1,7 @@
 import './globals.css';
 import { Cursor } from '../components/Cursor';
 import SiteHeader from '../components/SiteHeader';
-import PageLoader from '../components/PageLoader';
+import HomeLoaderGate from '../components/HomeLoaderGate';
 import MotionProvider from '../components/MotionProvider';
 import { WhatsAppFloat } from '../components/WhatsApp';
 import SmoothScroll from '../components/SmoothScroll';
@@ -28,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MotionProvider>
           <SmoothScroll />
           <ScrollProgress />
-          <PageLoader />
+          <HomeLoaderGate />
           <Cursor />
           <SiteHeader />
           {children}

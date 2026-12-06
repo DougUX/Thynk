@@ -53,7 +53,10 @@ function StaticTealT({ className = '', style = {} }) {
 }
 
 /* ─── Extract Transparent Teal-T PNG + Exact On-Screen Box from Video ───── */
-function extractTealTFromVideo(videoEl) {
+const LOADER_DESKTOP_SRC = '/Thynk-Lab-Videos/desktoploader.mp4';
+const LOADER_MOBILE_SRC = '/Thynk-Lab-Videos/mobileloader.mp4';
+
+function extractMarkFromVideo(videoEl) {
   try {
     const vw = videoEl.videoWidth;
     const vh = videoEl.videoHeight;
@@ -93,7 +96,9 @@ function extractTealTFromVideo(videoEl) {
             d[idx + 2] = Math.min(255, Math.round(b * lift));
           }
           d[idx + 3] = a;
-          if (a > 24) {
+          // Bounding box only from clearly lit pixels, so stray dim specks
+          // elsewhere in the frame don't stretch the crop.
+          if (lum > 40) {
             found = true;
             if (x < minX) minX = x;
             if (y < minY) minY = y;
@@ -343,11 +348,18 @@ export default function PageLoader() {
       };
     }
 
-    // Play loader.mp4 once, muted and inline
+    // Play the loader once, muted and inline: portrait 9:16 cut on portrait
+    // screens (phones, upright tablets), 16:9 cut everywhere else.
     const v = videoRef.current;
     let fallbackTimer = null;
 
     if (v) {
+      const isPortrait = window.matchMedia('(max-aspect-ratio: 1/1)').matches;
+      v.src = isPortrait ? LOADER_MOBILE_SRC : LOADER_DESKTOP_SRC;
+      // Both cuts end with the T near the left edge. When the screen is
+      // narrower than the video, object-cover trims the sides, so bias the
+      // crop to the right to keep the T whole.
+      v.style.objectPosition = '25% 50%';
       v.muted = true;
       v.play().catch(() => {
         if (mountedRef.current && !dockStartedRef.current) {
@@ -386,7 +398,7 @@ export default function PageLoader() {
     const v = videoRef.current;
     if (v) {
       v.pause();
-      const extracted = extractTealTFromVideo(v);
+      const extracted = extractMarkFromVideo(v);
       if (extracted) {
         capturedTRef.current = extracted;
         setCapturedT(extracted);
@@ -439,7 +451,6 @@ export default function PageLoader() {
               {/* Full-screen edge-to-edge loader video */}
               <video
                 ref={videoRef}
-                src="/Thynk-Lab-Videos/loader.mp4"
                 muted
                 playsInline
                 autoPlay
@@ -463,7 +474,7 @@ export default function PageLoader() {
                 style={{
                   position: 'fixed',
                   left: capturedT
-                    ? `${capturedT.screenRect.left + capturedT.screenRect.width / 2}px`
+                    ? `max(${capturedT.screenRect.left + capturedT.screenRect.width / 2}px, 4.5em)`
                     : '50%',
                   top: capturedT
                     ? `${Math.min(
