@@ -237,7 +237,26 @@ export default function LabPage() {
 
   const pairLeft = pickBy(/pebble-bottle-sketch/i, -1) || pickBy(/pencil-product-sketch|bottle-sketch|the-line/i, 7);
   const pairRight = pickBy(/pebble-bottle-render/i, -1) || pickBy(/finished-product-render|physical-to-digital|the-form/i, 8);
-  const finalImage = pickBy(/pencil-on-paper-hero|refined-concept-drawing/i, allImages.length - 1);
+  // Not the intro's pencil-on-paper shot again.
+  const finalImage =
+    pickBy(/refined-concept-drawing/i, -1) || pickBy(/pencil-on-paper-hero/i, allImages.length - 1);
+
+  // The archive wall only shows what the sections above have not already
+  // shown, so no photo appears twice on the page.
+  const shownAbove = new Set(
+    [
+      introImage,
+      ...lineToFormSteps.map((s) => (s.src ? { src: s.src } : null)),
+      largeImage,
+      ...sketchbookImages,
+      pairLeft,
+      pairRight,
+      finalImage,
+    ]
+      .filter(Boolean)
+      .map((img: any) => img.src)
+  );
+  const wallImages = allImages.filter((img) => !shownAbove.has(img.src));
 
   return (
     <main className="bg-black min-h-screen">
@@ -248,7 +267,7 @@ export default function LabPage() {
       <LabLargeSketch image={largeImage} />
       <LabSketchbook images={sketchbookImages} />
       <LabWorkInProgress />
-      <LabSketchWall images={allImages} />
+      <LabSketchWall images={wallImages} />
       <LabSomeIdeas />
       <LabSketchToProduct leftImage={pairLeft} rightImage={pairRight} />
       <LabNoBrief />
