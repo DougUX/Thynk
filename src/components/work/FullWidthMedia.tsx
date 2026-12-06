@@ -2,7 +2,8 @@
 'use client';
 
 import { useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
+import { WIPE_HIDDEN, WIPE_SHOWN, wipeTransition, settleTransition } from '../scrollReveal';
 
 interface FullWidthMediaProps {
   label: string;
@@ -12,19 +13,27 @@ interface FullWidthMediaProps {
 
 export default function FullWidthMedia({ label, src, height = '80vh' }: FullWidthMediaProps) {
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '0px' });
+  const inView = useInView(ref, { once: true, margin: '0px 0px -15% 0px' });
+  const reduce = useReducedMotion();
 
   return (
     <motion.div
       ref={ref}
       className="w-full bg-[#070709] relative overflow-hidden flex items-center justify-center"
       style={{ height }}
-      initial={{ opacity: 0, y: 30 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+      initial={reduce ? { opacity: 0 } : { clipPath: WIPE_HIDDEN }}
+      animate={inView ? (reduce ? { opacity: 1 } : { clipPath: WIPE_SHOWN }) : {}}
+      transition={reduce ? { duration: 0.6 } : wipeTransition()}
     >
       {src ? (
-        <img src={src} alt={label} className="w-full h-full object-contain bg-[#070709]" />
+        <motion.img
+          src={src}
+          alt={label}
+          className="w-full h-full object-contain bg-[#070709]"
+          initial={{ scale: 1.12 }}
+          animate={inView ? { scale: 1 } : {}}
+          transition={settleTransition()}
+        />
       ) : (
         <p className="absolute inset-0 flex items-center justify-center text-white/50 text-[10px] tracking-widest uppercase p-4 text-center">
           {label}

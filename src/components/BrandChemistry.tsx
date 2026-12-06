@@ -1,4 +1,17 @@
+// @ts-nocheck
 'use client';
+
+import { useRef } from 'react';
+import {
+  motion,
+  useAnimationFrame,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useVelocity,
+} from 'framer-motion';
 
 /*
   BrandChemistry — full-width scrolling text ticker
@@ -7,7 +20,20 @@
   Alternates between filled and outlined (stroke) text
   for visual rhythm — same treatment as Produx's ticker.
   All in THYNK green #03FFD1.
+
+  Scroll-reactive: the ticker drifts left on its own, speeds up while the
+  page is scrolled, and runs the other way when you scroll back up.
+  Static for visitors who prefer reduced motion.
 */
+
+// Base drift: 50% of the track (one full loop) every 60s, as before.
+const BASE_SPEED = 50 / 60; // % per second
+
+// Wrap v into [min, max) so the loop is seamless.
+const wrap = (min, max, v) => {
+  const r = max - min;
+  return ((((v - min) % r) + r) % r) + min;
+};
 
 const ITEMS = [
   { text: 'SCREEN',      outline: false },
@@ -32,11 +58,35 @@ const Sep = () => (
 export default function BrandChemistry() {
   // Quadruple to guarantee seamless loop at any screen width
   const repeated = [...ITEMS, ...ITEMS, ...ITEMS, ...ITEMS];
+  const reduce = useReducedMotion();
+
+  const baseX = useMotionValue(0);
+  const { scrollY } = useScroll();
+  const scrollVelocity = useVelocity(scrollY);
+  const smoothVelocity = useSpring(scrollVelocity, { damping: 50, stiffness: 400 });
+  // px/s of scroll → extra speed multiplier (clamped so it never gets silly)
+  const velocityFactor = useTransform(smoothVelocity, [-2500, 0, 2500], [-6, 0, 6], {
+    clamp: true,
+  });
+  // A slight lean in the direction of travel while scrolling fast.
+  const skewX = useTransform(smoothVelocity, [-2500, 2500], [7, -7], { clamp: true });
+  const direction = useRef(1);
+  const x = useTransform(baseX, (v) => `${wrap(-50, 0, v)}%`);
+
+  useAnimationFrame((_, delta) => {
+    if (reduce) return;
+    const vf = velocityFactor.get();
+    if (vf < 0) direction.current = -1;
+    else if (vf > 0) direction.current = 1;
+    const moveBy = direction.current * BASE_SPEED * (delta / 1000) * (1 + Math.abs(vf));
+    baseX.set(baseX.get() - moveBy);
+  });
 
   return (
     <div className="w-full overflow-hidden py-10 border-t border-b border-thynkGreen/20 bg-black">
-      <div
-        className="flex items-center w-max animate-marquee-slow"
+      <motion.div
+        className="flex items-center w-max will-change-transform"
+        style={{ x: reduce ? 0 : x, skewX: reduce ? 0 : skewX }}
         aria-hidden="true"
       >
         {repeated.map((item, i) => (
@@ -55,7 +105,7 @@ export default function BrandChemistry() {
             <Sep />
           </div>
         ))}
-      </div>
+      </motion.div>
     </div>
   );
 }

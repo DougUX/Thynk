@@ -4,6 +4,8 @@ import SiteHeader from '../components/SiteHeader';
 import PageLoader from '../components/PageLoader';
 import MotionProvider from '../components/MotionProvider';
 import { WhatsAppFloat } from '../components/WhatsApp';
+import SmoothScroll from '../components/SmoothScroll';
+import ScrollProgress from '../components/ScrollProgress';
 
 export const metadata = {
   title: 'THYNK — Multidisciplinary Creative & Product Design Studio',
@@ -24,6 +26,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="relative overflow-x-hidden">
         <MotionProvider>
+          <SmoothScroll />
+          <ScrollProgress />
           <PageLoader />
           <Cursor />
           <SiteHeader />

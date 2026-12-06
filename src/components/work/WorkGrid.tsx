@@ -2,7 +2,8 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { WIPE_HIDDEN, WIPE_SHOWN, REVEAL_EASE } from '../scrollReveal';
 import Link from 'next/link';
 import type { Project } from '../../data/projects';
 
@@ -217,6 +218,7 @@ function ProjectCard({ project, index, onQuickView }) {
   };
 
   const num = String(index + 1).padStart(2, '0');
+  const reduceMotion = useReducedMotion();
 
   return (
     <motion.article
@@ -228,8 +230,14 @@ function ProjectCard({ project, index, onQuickView }) {
       onMouseEnter={handleEnter}
       onMouseLeave={handleLeave}
     >
-      {/* Visual Frame */}
-      <div className={`relative w-full ${aspectClass} overflow-hidden bg-[#08080a] border border-white/10 group-hover:border-white/25 transition-colors duration-500`}>
+      {/* Visual Frame — wipes open from the bottom as it scrolls in */}
+      <motion.div
+        className={`relative w-full ${aspectClass} overflow-hidden bg-[#08080a] border border-white/10 group-hover:border-white/25 transition-colors duration-500`}
+        initial={reduceMotion ? false : { clipPath: WIPE_HIDDEN }}
+        whileInView={reduceMotion ? undefined : { clipPath: WIPE_SHOWN }}
+        viewport={{ once: true, margin: '0px 0px -12% 0px' }}
+        transition={{ duration: 0.9, ease: REVEAL_EASE }}
+      >
         <Link
           href={project.externalUrl || `/work/${project.slug}`}
           target={project.externalUrl ? '_blank' : undefined}
@@ -330,7 +338,7 @@ function ProjectCard({ project, index, onQuickView }) {
             ⤢
           </button>
         )}
-      </div>
+      </motion.div>
 
       {/* Metadata Strip Below Frame */}
       <div className="mt-4 flex items-start justify-between gap-4">
