@@ -63,7 +63,8 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
       {/* 2. Hero image with subtle scroll parallax */}
       <ProjectHeroImage
         label={`${project.name} — hero visual`}
-        src={project.image}
+        src={project.heroPoster || project.image}
+        video={project.heroVideo}
         height="85vh"
       />
 
@@ -74,7 +75,14 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
       />
 
       {/* 4. Dual view comparison (shown when project has paired photography) */}
-      {project.image && project.secondaryImage && (
+      {project.featureImages ? (
+        <FullWidthMedia
+          label={`${project.name} — interface study`}
+          src={project.featureImages[0]}
+          video={project.featureVideos?.[0]}
+          height="82vh"
+        />
+      ) : project.image && project.secondaryImage && (
         <TwoImageGrid
           labelA={`${project.name} — primary study`}
           labelB={`${project.name} — ${project.hoverLabel || 'detail view'}`}
@@ -90,7 +98,8 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
       {project.image && (
         <FullWidthMedia
           label={`${project.name} — studio study`}
-          src={project.secondaryImage || project.image}
+          src={project.featureImages?.[1] || project.secondaryImage || project.image}
+          video={project.featureVideos?.[1]}
           height="82vh"
         />
       )}

@@ -402,6 +402,22 @@ export default function ContactPage() {
 
       </div>
 
+      {/* ── Studio visual ── */}
+      <FadeUp delay={0.1} className="mt-24 md:mt-32">
+        <figure className="relative w-full aspect-[4/5] sm:aspect-[16/9] lg:aspect-[21/9] overflow-hidden border border-white/10 bg-[#08080a]">
+          <img
+            src="/assets/contact/studio-desk.jpg"
+            alt="Pencil sketches of perfume bottles, a black clay prototype and a steel ruler on a studio desk"
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover object-[50%_40%]"
+          />
+          <figcaption className="absolute left-0 bottom-0 flex items-center gap-2 bg-black px-3 py-2 font-futura text-[10px] tracking-[0.3em] uppercase text-white/70">
+            <span className="w-1.5 h-1.5 bg-thynkRed" />
+            Every project starts on paper
+          </figcaption>
+        </figure>
+      </FadeUp>
+
       {/* ── Bottom statement ── */}
       <FadeUp delay={0.1} className="mt-32 md:mt-40 border-t border-white/8 pt-12">
         <p

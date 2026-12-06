@@ -48,12 +48,14 @@ export default function ThynkLogo({
   size = 'md',
   glow = false,
   headerBrand = false,
+  brandTab = false,
   className = '',
 }: {
   variant?: 'horizontal' | 'mark' | 'stacked';
   size?: 'sm' | 'md' | 'lg' | 'xl';
   glow?: boolean;
   headerBrand?: boolean;
+  brandTab?: boolean;
   className?: string;
 }) {
   const rawId = useId();
@@ -147,6 +149,7 @@ export default function ThynkLogo({
   return (
     <span className={`group/logo inline-flex items-center gap-2.5 sm:gap-3.5 select-none ${className}`}>
       <ChromeKeyFilter id={filterId} />
+      <span className="relative flex flex-shrink-0">
       <span
         data-header-mark={headerBrand ? 'true' : undefined}
         className="relative w-10 h-[35px] md:w-11 md:h-[38px] overflow-hidden flex-shrink-0"
@@ -176,6 +179,15 @@ export default function ThynkLogo({
             filter: `url(#${filterId})`,
           }}
         />
+      </span>
+      {brandTab && (
+        /* Short red rule, measured to the emblem itself rather than its crop box:
+           the chrome T fills 4.5%–93.5% of the box and its stem sits at 49%. */
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-[4.5%] w-[89%] top-[calc(100%+4px)] h-[3px] bg-thynkRed"
+        />
+      )}
       </span>
 
       <span

@@ -22,6 +22,10 @@ export interface Project {
   secondaryImage?: string; // hover-reveal / open-cap / companion edition image
   hoverLabel?: string;     // micro badge for secondary image (e.g. "OPEN MECHANISM", "GOLD EDITION")
   orientation?: 'portrait' | 'landscape' | 'square';
+  featureImages?: [string, string]; // two wide full-bleed frames used instead of the 4:5 two-up (e.g. UI work)
+  featureVideos?: [string | undefined, string | undefined]; // optional loops over the featureImages frames
+  heroVideo?: string;      // ambient loop on the case-study hero (heroPoster or image is its poster)
+  heroPoster?: string;
   video?: string;          // replaces image on hover when available
   externalUrl?: string;    // if set, card links here instead of /work/[slug]
 }
@@ -113,6 +117,8 @@ export const projects: Project[] = [
     featured: true,
     nextSlug: 'mayfair-amber',
     image: '/assets/work/mclaren-w1.jpg',
+    secondaryImage: '/assets/work/mclaren-w1-detail.jpg',
+    hoverLabel: 'CARBON + GLASS',
     orientation: 'landscape',
   },
   {
@@ -134,6 +140,8 @@ export const projects: Project[] = [
     featured: true,
     nextSlug: 'solaris',
     image: '/assets/work/mayfair-amber.jpg',
+    secondaryImage: '/assets/work/mayfair-amber-detail.jpg',
+    hoverLabel: 'FILIGREE DETAIL',
     orientation: 'landscape',
   },
   {
@@ -154,6 +162,8 @@ export const projects: Project[] = [
     featured: true,
     nextSlug: 'lumiere-de-paris',
     image: '/assets/work/solaris.jpg',
+    secondaryImage: '/assets/work/solaris-detail.jpg',
+    hoverLabel: 'GOLD LEAF CORE',
     orientation: 'portrait',
   },
   {
@@ -174,6 +184,8 @@ export const projects: Project[] = [
     featured: false,
     nextSlug: 'dawn-kiss',
     image: '/assets/work/lumiere-de-paris.jpg',
+    secondaryImage: '/assets/work/lumiere-de-paris-detail.jpg',
+    hoverLabel: 'BRIDGE RELIEF',
     orientation: 'portrait',
   },
   {
@@ -194,6 +206,8 @@ export const projects: Project[] = [
     featured: false,
     nextSlug: 'veiled-muse',
     image: '/assets/work/dawn-kiss.jpg',
+    secondaryImage: '/assets/work/dawn-kiss-detail.jpg',
+    hoverLabel: 'CAP + CHARM',
     orientation: 'landscape',
   },
   {
@@ -281,6 +295,8 @@ export const projects: Project[] = [
     featured: false,
     nextSlug: 'arche',
     image: '/assets/work/nuit-de-paris.jpg',
+    secondaryImage: '/assets/work/nuit-de-paris-detail.jpg',
+    hoverLabel: 'RING FINIAL',
     orientation: 'portrait',
   },
   {
@@ -301,6 +317,8 @@ export const projects: Project[] = [
     featured: false,
     nextSlug: 'digital-product',
     image: '/assets/work/arche.jpg',
+    secondaryImage: '/assets/work/arche-detail.jpg',
+    hoverLabel: 'TRIPLE ARCH',
     orientation: 'square',
   },
   {
@@ -309,18 +327,23 @@ export const projects: Project[] = [
     subtitle: 'Enterprise Platform & AI Experience',
     year: 2025,
     type: 'digital',
-    tagline: 'Transforming a complex enterprise platform into an experience that feels clear, intuitive and effortless to use.',
+    tagline: 'Turning complex aviation and maritime operations into interfaces that feel clear, calm and effortless to use.',
     disciplines: ['UX DESIGN', 'PRODUCT DESIGN', 'AI EXPERIENCE', 'DESIGN SYSTEMS'],
     services: ['Discovery', 'UX Strategy', 'UI Design', 'Design System', 'Prototyping'],
-    industry: 'Enterprise Technology',
+    industry: 'Aviation, Maritime & Enterprise',
     directionTitle: 'COMPLEXITY, MADE SIMPLE',
-    directionCopy: 'The interface needed to make a complex system feel simple. We started with what users needed to understand, not what the system needed to show.',
+    directionCopy: 'An aircraft turnaround. A Channel crossing. High-stakes operations where every minute counts. We started with what crews needed to understand, not what the system needed to show, then built one geometric type and component system to carry it across every screen.',
     processCopy: 'Discovery revealed the core tension: powerful functionality hidden behind unnecessary complexity. We redesigned from the user backwards.\n\nPrototyping and iteration shaped each interaction until the product felt inevitable.',
     outcome: 'A complex system transformed into an experience that feels clear, intuitive and effortless to use.',
     largeStatement: 'FORM\nFOLLOWS\nFEELING.',
     quote: 'FROM COMPLEXITY\nTO CLARITY.',
     featured: false,
     nextSlug: 'elvora',
+    image: '/assets/work/digital-product.jpg',
+    secondaryImage: '/assets/work/digital-product-route.jpg',
+    featureImages: ['/assets/work/digital-product-route.jpg', '/assets/work/digital-product-system.jpg'],
+    hoverLabel: 'INTERFACE DETAIL',
+    orientation: 'landscape',
   },
   {
     slug: 'elvora',
@@ -339,6 +362,10 @@ export const projects: Project[] = [
     largeStatement: 'ONE IDEA.\nEVERY\nTOUCHPOINT.',
     featured: false,
     nextSlug: 'pulse-ai',
+    image: '/assets/work/elvora.jpg',
+    secondaryImage: '/assets/work/elvora-detail.jpg',
+    hoverLabel: 'PACKAGING DETAIL',
+    orientation: 'landscape',
   },
   {
     slug: 'pulse-ai',
@@ -357,6 +384,15 @@ export const projects: Project[] = [
     largeStatement: 'COMPLEXITY\nMEETS\nCLARITY.',
     featured: false,
     nextSlug: 'arc-system',
+    image: '/assets/work/pulse-ai.jpg',
+    secondaryImage: '/assets/work/pulse-ai-detail.jpg',
+    video: '/assets/work/pulse-ai.mp4',
+    heroVideo: '/assets/work/pulse-ai-hero.mp4',
+    heroPoster: '/assets/work/pulse-ai-hero.jpg',
+    featureImages: ['/assets/work/pulse-ai-detail.jpg', '/assets/work/pulse-ai-system.jpg'],
+    featureVideos: [undefined, '/assets/work/pulse-ai-system.mp4'],
+    hoverLabel: 'VOICE INTERFACE',
+    orientation: 'landscape',
   },
   {
     slug: 'arc-system',
@@ -375,6 +411,10 @@ export const projects: Project[] = [
     largeStatement: 'BUILT\nTO\nSCALE.',
     featured: false,
     nextSlug: 'velvora',
+    image: '/assets/work/arc-system.jpg',
+    secondaryImage: '/assets/work/arc-system-detail.jpg',
+    hoverLabel: 'COMPONENT STACK',
+    orientation: 'landscape',
   },
 ];
 

@@ -218,8 +218,9 @@ export default function LabPage() {
     }
   }
 
+  // A negative index means "no fallback": the caller chains its own.
   const pick = (i: number): LabImage | null =>
-    allImages.length > 0 ? allImages[i % allImages.length] : null;
+    i >= 0 && allImages.length > 0 ? allImages[i % allImages.length] : null;
   const pickBy = (rx: RegExp, fallbackIdx: number): LabImage | null =>
     allImages.find((img) => rx.test(img.file) || rx.test(img.label)) || pick(fallbackIdx);
 
@@ -234,8 +235,8 @@ export default function LabPage() {
     pickBy(/experiments-ribbon|experiments-five-forms/i, 6),
   ].filter(Boolean) as LabImage[];
 
-  const pairLeft = pickBy(/pencil-product-sketch|bottle-sketch|the-line/i, 7);
-  const pairRight = pickBy(/finished-product-render|physical-to-digital|the-form/i, 8);
+  const pairLeft = pickBy(/pebble-bottle-sketch/i, -1) || pickBy(/pencil-product-sketch|bottle-sketch|the-line/i, 7);
+  const pairRight = pickBy(/pebble-bottle-render/i, -1) || pickBy(/finished-product-render|physical-to-digital|the-form/i, 8);
   const finalImage = pickBy(/pencil-on-paper-hero|refined-concept-drawing/i, allImages.length - 1);
 
   return (
