@@ -31,8 +31,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
   exit;
 }
 
-const STUDIO_INBOX = 'hi2doug@gmail.com';
-const FROM_ADDRESS = 'hi2doug@thynk.uk';
+const STUDIO_INBOX = 'doug@thynk.uk';
+const FROM_ADDRESS = 'doug@thynk.uk';
 const FROM_NAME    = 'THYNK Studio';
 const SITE_URL     = 'https://www.thynk.uk';
 const RATE_LIMIT   = 5;     // submissions…
@@ -114,7 +114,6 @@ function thynk_email_shell($preheader, $eyebrow, $headline, $innerHtml) {
 <title>{$headline}</title>
 </head>
 <body style="margin:0;padding:0;background:#000000;color:#FFFFFF;-webkit-text-size-adjust:100%;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">{$preheader}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#000000" style="background:#000000;">
 <tr><td align="center" style="padding:32px 16px;">
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border:2px solid #FFFFFF;background:#000000;">
@@ -149,6 +148,22 @@ function thynk_email_shell($preheader, $eyebrow, $headline, $innerHtml) {
 HTML;
 }
 
+/**
+ * Bulletproof button: a one-cell table with bgcolor plus an inline-block link.
+ * The fill is black and the label/border are thynkGreen, so the text stays
+ * readable even when a client (Apple Mail, Gmail dark mode, a Junk-folder view)
+ * drops or inverts the background colour. A white or green fill with black text
+ * rendered as an empty black box in Apple Mail.
+ */
+function thynk_button($href, $label) {
+  $font = "Futura,'Century Gothic','Trebuchet MS',Arial,sans-serif";
+  $style = "display:inline-block;padding:14px 22px;font-family:{$font};font-size:13px;line-height:16px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;text-decoration:none;color:#03FFD1;background:#000000;border:2px solid #03FFD1;";
+  return '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>'
+       . '<td bgcolor="#000000" style="background:#000000;border:0;">'
+       . '<a href="' . $href . '" target="_blank" style="' . $style . '"><span style="color:#03FFD1;">' . $label . '</span></a>'
+       . '</td></tr></table>';
+}
+
 function thynk_row($label, $valueHtml, $last = false) {
   $font = "Futura,'Century Gothic','Trebuchet MS',Arial,sans-serif";
   $mono = "'Courier New',Courier,monospace";
@@ -157,13 +172,29 @@ function thynk_row($label, $valueHtml, $last = false) {
        . "<td valign=\"top\" style=\"padding:16px 28px 16px 0;{$border}font-family:{$font};font-size:16px;line-height:24px;color:#FFFFFF;\">{$valueHtml}</td></tr>";
 }
 
+/**
+ * RFC 5322 address with a safely encoded display name. A bare `test <a@b>`
+ * breaks on names with commas, quotes or accents and some clients show only
+ * the name; an encoded, quoted name always resolves to the real address.
+ */
+function thynk_address($name, $email) {
+  $name = trim(preg_replace('/[\r\n"<>]+/', ' ', (string)$name));
+  if ($name === '') return $email;
+  $encoded = preg_match('/[^\x20-\x7E]/', $name)
+    ? '=?UTF-8?B?' . base64_encode($name) . '?='
+    : '"' . addcslashes($name, '\\') . '"';
+  return $encoded . ' <' . $email . '>';
+}
+
 function thynk_send($to, $subject, $html, $text, $replyTo = null) {
   $boundary = 'thynk_' . bin2hex(random_bytes(12));
+  $domain = substr(strrchr(FROM_ADDRESS, '@'), 1);
   $headers = [
     'MIME-Version: 1.0',
     'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
-    'From: ' . FROM_NAME . ' <' . FROM_ADDRESS . '>',
-    'X-Mailer: THYNK-Contact-Form',
+    'From: ' . thynk_address(FROM_NAME, FROM_ADDRESS),
+    'Date: ' . date('r'),
+    'Message-ID: <' . bin2hex(random_bytes(16)) . '@' . $domain . '>',
   ];
   if ($replyTo) $headers[] = 'Reply-To: ' . $replyTo;
 
@@ -196,7 +227,7 @@ $studioInner =
   .   '<div style="font-family:Futura,\'Century Gothic\',\'Trebuchet MS\',Arial,sans-serif;font-size:16px;line-height:26px;color:#FFFFFF;">' . nl2br($h($message)) . '</div>'
   . '</div>'
   . '<div style="padding:0 28px 28px;">'
-  .   '<a href="' . $h($mailto) . '" style="display:inline-block;background:#FFFFFF;color:#000000;border:2px solid #FFFFFF;padding:14px 22px;font-family:Futura,\'Century Gothic\',Arial,sans-serif;font-size:13px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;text-decoration:none;">Reply to ' . $h($name) . ' &rarr;</a>'
+  .   thynk_button($h($mailto), 'Reply to ' . $h($name) . ' &rarr;')
   .   '<div style="margin-top:14px;font-family:\'Courier New\',Courier,monospace;font-size:11px;color:#BFBFBF;">Received ' . $h($sentAt) . ' via thynk.uk/contact</div>'
   . '</div>';
 
@@ -220,7 +251,7 @@ $studioText = implode("\r\n", [
   'Received ' . $sentAt,
 ]);
 
-$sent = thynk_send(STUDIO_INBOX, 'Message from THYNK', $studioHtml, $studioText, $name . ' <' . $email . '>');
+$sent = thynk_send(STUDIO_INBOX, 'Message from THYNK', $studioHtml, $studioText, thynk_address($name, $email));
 
 if (!$sent) {
   respond(500, ['ok' => false, 'error' => 'Server mail delivery failed.']);
@@ -239,7 +270,7 @@ $confirmInner =
   .   thynk_row('Interested in', $services !== '' ? $h($services) : '<span style="color:#808080;">&mdash;</span>', true)
   . '</table>'
   . '<div style="padding:24px 28px 28px;border-top:2px solid #FFFFFF;">'
-  .   '<a href="' . SITE_URL . '/work/" style="display:inline-block;background:#03FFD1;color:#000000;border:2px solid #03FFD1;padding:14px 22px;font-family:Futura,\'Century Gothic\',Arial,sans-serif;font-size:13px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;text-decoration:none;">See our work &rarr;</a>'
+  .   thynk_button(SITE_URL . '/work/', 'See our work &rarr;')
   . '</div>';
 
 $confirmHtml = thynk_email_shell(
@@ -262,6 +293,6 @@ $confirmText = implode("\r\n", [
 
 // Best effort: the inquiry is already delivered, so a failed confirmation
 // must not turn into an error for the visitor.
-thynk_send($email, 'We received your message — THYNK', $confirmHtml, $confirmText, FROM_NAME . ' <' . FROM_ADDRESS . '>');
+thynk_send($email, 'We received your message — THYNK', $confirmHtml, $confirmText, thynk_address(FROM_NAME, FROM_ADDRESS));
 
 respond(200, ['ok' => true]);
