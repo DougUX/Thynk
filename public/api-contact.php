@@ -31,8 +31,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
   exit;
 }
 
-const STUDIO_INBOX = 'hi2doug@gmail.com';
-const FROM_ADDRESS = 'hi2doug@thynk.uk';
+const STUDIO_INBOX = 'doug@thynk.uk';
+const FROM_ADDRESS = 'doug@thynk.uk';
 const FROM_NAME    = 'THYNK Studio';
 const SITE_URL     = 'https://www.thynk.uk';
 const RATE_LIMIT   = 5;     // submissions…

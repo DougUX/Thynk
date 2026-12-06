@@ -190,7 +190,7 @@ export default function ContactPage() {
 
     setErrorMsg(
       serverError
-        ? 'Could not send your message right now. Please email hi2doug@gmail.com directly.'
+        ? 'Could not send your message right now. Please email doug@thynk.uk directly.'
         : 'Could not send your message right now. Please check your connection and try again.'
     );
     setStatus('error');
