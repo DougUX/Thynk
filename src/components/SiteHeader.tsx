@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import ThynkLogo from './ThynkLogo';
+import { WhatsAppIcon, WHATSAPP_URL, WHATSAPP_NUMBER_DISPLAY } from './WhatsApp';
 
 const EASE = [0.16, 1, 0.3, 1];
 
@@ -288,6 +289,17 @@ export default function SiteHeader() {
                   London · International
                 </p>
               </div>
+
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Message Doug on WhatsApp, ${WHATSAPP_NUMBER_DISPLAY}`}
+                className="nav-roll-item inline-flex items-center gap-2 font-futura text-[12px] tracking-[0.3em] uppercase text-white/80 hover:text-thynkGreen transition-colors duration-200"
+              >
+                <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                <RollText text="WhatsApp" />
+              </a>
 
               <div className="flex items-center gap-5">
                 {['Instagram', 'LinkedIn', 'X'].map(s => (
