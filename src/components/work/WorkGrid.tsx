@@ -233,10 +233,10 @@ function ProjectCard({ project, index, onQuickView }) {
       {/* Visual Frame — wipes open from the bottom as it scrolls in */}
       <motion.div
         className={`relative w-full ${aspectClass} overflow-hidden bg-[#08080a] border border-white/10 group-hover:border-white/25 transition-colors duration-500`}
-        initial={reduceMotion ? false : { clipPath: WIPE_HIDDEN }}
-        whileInView={reduceMotion ? undefined : { clipPath: WIPE_SHOWN }}
+        initial={{ clipPath: WIPE_HIDDEN }}
+        whileInView={{ clipPath: WIPE_SHOWN }}
         viewport={{ once: true, margin: '0px 0px -12% 0px' }}
-        transition={{ duration: 0.9, ease: REVEAL_EASE }}
+        transition={reduceMotion ? { duration: 0 } : { duration: 0.9, ease: REVEAL_EASE }}
       >
         <Link
           href={project.externalUrl || `/work/${project.slug}`}

@@ -21,9 +21,9 @@ export default function FullWidthMedia({ label, src, height = '80vh' }: FullWidt
       ref={ref}
       className="w-full bg-[#070709] relative overflow-hidden flex items-center justify-center"
       style={{ height }}
-      initial={reduce ? { opacity: 0 } : { clipPath: WIPE_HIDDEN }}
-      animate={inView ? (reduce ? { opacity: 1 } : { clipPath: WIPE_SHOWN }) : {}}
-      transition={reduce ? { duration: 0.6 } : wipeTransition()}
+      initial={{ clipPath: WIPE_HIDDEN }}
+      animate={inView ? { clipPath: WIPE_SHOWN } : {}}
+      transition={reduce ? { duration: 0 } : wipeTransition()}
     >
       {src ? (
         <motion.img
