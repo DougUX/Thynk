@@ -11,6 +11,14 @@ export const metadata = {
   title: 'THYNK — Multidisciplinary Creative & Product Design Studio',
   description: 'Beyond the obvious. Screen. Form. Intelligence.',
   viewport: 'width=device-width,initial-scale=1',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icon-32.png', type: 'image/png', sizes: '32x32' },
+      { url: '/icon-192.png', type: 'image/png', sizes: '192x192' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
