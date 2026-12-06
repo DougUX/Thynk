@@ -3,15 +3,17 @@
 
 import { useRef } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
+import LoopVideo from './LoopVideo';
 import { WIPE_HIDDEN, WIPE_SHOWN, wipeTransition, settleTransition } from '../scrollReveal';
 
 interface FullWidthMediaProps {
   label: string;
   src?: string;
   height?: string;
+  video?: string;
 }
 
-export default function FullWidthMedia({ label, src, height = '80vh' }: FullWidthMediaProps) {
+export default function FullWidthMedia({ label, src, height = '80vh', video }: FullWidthMediaProps) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '0px 0px -15% 0px' });
   const reduce = useReducedMotion();
@@ -25,7 +27,9 @@ export default function FullWidthMedia({ label, src, height = '80vh' }: FullWidt
       animate={inView ? { clipPath: WIPE_SHOWN } : {}}
       transition={reduce ? { duration: 0 } : wipeTransition()}
     >
-      {src ? (
+      {video ? (
+        <LoopVideo src={video} poster={src} label={label} className="w-full h-full object-contain bg-[#070709]" />
+      ) : src ? (
         <motion.img
           src={src}
           alt={label}

@@ -3,14 +3,16 @@
 
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
+import LoopVideo from './LoopVideo';
 
 interface ProjectHeroImageProps {
   label: string;
   src?: string;
   height?: string;
+  video?: string;
 }
 
-export default function ProjectHeroImage({ label, src, height = '85vh' }: ProjectHeroImageProps) {
+export default function ProjectHeroImage({ label, src, height = '85vh', video }: ProjectHeroImageProps) {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -26,7 +28,14 @@ export default function ProjectHeroImage({ label, src, height = '85vh' }: Projec
       style={{ height }}
     >
       <motion.div className="w-full h-full flex items-center justify-center" style={{ scale }}>
-        {src ? (
+        {video ? (
+          <LoopVideo
+            src={video}
+            poster={src}
+            label={label}
+            className="w-full h-full object-contain md:object-cover bg-[#060608]"
+          />
+        ) : src ? (
           <img
             src={src}
             alt={label}
