@@ -23,6 +23,9 @@ export interface Project {
   hoverLabel?: string;     // micro badge for secondary image (e.g. "OPEN MECHANISM", "GOLD EDITION")
   orientation?: 'portrait' | 'landscape' | 'square';
   featureImages?: [string, string]; // two wide full-bleed frames used instead of the 4:5 two-up (e.g. UI work)
+  featureVideos?: [string | undefined, string | undefined]; // optional loops over the featureImages frames
+  heroVideo?: string;      // ambient loop on the case-study hero (heroPoster or image is its poster)
+  heroPoster?: string;
   video?: string;          // replaces image on hover when available
   externalUrl?: string;    // if set, card links here instead of /work/[slug]
 }
@@ -383,6 +386,11 @@ export const projects: Project[] = [
     nextSlug: 'arc-system',
     image: '/assets/work/pulse-ai.jpg',
     secondaryImage: '/assets/work/pulse-ai-detail.jpg',
+    video: '/assets/work/pulse-ai.mp4',
+    heroVideo: '/assets/work/pulse-ai-hero.mp4',
+    heroPoster: '/assets/work/pulse-ai-hero.jpg',
+    featureImages: ['/assets/work/pulse-ai-detail.jpg', '/assets/work/pulse-ai-system.jpg'],
+    featureVideos: [undefined, '/assets/work/pulse-ai-system.mp4'],
     hoverLabel: 'VOICE INTERFACE',
     orientation: 'landscape',
   },

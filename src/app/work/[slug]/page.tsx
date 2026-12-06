@@ -63,7 +63,8 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
       {/* 2. Hero image with subtle scroll parallax */}
       <ProjectHeroImage
         label={`${project.name} — hero visual`}
-        src={project.image}
+        src={project.heroPoster || project.image}
+        video={project.heroVideo}
         height="85vh"
       />
 
@@ -78,6 +79,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
         <FullWidthMedia
           label={`${project.name} — interface study`}
           src={project.featureImages[0]}
+          video={project.featureVideos?.[0]}
           height="82vh"
         />
       ) : project.image && project.secondaryImage && (
@@ -97,6 +99,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
         <FullWidthMedia
           label={`${project.name} — studio study`}
           src={project.featureImages?.[1] || project.secondaryImage || project.image}
+          video={project.featureVideos?.[1]}
           height="82vh"
         />
       )}
