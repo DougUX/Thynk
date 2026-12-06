@@ -321,6 +321,10 @@ export const projects: Project[] = [
     quote: 'FROM COMPLEXITY\nTO CLARITY.',
     featured: false,
     nextSlug: 'elvora',
+    image: '/assets/work/digital-product.jpg',
+    secondaryImage: '/assets/work/digital-product-detail.jpg',
+    hoverLabel: 'INTERFACE DETAIL',
+    orientation: 'landscape',
   },
   {
     slug: 'elvora',
@@ -339,6 +343,10 @@ export const projects: Project[] = [
     largeStatement: 'ONE IDEA.\nEVERY\nTOUCHPOINT.',
     featured: false,
     nextSlug: 'pulse-ai',
+    image: '/assets/work/elvora.jpg',
+    secondaryImage: '/assets/work/elvora-detail.jpg',
+    hoverLabel: 'PACKAGING DETAIL',
+    orientation: 'landscape',
   },
   {
     slug: 'pulse-ai',
@@ -357,6 +365,10 @@ export const projects: Project[] = [
     largeStatement: 'COMPLEXITY\nMEETS\nCLARITY.',
     featured: false,
     nextSlug: 'arc-system',
+    image: '/assets/work/pulse-ai.jpg',
+    secondaryImage: '/assets/work/pulse-ai-detail.jpg',
+    hoverLabel: 'VOICE INTERFACE',
+    orientation: 'landscape',
   },
   {
     slug: 'arc-system',
@@ -375,6 +387,10 @@ export const projects: Project[] = [
     largeStatement: 'BUILT\nTO\nSCALE.',
     featured: false,
     nextSlug: 'velvora',
+    image: '/assets/work/arc-system.jpg',
+    secondaryImage: '/assets/work/arc-system-detail.jpg',
+    hoverLabel: 'COMPONENT STACK',
+    orientation: 'landscape',
   },
 ];
 
