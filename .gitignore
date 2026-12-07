@@ -18,3 +18,6 @@ next-env.d.ts
 # local backups from design passes
 .claude-backup-*/
 .handoff/
+
+# server-only mail credentials (live outside public_html on the host)
+thynk-mail-config.php
