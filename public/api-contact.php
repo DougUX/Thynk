@@ -32,7 +32,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
 }
 
 const STUDIO_INBOX = 'doug@thynk.uk';
-const FROM_ADDRESS = 'doug@thynk.uk';
+// FROM_ADDRESS must be a mailbox that exists in cPanel on the Namecheap host:
+// its mail() refuses to send as an address it doesn't host. doug@thynk.uk lives
+// in Google Workspace, so it is used for Reply-To only.
+const FROM_ADDRESS = 'hi2doug@thynk.uk';
+const REPLY_ADDRESS = 'doug@thynk.uk';
 const FROM_NAME    = 'THYNK Studio';
 const SITE_URL     = 'https://www.thynk.uk';
 const RATE_LIMIT   = 5;     // submissions…
@@ -293,6 +297,6 @@ $confirmText = implode("\r\n", [
 
 // Best effort: the inquiry is already delivered, so a failed confirmation
 // must not turn into an error for the visitor.
-thynk_send($email, 'We received your message — THYNK', $confirmHtml, $confirmText, thynk_address(FROM_NAME, FROM_ADDRESS));
+thynk_send($email, 'We received your message — THYNK', $confirmHtml, $confirmText, thynk_address(FROM_NAME, REPLY_ADDRESS));
 
 respond(200, ['ok' => true]);
