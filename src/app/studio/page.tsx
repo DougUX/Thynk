@@ -3,6 +3,7 @@ import AboutIntro from '../../components/about/AboutIntro';
 import AboutVisual from '../../components/about/AboutVisual';
 import AboutWhatWeDo from '../../components/about/AboutWhatWeDo';
 import AboutScreenForm from '../../components/about/AboutScreenForm';
+import AboutPackagingStudies from '../../components/about/AboutPackagingStudies';
 import AboutExperience from '../../components/about/AboutExperience';
 import AboutPhilosophy from '../../components/about/AboutPhilosophy';
 import AboutProcess from '../../components/about/AboutProcess';
@@ -37,6 +38,9 @@ export default function AboutPage() {
         caption="Physical Product & Luxury Packaging"
         height="76vh"
       />
+
+      {/* 3b. Packaging studies — perfume-house inspired flacons and boxes */}
+      <AboutPackagingStudies />
 
       {/* 4. What We Do */}
       <AboutWhatWeDo />
