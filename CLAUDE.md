@@ -58,7 +58,7 @@ Official website for **THYNK** (`https://www.thynk.uk`), a multidisciplinary cre
 - `src/components/lab/LabSketchWall.tsx` — Responsive masonry archive displaying all synced Lab images with click-to-inspect lightbox.
 
 ### Contact (`/contact`)
-- `src/app/contact/page.tsx` — Posts to `/api-contact.php` (`public/api-contact.php`) first: PHP `mail()` sends a brutalist-themed HTML email (subject `Message from THYNK`) to `doug@thynk.uk` (sent From the cPanel mailbox `hi2doug@thynk.uk`, which must exist on the host; visitor Reply-To is `doug@thynk.uk`) plus a themed confirmation to the visitor (no copy of their message, to prevent relay abuse; per-IP rate limit 5/hour). FormSubmit AJAX (`formsubmit.co/ajax/hi2doug@gmail.com`) is the fallback; only `success: true` counts as delivered (an un-activated form returns `success: "false"`).
+- `src/app/contact/page.tsx` — Posts to `/api-contact.php` (`public/api-contact.php`) first: PHP `mail()` sends a brutalist-themed HTML email (subject `Message from THYNK`) to `doug@thynk.uk` (sent From the cPanel mailbox `hi2doug@thynk.uk`, which must exist on the host; visitor Reply-To is `doug@thynk.uk`). If `thynk-mail-config.php` (Workspace app password) exists in the cPanel home folder, mail goes through smtp.gmail.com:465 as doug@thynk.uk instead, falling back to mail() on failure plus a themed confirmation to the visitor (no copy of their message, to prevent relay abuse; per-IP rate limit 5/hour). FormSubmit AJAX (`formsubmit.co/ajax/hi2doug@gmail.com`) is the fallback; only `success: true` counts as delivered (an un-activated form returns `success: "false"`).
 
 ---
 

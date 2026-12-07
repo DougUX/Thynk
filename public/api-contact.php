@@ -190,13 +190,72 @@ function thynk_address($name, $email) {
   return $encoded . ' <' . $email . '>';
 }
 
+/**
+ * Optional Google Workspace SMTP settings. They live OUTSIDE the web root (in
+ * the cPanel home folder, next to public_html) so the app password is never
+ * served, and never in git. File contents:
+ *   <?php return ['user' => 'doug@thynk.uk', 'pass' => 'xxxx xxxx xxxx xxxx'];
+ * Without the file the mailer falls back to PHP mail() on the Namecheap host.
+ */
+function thynk_smtp_config() {
+  foreach ([dirname(__DIR__) . '/thynk-mail-config.php', dirname(__DIR__, 2) . '/thynk-mail-config.php'] as $f) {
+    if (is_readable($f)) {
+      $c = include $f;
+      if (is_array($c) && !empty($c['user']) && !empty($c['pass'])) return $c;
+    }
+  }
+  return null;
+}
+
+/** Minimal SMTP client: implicit TLS on smtp.gmail.com:465, AUTH LOGIN. */
+function thynk_smtp_send($cfg, $to, $data) {
+  $host = $cfg['host'] ?? 'ssl://smtp.gmail.com:465';
+  $fp = @stream_socket_client($host, $errno, $errstr, 15);
+  if (!$fp) { error_log("thynk smtp connect: $errstr"); return false; }
+  stream_set_timeout($fp, 15);
+  $read = function () use ($fp) {
+    $out = '';
+    while (($line = fgets($fp, 515)) !== false) {
+      $out .= $line;
+      if (strlen($line) < 4 || $line[3] === ' ') break;
+    }
+    return $out;
+  };
+  $cmd = function ($line, $expect) use ($fp, $read) {
+    if ($line !== null) fwrite($fp, $line . "\r\n");
+    $resp = $read();
+    if ((int)substr($resp, 0, 3) !== $expect) { error_log('thynk smtp: ' . trim($resp)); return false; }
+    return true;
+  };
+  $domain = substr(strrchr($cfg['user'], '@'), 1);
+  $ok = $cmd(null, 220)
+     && $cmd('EHLO ' . $domain, 250)
+     && $cmd('AUTH LOGIN', 334)
+     && $cmd(base64_encode($cfg['user']), 334)
+     && $cmd(base64_encode(str_replace(' ', '', $cfg['pass'])), 235)
+     && $cmd('MAIL FROM:<' . $cfg['user'] . '>', 250)
+     && $cmd('RCPT TO:<' . $to . '>', 250)
+     && $cmd('DATA', 354);
+  if ($ok) {
+    // Dot-stuff lines that start with "." and end with the terminator.
+    $data = preg_replace('/^\./m', '..', str_replace(["\r\n", "\n"], ["\n", "\r\n"], $data));
+    $ok = $cmd($data . "\r\n.", 250);
+  }
+  @fwrite($fp, "QUIT\r\n");
+  fclose($fp);
+  return $ok;
+}
+
 function thynk_send($to, $subject, $html, $text, $replyTo = null) {
+  $smtp = thynk_smtp_config();
+  // Through Google the sender must be the signed-in Workspace address.
+  $from = $smtp ? $smtp['user'] : FROM_ADDRESS;
   $boundary = 'thynk_' . bin2hex(random_bytes(12));
-  $domain = substr(strrchr(FROM_ADDRESS, '@'), 1);
+  $domain = substr(strrchr($from, '@'), 1);
   $headers = [
     'MIME-Version: 1.0',
     'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
-    'From: ' . thynk_address(FROM_NAME, FROM_ADDRESS),
+    'From: ' . thynk_address(FROM_NAME, $from),
     'Date: ' . date('r'),
     'Message-ID: <' . bin2hex(random_bytes(16)) . '@' . $domain . '>',
   ];
@@ -210,6 +269,14 @@ function thynk_send($to, $subject, $html, $text, $replyTo = null) {
 
   $encSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
   $hdr = implode("\r\n", $headers);
+
+  if ($smtp) {
+    $msg = 'To: ' . $to . "\r\nSubject: " . $encSubject . "\r\n" . $hdr . "\r\n\r\n" . $body;
+    if (thynk_smtp_send($smtp, $to, $msg)) return true;
+    // Google refused or the host blocks port 465: fall back to the local server.
+    $hdr = str_replace('From: ' . thynk_address(FROM_NAME, $from), 'From: ' . thynk_address(FROM_NAME, FROM_ADDRESS), $hdr);
+  }
+
   $ok = @mail($to, $encSubject, $body, $hdr, '-f' . FROM_ADDRESS);
   if (!$ok) $ok = @mail($to, $encSubject, $body, $hdr);
   return $ok;
