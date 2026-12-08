@@ -8,7 +8,7 @@ import { pageMeta } from '../../../lib/seo';
 export const metadata = pageMeta({
   title: 'Our Process — THYNK Lab',
   description:
-    'From a story to a launch: one product followed end to end, through story, bottle, box, concept, website, exhibition, retail, campaign and launch.',
+    'From a story to a launch: one product followed end to end, through story, bottle, box, concept, brand library, website, exhibition, retail, campaign and launch.',
   path: '/lab/my-process/',
 });
 
