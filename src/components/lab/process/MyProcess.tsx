@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import ProcessChapter, { CHAPTERS } from './ProcessChapter';
 import { StoryVisual, BottleVisual, BoxVisual, ConceptVisual, WebsiteVisual } from './ProcessVisuals';
 import { RevealText } from './Reveal';
+import ProcessFilm from './ProcessFilm';
 
 const EASE = [0.16, 1, 0.3, 1];
 
@@ -147,6 +148,8 @@ export default function MyProcess({ conceptVideo }: { conceptVideo?: string | nu
       >
         <BottleVisual />
       </ProcessChapter>
+
+      <ProcessFilm />
 
       <ProcessChapter
         index={2}
