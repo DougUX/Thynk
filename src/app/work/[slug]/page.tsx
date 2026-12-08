@@ -114,6 +114,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
         disciplines={project.disciplines}
         services={project.services}
         industry={project.industry}
+        language={project.language}
       />
 
       {/* 9. Quote (if exists) */}
