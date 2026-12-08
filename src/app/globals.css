@@ -49,10 +49,8 @@ button:focus-visible {
 /* ────────────────────────────────────────────────
    CUSTOM CURSOR
 ──────────────────────────────────────────────── */
-@media (hover: hover) and (pointer: fine) {
-  body { cursor: none; }
-}
-
+/* The native pointer stays visible (the liquid drop trails it). The
+   reticle only appears as a label bubble over [data-cursor] targets. */
 .custom-cursor {
   position: fixed;
   width: 20px;
@@ -62,7 +60,8 @@ button:focus-visible {
   pointer-events: none;
   transform: translate(-50%, -50%);
   z-index: 9999;
-  transition: width 0.2s ease, height 0.2s ease, background 0.2s ease;
+  opacity: 0;
+  transition: width 0.2s ease, height 0.2s ease, background 0.2s ease, opacity 0.2s ease;
 }
 
 .custom-cursor.view,
@@ -73,6 +72,7 @@ button:focus-visible {
   height: 64px;
   background: rgba(3, 255, 209, 0.08);
   border-color: #03FFD1;
+  opacity: 1;
 }
 
 .cursor-label {

@@ -4,30 +4,58 @@
 import { useEffect, useRef, useState } from 'react';
 
 /*
-  LiquidCursor — a drop of thynkGreen liquid that follows the mouse.
-  ─────────────────────────────────────────────────────────────────
-  Rendered as metaballs in one WebGL fragment shader, so every drop on
-  screen shares one surface: when two drops come close they bridge and
-  melt into each other instead of overlapping.
+  LiquidCursor — a single perfume droplet that trails the native cursor.
+  ──────────────────────────────────────────────────────────────────────
+  The native pointer stays visible. One clear drop rides about 10 CSS px
+  behind its tip, so the tip is always free for links and text.
 
-  · Head + tail: a chain of drops follows the pointer. Standing still they
-    pool into one round drop under the reticle; moving, the chain stretches
-    into a liquid tail and swells with speed.
-  · Splashes: quick flicks shed small droplets that fly off, slow down and
-    get pulled back in.
-  · Scroll: the tail sticks to the page for a moment (it smears up or down
-    with the scroll), and a few free drops float in the page and drift
-    with it. When the cursor comes near one it reaches out, connects and
-    swallows it, and a new one drifts in later.
-  · The canvas uses mix-blend-mode: difference, so the green drop turns
-    white type red underneath and never hides what it passes over.
-  · Mouse / trackpad only (fine pointer). Pauses when the tab is hidden.
+  Sizes are fixed CSS pixels (the same on every screen and on Retina):
+    main drop   12 px across at rest, grows to 16 px max by collecting
+                beads, never longer than 20 px when stretched
+    beads       3–5 px across
+
+  Motion
+    · The drop follows the pointer with a slight, smooth delay.
+    · Slow movement keeps it round. Faster movement pulls a tail back
+      along the path the pointer just travelled.
+    · When the pointer stops, the tail catches up, overshoots once
+      (a single wobble) and settles.
+
+  Merging and splitting
+    · A few tiny beads sit on the page to be collected. They scroll with it.
+    · When the drop comes close, a narrow liquid bridge forms first
+      (smooth union of the shapes), then widens as the bead flows into
+      the drop and its volume is added.
+    · On a sharp turn the tail sometimes pinches off into a bead, and
+      the drop shrinks by that bead's volume. Circle back to collect it.
+
+  Look: clear liquid with a crisp white glint, a soft secondary caustic
+  and a faint #03FFD1 edge. No glow, no lasting trail.
+
+  Drawn as signed-distance shapes in one WebGL fragment shader on a
+  transparent, click-through, aria-hidden canvas overlay.
+
+  Fallback: touch-only devices, or browsers without WebGL, get the
+  reference loop (FALLBACK_SRC) as an inline muted video; visitors who
+  prefer reduced motion get its still frame (FALLBACK_POSTER).
 */
 
-const MAX = 40; // must match the shader loop bound
-const TAIL = 12;
-const SPLASH = 12;
-const FREE = 6;
+// Set these once mouseani.mp4 is in public/ (null = no fallback element).
+const FALLBACK_SRC = null; // e.g. '/Thynk-Lab-Videos/mouseani.mp4'
+const FALLBACK_POSTER = null; // e.g. '/Thynk-Lab-Videos/mouseani-still.jpg'
+
+// ── Spec, in CSS px ───────────────────────────────────────────────────
+const OFFSET = 10; // drop centre sits this far behind the pointer tip
+const R_START = 6; // 12 px across
+const R_MAX = 8; // 16 px across
+const R_MIN = 4.5; // never pinches below 9 px across
+const MAX_LEN = 20; // longest the stretched drop may get, end to end
+const TAIL_RATIO = 0.62; // tail end radius relative to the head
+const BEAD_MIN = 1.5; // 3 px across
+const BEAD_MAX = 2.5; // 5 px across
+const BRIDGE = 3.2; // smooth-union width: how early the bridge appears
+const MERGE_MS = 420;
+const MAX_BEADS = 10; // must match the shader
 
 const VERT = `
 attribute vec2 p;
@@ -36,37 +64,105 @@ void main(){ gl_Position = vec4(p, 0.0, 1.0); }
 
 const FRAG = `
 precision highp float;
-uniform vec3 uB[${MAX}];
-uniform int uN;
+uniform vec4 uCap;      // head.xy, tail.xy  (CSS px, viewport)
+uniform vec2 uCapR;     // head radius, tail radius
+uniform vec3 uBead[${MAX_BEADS}];
+uniform int uNB;
 uniform vec2 uRes;
 uniform float uDpr;
-void main(){
-  vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;
-  float f = 0.0;
-  vec2 g = vec2(0.0);
-  for (int i = 0; i < ${MAX}; i++) {
-    if (i >= uN) break;
-    vec3 b = uB[i];
-    vec2 d = px - b.xy;
-    float d2 = dot(d, d) + 1.0;
-    float r2 = b.z * b.z;
-    float k = r2 / d2;
-    f += k;
-    g += -2.0 * k / d2 * d;
+uniform float uK;
+
+// Distance to a tapered capsule from a (radius ra) to b (radius rb),
+// with its outward gradient.
+float sdCap(vec2 p, vec2 a, vec2 b, float ra, float rb, out vec2 g) {
+  vec2 ba = b - a;
+  float h = length(ba);
+  if (h < abs(ra - rb) + 0.01) {
+    float da = length(p - a) - ra;
+    float db = length(p - b) - rb;
+    if (da < db) { g = normalize(p - a + 1e-4); return da; }
+    g = normalize(p - b + 1e-4); return db;
   }
-  if (f < 0.55) { gl_FragColor = vec4(0.0); return; }
-  // Anti-aliased edge (the field is 1.0 on the surface).
-  float w = max(length(g) * 0.9 / uDpr, 0.002);
-  float a = smoothstep(1.0 - w, 1.0 + w, f);
-  // Fake liquid lighting from the field slope: lit top-left, darker rim.
-  vec3 n = normalize(vec3(-g * 6.0, 1.0));
-  vec3 l = normalize(vec3(-0.45, -0.55, 0.7));
-  float diff = clamp(dot(n, l), 0.0, 1.0);
-  vec3 h = normalize(l + vec3(0.0, 0.0, 1.0));
-  float spec = pow(clamp(dot(n, h), 0.0, 1.0), 28.0);
-  vec3 green = vec3(0.012, 1.0, 0.82);
-  vec3 col = green * (0.72 + 0.28 * diff) + vec3(spec * 0.55);
-  gl_FragColor = vec4(col * a, a);
+  vec2 dir = ba / h;
+  vec2 per = vec2(dir.y, -dir.x);
+  vec2 rel = p - a;
+  float sx = dot(rel, per) < 0.0 ? -1.0 : 1.0;
+  vec2 q = vec2(abs(dot(rel, per)), dot(rel, dir));
+  float bb = (ra - rb) / h;
+  float aa = sqrt(1.0 - bb * bb);
+  float k = dot(q, vec2(-bb, aa));
+  vec2 gq;
+  float d;
+  if (k < 0.0) { d = length(q) - ra; gq = normalize(q + 1e-4); }
+  else if (k > aa * h) { vec2 v = q - vec2(0.0, h); d = length(v) - rb; gq = normalize(v + 1e-4); }
+  else { d = dot(q, vec2(aa, bb)) - ra; gq = vec2(aa, bb); }
+  g = per * gq.x * sx + dir * gq.y;
+  return d;
+}
+
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;
+
+  vec2 g;
+  float d = sdCap(p, uCap.xy, uCap.zw, uCapR.x, uCapR.y, g);
+  float rl = uCapR.x;
+
+  for (int i = 0; i < ${MAX_BEADS}; i++) {
+    if (i >= uNB) break;
+    vec3 b = uBead[i];
+    vec2 v = p - b.xy;
+    float lv = length(v) + 1e-4;
+    float db = lv - b.z;
+    vec2 gb = v / lv;
+    // Polynomial smooth union: the liquid bridge between drop and bead.
+    float h = clamp(0.5 + 0.5 * (db - d) / uK, 0.0, 1.0);
+    float nd = mix(db, d, h) - uK * h * (1.0 - h);
+    g = normalize(mix(gb, g, h) + 1e-4);
+    rl = mix(b.z, rl, h);
+    d = nd;
+  }
+
+  float px = 1.0 / uDpr;
+  if (d > px * 1.5) { gl_FragColor = vec4(0.0); return; }
+
+  float cover = 1.0 - smoothstep(-px * 0.75, px * 0.75, d);
+
+  // Dome normal: flat in the middle, steep at the rim. Depth is measured
+  // against the local radius, so a thin bridge reads as a steep ridge and
+  // the glint runs across it.
+  float depth = clamp(-d / max(rl, 0.8), 0.0, 1.0);
+  float u = 1.0 - depth;
+  float nz = sqrt(max(1.0 - u * u, 0.0));
+  vec3 n = normalize(vec3(g * u, nz + 0.0001));
+
+  vec3 L = normalize(vec3(-0.55, -0.65, 0.55));   // light from top-left
+  vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+  float ndh = max(dot(n, H), 0.0);
+  float glint = smoothstep(0.955, 0.985, ndh);    // crisp hot spot
+  float sheen = pow(ndh, 18.0) * 0.35;            // soft roll-off
+
+  // Light passing through the drop gathers on the far (lower-right) inner edge.
+  float caustic = smoothstep(0.35, 0.85, dot(normalize(g + 1e-4), normalize(vec2(0.6, 0.75))))
+                * smoothstep(0.35, 0.8, u) * (1.0 - smoothstep(0.85, 1.0, u)) * 0.38;
+
+  float rim = smoothstep(0.62, 0.98, u);          // fresnel edge
+  float darkRing = smoothstep(0.45, 0.8, u) * (1.0 - smoothstep(0.86, 1.0, u));
+
+  // Premultiplied layering, back to front.
+  vec3 col = vec3(0.0);
+  float a = 0.0;
+  float al = 0.08;   // 1. mostly clear body
+  col = col * (1.0 - al) + vec3(0.02, 0.06, 0.06) * al; a = a * (1.0 - al) + al;
+  al = darkRing * 0.32;   // 2. refraction darkening just inside the rim
+  col = col * (1.0 - al); a = a * (1.0 - al) + al;
+  al = rim * 0.32;   // 3. faint teal edge
+  col = col * (1.0 - al) + vec3(0.012, 1.0, 0.82) * al; a = a * (1.0 - al) + al;
+  al = clamp(caustic + sheen, 0.0, 1.0);   // 4. caustic + sheen
+  col = col * (1.0 - al) + vec3(1.0) * al; a = a * (1.0 - al) + al;
+  al = glint;   // 5. crisp white glint
+  col = col * (1.0 - al) + vec3(1.0) * al; a = a * (1.0 - al) + al;
+
+  gl_FragColor = vec4(col * cover, a * cover);
 }
 `;
 
@@ -81,38 +177,93 @@ function compile(gl, type, src) {
   return s;
 }
 
+// Same capsule distance on the CPU (used for touch detection).
+function capDist(px, py, ax, ay, bx, by, ra, rb) {
+  const hx = bx - ax, hy = by - ay;
+  const h = Math.hypot(hx, hy);
+  if (h < Math.abs(ra - rb) + 0.01) {
+    return Math.min(Math.hypot(px - ax, py - ay) - ra, Math.hypot(px - bx, py - by) - rb);
+  }
+  const dx = hx / h, dy = hy / h;
+  const rx = px - ax, ry = py - ay;
+  const qx = Math.abs(rx * dy - ry * dx);
+  const qy = rx * dx + ry * dy;
+  const b = (ra - rb) / h;
+  const a = Math.sqrt(1 - b * b);
+  const k = -qx * b + qy * a;
+  if (k < 0) return Math.hypot(qx, qy) - ra;
+  if (k > a * h) return Math.hypot(qx, qy - h) - rb;
+  return qx * a + qy * b - ra;
+}
+
+const rand = (a, b) => a + Math.random() * (b - a);
+const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+function useMode() {
+  // 'live' | 'video' | 'still' | 'off'
+  const [mode, setMode] = useState('off');
+  useEffect(() => {
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const pick = () => {
+      if (reduce.matches) return setMode(FALLBACK_POSTER ? 'still' : 'off');
+      if (!fine.matches) return setMode(FALLBACK_SRC ? 'video' : 'off');
+      setMode('live');
+    };
+    pick();
+    fine.addEventListener?.('change', pick);
+    reduce.addEventListener?.('change', pick);
+    return () => {
+      fine.removeEventListener?.('change', pick);
+      reduce.removeEventListener?.('change', pick);
+    };
+  }, []);
+  return [mode, setMode];
+}
+
+function Fallback({ still }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="fixed bottom-6 left-6 z-[60] w-16 h-16 pointer-events-none overflow-hidden"
+    >
+      {still ? (
+        <img src={FALLBACK_POSTER} alt="" className="w-full h-full object-cover" />
+      ) : (
+        <video
+          src={FALLBACK_SRC}
+          poster={FALLBACK_POSTER || undefined}
+          className="w-full h-full object-cover"
+          autoPlay
+          muted
+          loop
+          playsInline
+        />
+      )}
+    </div>
+  );
+}
+
 export default function LiquidCursor() {
-  const [enabled, setEnabled] = useState(false);
+  const [mode, setMode] = useMode();
   const canvasRef = useRef(null);
 
   useEffect(() => {
-    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
-    setEnabled(mq.matches);
-    const onChange = (e) => setEnabled(e.matches);
-    mq.addEventListener?.('change', onChange);
-    return () => mq.removeEventListener?.('change', onChange);
-  }, []);
-
-  useEffect(() => {
-    if (!enabled) return;
+    if (mode !== 'live') return;
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const gl = canvas.getContext('webgl', {
-      premultipliedAlpha: true,
-      alpha: true,
-      antialias: false,
-      powerPreference: 'low-power',
-    });
-    if (!gl) return;
+    const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false });
+    const fail = () => setMode(FALLBACK_SRC ? 'video' : 'off');
+    if (!gl) return fail();
 
     const vs = compile(gl, gl.VERTEX_SHADER, VERT);
     const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
-    if (!vs || !fs) return;
+    if (!vs || !fs) return fail();
     const prog = gl.createProgram();
     gl.attachShader(prog, vs);
     gl.attachShader(prog, fs);
     gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return fail();
     gl.useProgram(prog);
 
     const buf = gl.createBuffer();
@@ -122,15 +273,14 @@ export default function LiquidCursor() {
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
-    const uB = gl.getUniformLocation(prog, 'uB');
-    const uN = gl.getUniformLocation(prog, 'uN');
-    const uRes = gl.getUniformLocation(prog, 'uRes');
-    const uDpr = gl.getUniformLocation(prog, 'uDpr');
-    const data = new Float32Array(MAX * 3);
+    const U = (n) => gl.getUniformLocation(prog, n);
+    const uCap = U('uCap'), uCapR = U('uCapR'), uBead = U('uBead'), uNB = U('uNB');
+    const uRes = U('uRes'), uDpr = U('uDpr'), uK = U('uK');
+    const beadData = new Float32Array(MAX_BEADS * 3);
 
     let W = 0, H = 0, dpr = 1;
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = window.innerWidth;
       H = window.innerHeight;
       canvas.width = Math.round(W * dpr);
@@ -139,213 +289,314 @@ export default function LiquidCursor() {
     };
     resize();
 
-    // ── State ─────────────────────────────────────────────────────────
-    const mouse = { x: -200, y: -200, seen: false, inside: false };
-    let presence = 0; // 0..1, fades the drop in/out when the pointer leaves
-    let speed = 0; // smoothed px/frame
-    let lastX = 0, lastY = 0;
+    // ── State (CSS px) ──────────────────────────────────────────────
+    const tip = { x: -100, y: -100 };
+    let seen = false;
+    let inside = false;
+    let alpha = 0;
+    let dirX = 0.6, dirY = -0.8; // last travel direction (drop sits opposite)
+    let lastTipX = 0, lastTipY = 0;
+    let offX = -0.6, offY = 0.8; // eased unit offset from the tip
 
-    const tail = Array.from({ length: TAIL }, () => ({ x: -200, y: -200 }));
-    const splash = []; // {x,y,vx,vy,r,life}
+    const head = { x: -100, y: -100 };
+    const tail = { x: -100, y: -100, vx: 0, vy: 0 };
+    let area = R_START * R_START; // main drop "volume" (r²)
+    let jiggle = 0, jiggleV = 0; // radius wobble on settle
+    const path = []; // recent head positions {t,x,y}
+    const vHist = []; // recent head velocity samples {t,vx,vy}
+    let lastPinch = 0;
+    let pinches = 0, merges = 0;
+    let wasMoving = false;
 
-    const rand = (a, b) => a + Math.random() * (b - a);
-    const free = Array.from({ length: FREE }, () => ({ x: 0, y: 0, r: 0, target: 0, t: rand(0, 6.28), sp: rand(0.3, 0.7), born: false }));
-    const placeFree = (d, anywhere) => {
-      d.x = rand(W * 0.06, W * 0.94);
-      d.y = anywhere ? rand(H * 0.1, H * 0.9) : (Math.random() < 0.5 ? -40 : H + 40);
-      d.target = rand(5, 11);
-      d.r = anywhere ? d.target : 0;
-      d.born = true;
+    const beads = []; // {x,y (document), r, r0, born, state, eligible, mt, sx, sy}
+
+    const spawnBead = (x, y, r, born, eligible = true) => {
+      if (beads.length >= MAX_BEADS) {
+        // drop the idle bead furthest from the viewport centre
+        let far = -1, fd = -1;
+        beads.forEach((b, i) => {
+          if (b.state === 'merging') return;
+          const d = Math.abs(b.y - window.scrollY - H / 2);
+          if (d > fd) { fd = d; far = i; }
+        });
+        if (far < 0) return;
+        beads.splice(far, 1);
+      }
+      beads.push({ x, y, r, r0: r, born, state: 'idle', eligible, mt: 0, sx: 0, sy: 0 });
     };
-
-    let lastScroll = window.scrollY;
-    let scrollV = 0;
+    const scatterBead = (now) => {
+      for (let tries = 0; tries < 20; tries++) {
+        const x = rand(W * 0.08, W * 0.92);
+        const y = rand(H * 0.15, H * 0.88);
+        if (Math.hypot(x - tip.x, y - tip.y) < 160) continue;
+        if (beads.some((b) => Math.hypot(b.x - x, b.y - window.scrollY - y) < 90)) continue;
+        spawnBead(x, y + window.scrollY, rand(BEAD_MIN, BEAD_MAX), now);
+        return;
+      }
+    };
 
     const onMove = (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-      mouse.inside = true;
-      if (!mouse.seen) {
-        mouse.seen = true;
-        lastX = mouse.x;
-        lastY = mouse.y;
-        tail.forEach((t) => { t.x = mouse.x; t.y = mouse.y; });
-        free.forEach((d) => placeFree(d, true));
+      if (e.pointerType === 'touch') return;
+      tip.x = e.clientX;
+      tip.y = e.clientY;
+      inside = true;
+      if (!seen) {
+        seen = true;
+        lastTipX = tip.x; lastTipY = tip.y;
+        head.x = tail.x = tip.x + offX * OFFSET;
+        head.y = tail.y = tip.y + offY * OFFSET;
+        const now = performance.now();
+        for (let i = 0; i < 4; i++) scatterBead(now - 1000);
       }
     };
-    const onLeave = () => { mouse.inside = false; };
-    const onDown = () => {
-      // A press squeezes out a ring of droplets.
-      if (!mouse.seen) return;
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2 + rand(-0.3, 0.3);
-        const v = rand(3, 6);
-        splash.push({ x: mouse.x, y: mouse.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rand(4, 7), life: 1 });
-      }
-      while (splash.length > SPLASH) splash.shift();
-    };
+    const onLeave = () => { inside = false; };
 
     window.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('pointerdown', onDown, { passive: true });
     document.documentElement.addEventListener('mouseleave', onLeave);
     window.addEventListener('blur', onLeave);
     window.addEventListener('resize', resize, { passive: true });
 
     let raf = 0;
     let prev = performance.now();
-    let n = 0;
+    let lastTopUp = 0;
 
-    const push = (x, y, r) => {
-      if (n >= MAX || r < 0.5) return;
-      data[n * 3] = x;
-      data[n * 3 + 1] = y;
-      data[n * 3 + 2] = r;
-      n++;
+    // Newest entry at or before time t.
+    const sample = (arr, t) => {
+      for (let i = arr.length - 1; i >= 0; i--) if (arr[i].t <= t) return arr[i];
+      return arr[0];
     };
 
+    let frames = 0;
     const frame = (now) => {
       raf = requestAnimationFrame(frame);
-      const dt = Math.min((now - prev) / 16.667, 3); // in 60fps frames
+      frames++;
+      const dt = Math.max(Math.min(now - prev, 50), 1);
       prev = now;
-
-      // Scroll: how far the page moved this frame.
+      if (!seen) return;
       const sy = window.scrollY;
-      const dScroll = sy - lastScroll;
-      lastScroll = sy;
-      scrollV += (dScroll - scrollV) * 0.25;
 
-      presence += ((mouse.inside && mouse.seen ? 1 : 0) - presence) * Math.min(0.12 * dt, 1);
+      alpha += ((inside ? 1 : 0) - alpha) * (1 - Math.exp(-dt / 90));
 
-      // Pointer speed (smoothed).
-      const mvx = mouse.x - lastX;
-      const mvy = mouse.y - lastY;
-      lastX = mouse.x;
-      lastY = mouse.y;
-      const inst = Math.hypot(mvx, mvy) / dt;
-      speed += (inst - speed) * 0.18;
-      const swell = Math.min(speed / 38, 1);
+      // Travel direction of the pointer (the drop trails opposite to it).
+      const mx = tip.x - lastTipX, my = tip.y - lastTipY;
+      lastTipX = tip.x; lastTipY = tip.y;
+      const ml = Math.hypot(mx, my);
+      if (ml > 0.6) {
+        const k = 1 - Math.exp(-dt / 70);
+        dirX += (mx / ml - dirX) * k;
+        dirY += (my / ml - dirY) * k;
+        const l = Math.hypot(dirX, dirY) || 1;
+        dirX /= l; dirY /= l;
+      }
+      // The drop sits behind the pointer (opposite its travel), but never
+      // under the arrow's own body, which hangs down-right of the tip:
+      // directions in that sector are pushed to its nearest edge.
+      let ang = Math.atan2(-dirY, -dirX); // screen angle, y down
+      const lo = -0.2, hi = 1.85; // ≈ -11° … 106°
+      if (ang > lo && ang < hi) ang = ang - lo < hi - ang ? lo : hi;
+      const k2 = 1 - Math.exp(-dt / 60);
+      offX += (Math.cos(ang) - offX) * k2;
+      offY += (Math.sin(ang) - offY) * k2;
+      const ol = Math.hypot(offX, offY) || 1;
+      const ax = tip.x + (offX / ol) * OFFSET;
+      const ay = tip.y + (offY / ol) * OFFSET;
 
-      // Tail: the liquid "sticks" to the page while scrolling, so the
-      // chain is pushed against the scroll and has to catch up.
-      for (let i = 0; i < TAIL; i++) {
-        const t = tail[i];
-        t.y -= dScroll * (0.35 + 0.6 * (i / TAIL));
-        const lead = i === 0 ? mouse : tail[i - 1];
-        const k = 1 - Math.pow(1 - (i === 0 ? 0.55 : 0.42), dt);
-        t.x += (lead.x - t.x) * k;
-        t.y += (lead.y - t.y) * k;
+      // Head: slight, smooth delay behind the anchor.
+      const hk = 1 - Math.exp(-dt / 38);
+      const phx = head.x, phy = head.y;
+      head.x += (ax - head.x) * hk;
+      head.y += (ay - head.y) * hk;
+      const hvx = (head.x - phx) / dt, hvy = (head.y - phy) / dt;
+      const hs = Math.hypot(hvx, hvy); // px per ms
+
+      path.push({ t: now, x: head.x, y: head.y });
+      while (path.length && path[0].t < now - 200) path.shift();
+      vHist.push({ t: now, vx: hvx, vy: hvy });
+      while (vHist.length && vHist[0].t < now - 200) vHist.shift();
+
+      // Tail: chases where the head was ~45 ms ago (so it lies along the
+      // travelled path), on an under-damped spring: one overshoot on stop.
+      // The lag (and so the stretch) only kicks in above a gentle speed,
+      // so slow movement keeps the drop round.
+      const lagK = Math.min(Math.max((hs - 0.15) / 0.45, 0), 1);
+      const tgt = sample(path, now - 45 * lagK * lagK * (3 - 2 * lagK));
+      const w0 = 2 * Math.PI * 7.5; // rad/s
+      const zeta = 0.42;
+      // Semi-implicit Euler in small sub-steps, stable at any frame rate.
+      const steps = Math.ceil(dt / 4);
+      const s = dt / 1000 / steps;
+      for (let k = 0; k < steps; k++) {
+        tail.vx += (w0 * w0 * (tgt.x - tail.x) - 2 * zeta * w0 * tail.vx) * s;
+        tail.vy += (w0 * w0 * (tgt.y - tail.y) - 2 * zeta * w0 * tail.vy) * s;
+        tail.x += tail.vx * s;
+        tail.y += tail.vy * s;
       }
 
-      // Splashes from fast flicks and fast scrolls.
-      if (mouse.inside && (inst > 26 || Math.abs(dScroll) > 40) && Math.random() < 0.5 * dt) {
-        const nx = -mvy / (inst * dt || 1);
-        const ny = mvx / (inst * dt || 1);
-        const side = Math.random() < 0.5 ? -1 : 1;
-        splash.push({
-          x: mouse.x,
-          y: mouse.y,
-          vx: mvx * 0.35 + nx * side * rand(1.5, 3.5),
-          vy: mvy * 0.35 + ny * side * rand(1.5, 3.5) - dScroll * 0.15,
-          r: rand(3.5, 7.5),
-          life: 1,
-        });
-        while (splash.length > SPLASH) splash.shift();
-      }
-      for (let i = splash.length - 1; i >= 0; i--) {
-        const s = splash[i];
-        s.x += s.vx * dt;
-        s.y += s.vy * dt - dScroll * 0.5;
-        const fr = Math.pow(0.9, dt);
-        s.vx *= fr;
-        s.vy *= fr;
-        // Pulled back toward the drop once it has slowed down.
-        const dx = mouse.x - s.x, dy = mouse.y - s.y;
-        const d = Math.hypot(dx, dy) || 1;
-        if (d < 260) {
-          const pull = 0.06 * (1 - d / 260) * dt;
-          s.vx += (dx / d) * pull * 6;
-          s.vy += (dy / d) * pull * 6;
-        }
-        s.life -= 0.012 * dt;
-        if (s.life <= 0 || d < 8) splash.splice(i, 1);
+      // Size: the volume is shared between a wider head and a narrower tail end.
+      const r = Math.sqrt(area);
+      let L = Math.hypot(tail.x - head.x, tail.y - head.y);
+      const stretch = Math.min(L / 10, 1);
+      let rh = r * (1 - 0.18 * stretch);
+      let rt = rh * (1 - (1 - TAIL_RATIO) * stretch);
+      const maxL = Math.max(MAX_LEN - rh - rt, 0);
+      if (L > maxL) {
+        const f = maxL / L;
+        tail.x = head.x + (tail.x - head.x) * f;
+        tail.y = head.y + (tail.y - head.y) * f;
+        L = maxL;
       }
 
-      // Free drops: float, drift with the page, get drawn in and absorbed.
-      let absorbed = 0;
-      for (const d of free) {
-        if (!d.born) continue;
-        d.t += 0.012 * dt * d.sp;
-        d.y -= dScroll * 0.55;
-        d.x += Math.sin(d.t * 1.7) * 0.15 * dt;
-        d.y += Math.cos(d.t) * 0.12 * dt;
-        d.r += (d.target - d.r) * Math.min(0.03 * dt, 1);
-        if (mouse.inside) {
-          const dx = mouse.x - d.x, dy = mouse.y - d.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 200) {
-            const k = (1 - dist / 200);
-            d.x += dx * k * k * 0.08 * dt;
-            d.y += dy * k * k * 0.08 * dt;
+      // Settle: a small radial jiggle when the drop comes to rest.
+      const moving = hs > 0.08;
+      if (wasMoving && !moving) jiggleV += 0.0035;
+      wasMoving = moving;
+      jiggleV += (-0.0009 * jiggle - 0.06 * jiggleV) * dt;
+      jiggle += jiggleV * dt;
+      const jg = 1 + Math.max(Math.min(jiggle, 0.06), -0.06);
+      rh = Math.min(rh * jg, R_MAX);
+      rt = Math.min(rt * jg, R_MAX);
+
+      // Sharp turn: the tail sometimes pinches off into a bead.
+      if (vHist.length > 6 && now - lastPinch > 650 && r > R_MIN + 0.5) {
+        const a = sample(vHist, now - 90);
+        const b = vHist[vHist.length - 1];
+        const sa = Math.hypot(a.vx, a.vy), sb = Math.hypot(b.vx, b.vy);
+        if (sa > 0.55 && sb > 0.35) {
+          const cos = (a.vx * b.vx + a.vy * b.vy) / (sa * sb);
+          if (cos < -0.15) {
+            lastPinch = now;
+            if (Math.random() < 0.55) {
+              const br = rand(BEAD_MIN, 2.1);
+              area = Math.max(area - br * br, R_MIN * R_MIN);
+              spawnBead(tail.x, tail.y + sy, br, now - 1000, false);
+              pinches++;
+            }
           }
-          if (dist < 14) {
-            absorbed += d.r;
-            placeFree(d, false);
+        }
+      }
+
+      // Beads: touch starts a merge (the bridge already shows before contact).
+      for (let i = beads.length - 1; i >= 0; i--) {
+        const b = beads[i];
+        const bx = b.x, by = b.y - sy;
+        if (b.state === 'idle') {
+          const gap = capDist(bx, by, head.x, head.y, tail.x, tail.y, rh, rt) - b.r;
+          if (!b.eligible && gap > 4) b.eligible = true;
+          if (b.eligible && gap < 0.25 && alpha > 0.5) {
+            b.state = 'merging';
+            merges++;
+            b.mt = now;
+            b.sx = bx; b.sy = by;
           }
+        } else {
+          const p = Math.min((now - b.mt) / MERGE_MS, 1);
+          const e = easeInOut(p);
+          b.x = b.sx + (head.x - b.sx) * e;
+          b.y = b.sy + (head.y - b.sy) * e + sy;
+          const nr = b.r0 * Math.sqrt(1 - p);
+          area = Math.min(area + (b.r * b.r - nr * nr), R_MAX * R_MAX);
+          b.r = nr;
+          if (p >= 1) beads.splice(i, 1);
         }
-        // Waiting just off screen, they drift slowly back in.
-        if (d.y < 0) d.y += 0.25 * dt;
-        else if (d.y > H) d.y -= 0.25 * dt;
-        if (d.y < -120 || d.y > H + 120) placeFree(d, false);
       }
-      if (absorbed) speed += absorbed * 2; // a little gulp
 
-      // ── Build the blob list ────────────────────────────────────────
-      n = 0;
-      const p = presence;
-      if (p > 0.01) {
-        const breathe = 1 + Math.sin(now * 0.004) * 0.04;
-        for (let i = 0; i < TAIL; i++) {
-          const f = 1 - i / (TAIL + 2);
-          const r = (5.5 * f + 3.2) * (1 + swell * 0.55) * breathe * p;
-          push(tail[i].x, tail[i].y, r);
-        }
-        for (const s of splash) push(s.x, s.y, s.r * Math.min(s.life * 1.6, 1) * p);
+      // Keep a couple of beads around to collect.
+      if (now - lastTopUp > 2500) {
+        lastTopUp = now;
+        const visible = beads.filter((b) => b.state === 'idle' && b.y - sy > -20 && b.y - sy < H + 20).length;
+        if (visible < 2) scatterBead(now);
       }
-      for (const d of free) if (d.born) push(d.x, d.y, d.r);
 
+      // ── Draw ──────────────────────────────────────────────────────
+      // The shader runs only inside small scissor boxes: one around the
+      // drop (and any bead near it), one per other bead. Blending is off,
+      // so overlapping boxes simply redraw the same pixels.
+      const fade = Math.min(alpha * 1.2, 1);
+      let nb = 0;
+      const pad = 14;
+      const box = [
+        Math.min(head.x, tail.x) - pad, Math.min(head.y, tail.y) - pad,
+        Math.max(head.x, tail.x) + pad, Math.max(head.y, tail.y) + pad,
+      ];
+      const boxes = [box];
+      for (const b of beads) {
+        const by = b.y - sy;
+        if (by < -10 || by > H + 10) continue;
+        const grow = Math.min((now - b.born) / 500, 1);
+        const br = b.r * (b.state === 'idle' ? easeInOut(grow) : 1);
+        if (br < 0.3) continue;
+        beadData[nb * 3] = b.x;
+        beadData[nb * 3 + 1] = by;
+        beadData[nb * 3 + 2] = br;
+        nb++;
+        const bb = [b.x - 8, by - 8, b.x + 8, by + 8];
+        if (bb[2] > box[0] - 20 && bb[0] < box[2] + 20 && bb[3] > box[1] - 20 && bb[1] < box[3] + 20) {
+          box[0] = Math.min(box[0], bb[0]); box[1] = Math.min(box[1], bb[1]);
+          box[2] = Math.max(box[2], bb[2]); box[3] = Math.max(box[3], bb[3]);
+        } else boxes.push(bb);
+      }
+
+      gl.disable(gl.SCISSOR_TEST);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform3fv(uB, data);
-      gl.uniform1i(uN, n);
+
+      gl.uniform4f(uCap, head.x, head.y, tail.x, tail.y);
+      gl.uniform2f(uCapR, Math.max(rh * fade, 0.01), Math.max(rt * fade, 0.01));
+      gl.uniform3fv(uBead, beadData);
+      gl.uniform1i(uNB, nb);
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uDpr, dpr);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.uniform1f(uK, BRIDGE);
+
+      gl.enable(gl.SCISSOR_TEST);
+      for (const [x0, y0, x1, y1] of boxes) {
+        const sx0 = Math.max(Math.floor(x0 * dpr), 0);
+        const sy0 = Math.max(Math.floor((H - y1) * dpr), 0);
+        const sx1 = Math.min(Math.ceil(x1 * dpr), canvas.width);
+        const sy1 = Math.min(Math.ceil((H - y0) * dpr), canvas.height);
+        if (sx1 <= sx0 || sy1 <= sy0) continue;
+        gl.scissor(sx0, sy0, sx1 - sx0, sy1 - sy0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
     };
 
     const onVis = () => {
       cancelAnimationFrame(raf);
       if (!document.hidden) {
         prev = performance.now();
-        lastScroll = window.scrollY;
         raf = requestAnimationFrame(frame);
       }
     };
     document.addEventListener('visibilitychange', onVis);
     raf = requestAnimationFrame(frame);
 
+    // Read-only state snapshot for automated checks.
+    window.__thynkDrop = () => ({
+      head: { x: head.x, y: head.y },
+      tail: { x: tail.x, y: tail.y },
+      r: Math.sqrt(area),
+      frames,
+      pinches,
+      merges,
+      tip: { x: tip.x, y: tip.y },
+      beads: beads.map((b) => ({ x: b.x, y: b.y - window.scrollY, r: b.r, state: b.state, eligible: b.eligible })),
+    });
+
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerdown', onDown);
       document.documentElement.removeEventListener('mouseleave', onLeave);
       window.removeEventListener('blur', onLeave);
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVis);
+      delete window.__thynkDrop;
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, [enabled]);
+  }, [mode]);
 
-  if (!enabled) return null;
+  if (mode === 'video') return <Fallback still={false} />;
+  if (mode === 'still') return <Fallback still />;
+  if (mode !== 'live') return null;
 
   return (
     <canvas
@@ -358,7 +609,6 @@ export default function LiquidCursor() {
         height: '100vh',
         pointerEvents: 'none',
         zIndex: 9998,
-        mixBlendMode: 'difference',
       }}
     />
   );
