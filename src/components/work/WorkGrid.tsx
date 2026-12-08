@@ -83,7 +83,7 @@ function ProductLightbox({ project, projects, onClose, onSelect }) {
           >
             <div>
               <p className="font-futura text-[10px] tracking-[0.3em] uppercase text-thynkGreen">
-                {project.industry}{project.language ? ` · ${project.language}` : ''} · {project.year}
+                {project.industry} · {project.year}
               </p>
               <h3 className="font-futura text-xl sm:text-2xl font-bold tracking-tight uppercase text-white mt-1">
                 {project.name}
@@ -357,16 +357,9 @@ function ProjectCard({ project, index, onQuickView }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-3 flex-shrink-0 pt-0.5">
-          {project.language && (
-            <span className="font-futura text-[10px] tracking-[0.25em] uppercase text-white/60 border border-white/20 px-2 py-0.5">
-              {project.language}
-            </span>
-          )}
-          <span className="font-futura text-[11px] tracking-[0.25em] text-white/50">
-            {project.year}
-          </span>
-        </div>
+        <span className="font-futura text-[11px] tracking-[0.25em] text-white/50 flex-shrink-0 pt-0.5">
+          {project.year}
+        </span>
       </div>
     </motion.article>
   );
@@ -410,11 +403,6 @@ function IndexListView({ projects, onQuickView }) {
               </div>
 
               <div className="flex items-center gap-6 flex-shrink-0">
-                {p.language && (
-                  <span className="hidden sm:inline font-futura text-[10px] tracking-[0.25em] uppercase text-white/60 border border-white/20 px-2 py-0.5">
-                    {p.language}
-                  </span>
-                )}
                 <span className="hidden sm:inline font-futura text-[11px] tracking-[0.25em] text-white/50">
                   {p.year}
                 </span>

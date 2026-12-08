@@ -10,7 +10,6 @@ interface ProjectInformationProps {
   disciplines: string[];
   services: string[];
   industry: string;
-  language?: string;
 }
 
 export default function ProjectInformation({
@@ -19,16 +18,13 @@ export default function ProjectInformation({
   disciplines,
   services,
   industry,
-  language,
 }: ProjectInformationProps) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '0px' });
 
   const cols = [
     { label: 'PROJECT', value: name },
-    language
-      ? { label: 'YEAR + LANGUAGE', value: `${year}\n${language}` }
-      : { label: 'YEAR', value: String(year) },
+    { label: 'YEAR', value: String(year) },
     { label: 'DISCIPLINE', value: disciplines[0] },
     {
       label: 'SERVICES + INDUSTRY',

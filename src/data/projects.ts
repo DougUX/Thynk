@@ -3,7 +3,6 @@ export type ProjectType = 'physical' | 'digital' | 'brand' | 'packaging' | 'expe
 export interface Project {
   slug: string;
   name: string;
-  language?: 'Arabic' | 'French' | 'English'; // label shown on /work cards and case pages
   subtitle?: string;
   year: number;
   type: ProjectType;
@@ -170,8 +169,7 @@ export const projects: Project[] = [
   {
     slug: 'lumiere-de-paris',
     name: 'LUMIÈRE DE PARIS',
-    language: 'French',
-    subtitle: 'Eau de Parfum — Architectural Heritage Flacon',
+    subtitle: 'French · Eau de Parfum — Architectural Heritage Flacon',
     year: 2025,
     type: 'physical',
     tagline: 'A fluted crystal flacon crowned with an ornate gilded Parisian cupola cap and an intricately embossed glass relief of the Pont Alexandre III wrapping its base.',
@@ -186,16 +184,14 @@ export const projects: Project[] = [
     featured: false,
     nextSlug: 'dawn-kiss',
     image: '/assets/work/lumiere-de-paris.jpg',
-    secondaryImage: '/assets/work/lumiere-de-paris-sheet.jpg',
-    hoverLabel: 'DESIGN SHEET',
-    featureImages: ['/assets/work/lumiere-de-paris-angles.jpg', '/assets/work/lumiere-de-paris-drawings.jpg'],
+    secondaryImage: '/assets/work/lumiere-de-paris-detail.jpg',
+    hoverLabel: 'BRIDGE RELIEF',
     orientation: 'portrait',
   },
   {
     slug: 'dawn-kiss',
     name: 'DAWN KISS',
-    language: 'French',
-    subtitle: 'Eau de Parfum For Her',
+    subtitle: 'French · Eau de Parfum For Her',
     year: 2025,
     type: 'physical',
     tagline: 'A faceted deep-amethyst fluted glass vessel topped with a cantilevered metallic-magenta bevel cap and a delicate suspended crystal teardrop charm.',
@@ -328,8 +324,7 @@ export const projects: Project[] = [
   {
     slug: 'layali',
     name: 'LAYALI',
-    language: 'Arabic',
-    subtitle: 'Eau de Parfum — Nights Collection',
+    subtitle: 'Arabic · Eau de Parfum — Nights Collection',
     year: 2026,
     type: 'physical',
     tagline: 'A deep garnet flacon framed in black and gold, crowned with a crescent-moon cap and paired with a matte black box cut with a single arched window.',
@@ -349,8 +344,7 @@ export const projects: Project[] = [
   {
     slug: 'layali-ii',
     name: 'LAYALI II',
-    language: 'Arabic',
-    subtitle: 'Eau de Parfum — Rose Teardrop Edition',
+    subtitle: 'Arabic · Eau de Parfum — Rose Teardrop Edition',
     year: 2026,
     type: 'physical',
     tagline: 'A rose-tinted teardrop flacon with a sculpted gold collar, presented in a plum velvet box traced with a single sweeping gold line.',
@@ -370,8 +364,7 @@ export const projects: Project[] = [
   {
     slug: 'sirr-al-noor',
     name: 'SIRR AL NOOR',
-    language: 'Arabic',
-    subtitle: 'Eau de Parfum — Faceted Crystal & Filigree Crown',
+    subtitle: 'Arabic · Eau de Parfum — Faceted Crystal & Filigree Crown',
     year: 2026,
     type: 'physical',
     tagline: 'A faceted amber-gold crystal flacon under a pierced gold filigree crown, set beside a black box with a gilded mihrab arch and Arabic calligraphy.',
@@ -391,8 +384,7 @@ export const projects: Project[] = [
   {
     slug: 'noor-al-oud',
     name: 'NOOR AL OUD',
-    language: 'Arabic',
-    subtitle: 'Extrait de Parfum — Square Crystal & Black Cap',
+    subtitle: 'Arabic · Extrait de Parfum — Square Crystal & Black Cap',
     year: 2026,
     type: 'physical',
     tagline: 'A heavy square crystal flacon with a debossed gold medallion and a black lacquer cap, set against a dark box cut with arabesque geometry.',
@@ -412,8 +404,7 @@ export const projects: Project[] = [
   {
     slug: 'salsabil',
     name: 'SALSABIL',
-    language: 'Arabic',
-    subtitle: 'Eau de Parfum — Gold-to-Blue Gradient Crystal',
+    subtitle: 'Arabic · Eau de Parfum — Gold-to-Blue Gradient Crystal',
     year: 2026,
     type: 'physical',
     tagline: 'A faceted flacon that fades from gold to deep turquoise, topped with a crystal-cut gold cap and housed in a blue box with an arched reveal window.',
@@ -435,8 +426,7 @@ export const projects: Project[] = [
   {
     slug: 'ufuq',
     name: 'UFUQ',
-    language: 'Arabic',
-    subtitle: 'Eau de Parfum — Arched Gold Cap Duo',
+    subtitle: 'Arabic · Eau de Parfum — Arched Gold Cap Duo',
     year: 2026,
     type: 'physical',
     tagline: 'A tall smoked-glass flacon with a gold arch that rises into the cap, presented in a midnight-blue box embossed with the same arch.',
@@ -458,8 +448,7 @@ export const projects: Project[] = [
   {
     slug: 'athar',
     name: 'ATHAR',
-    language: 'Arabic',
-    subtitle: 'Extrait de Parfum — Falcon Head Cap',
+    subtitle: 'Arabic · Extrait de Parfum — Falcon Head Cap',
     year: 2026,
     type: 'physical',
     tagline: 'An oval amber flacon held in an engraved silver cage, crowned with a sculpted falcon head that hinges open to reveal the spray.',
@@ -481,8 +470,7 @@ export const projects: Project[] = [
   {
     slug: 'nags-head',
     name: 'NAGS HEAD',
-    language: 'English',
-    subtitle: 'Eau de Parfum — Twin Horse Cap',
+    subtitle: 'English · Eau de Parfum — Twin Horse Cap',
     year: 2026,
     type: 'physical',
     tagline: 'A rose-gold to amber flacon with a round window of chestnut horsehair, crowned by two sculpted horse heads rising back to back.',
@@ -504,8 +492,7 @@ export const projects: Project[] = [
   {
     slug: 'stag',
     name: 'STAG',
-    language: 'English',
-    subtitle: 'Eau de Parfum — Antler Crown',
+    subtitle: 'English · Eau de Parfum — Antler Crown',
     year: 2026,
     type: 'physical',
     tagline: 'A black-shouldered flacon with gold juice and a round window of game-bird feathers, crowned with a full set of sculpted antlers.',
