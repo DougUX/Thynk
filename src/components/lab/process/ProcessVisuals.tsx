@@ -262,9 +262,215 @@ export function ConceptVisual({ video }: { video?: string | null }) {
   );
 }
 
-/* ─────────────────────────── 05 · WEBSITE ─────────────────────────── */
-
 const SERIF = { fontFamily: "'Cormorant Garamond', 'Times New Roman', Georgia, serif" };
+
+/* ─────────────────────── 05 · BRAND LIBRARY ─────────────────────── */
+
+/* The Tidebloom lotus mark, the same drawing that is foil-stamped on the
+   blotters. */
+function LotusMark({ className = '', color = '#c9a45c' }) {
+  return (
+    <svg viewBox="14 66 32 30" className={className} aria-hidden="true">
+      <path
+        fill={color}
+        d="M30 70 C25 78 25 86 30 92 C35 86 35 78 30 70 Z M30 92 C22 90 17 84 16 78 C22 79 27 84 30 92 Z M30 92 C38 90 43 84 44 78 C38 79 33 84 30 92 Z"
+      />
+    </svg>
+  );
+}
+
+const BRAND_COLOURS = [
+  { name: 'Tide black', token: 'tide-black', hex: '#05080A', color: '#05080a', use: 'Backgrounds', flex: 4 },
+  { name: 'Deep teal', token: 'deep-teal', hex: '#0D4A4C', color: '#0d4a4c', use: 'Surfaces, card', flex: 3 },
+  { name: 'Sea mist', token: 'sea-mist', hex: '#5FB8B3', color: '#5fb8b3', use: 'Highlights', flex: 1.5 },
+  { name: 'Copper', token: 'copper', hex: '#B8673F', color: '#b8673f', use: 'Warm accents', flex: 1 },
+  { name: 'Gold leaf', token: 'gold-leaf', hex: '#C9A45C', color: '#c9a45c', use: 'Logo, actions', flex: 1.5 },
+];
+
+function LibraryLabel({ n, children }) {
+  return (
+    <p className="flex items-center gap-3 text-white/50 font-futura text-[10px] tracking-[0.4em] uppercase mb-4">
+      <span className="text-thynkRed font-bold tracking-[0.2em] tabular-nums">{n}</span>
+      {children}
+      <span className="h-px flex-1 bg-white/15" />
+    </p>
+  );
+}
+
+export function BrandVisual() {
+  return (
+    <div>
+      <p className="sr-only">
+        The Tidebloom brand library: logo, colour tokens, typography and the interface components the website is built from.
+      </p>
+
+      {/* Logo */}
+      <RevealText>
+        <LibraryLabel n="A">Logo</LibraryLabel>
+      </RevealText>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-5">
+        <RevealText className="col-span-2 relative aspect-[16/9] bg-[#05080a] border border-white/10 flex flex-col items-center justify-center">
+          {/* Clear-space guide: the lotus height on every side */}
+          <div className="relative flex flex-col items-center px-[8%] py-[6%] border border-dashed border-thynkGreen/40">
+            <LotusMark className="w-10 md:w-14" />
+            <span
+              className="mt-3 md:mt-4 text-white"
+              style={{ ...SERIF, letterSpacing: '0.35em', fontSize: 'clamp(1.1rem, 2.6vw, 2.25rem)' }}
+            >
+              TIDEBLOOM
+            </span>
+          </div>
+          <span className="absolute left-0 bottom-0 bg-black text-white/75 font-futura text-[10px] tracking-[0.3em] uppercase px-3 py-2">
+            Primary · Clear space
+          </span>
+        </RevealText>
+        <RevealText delay={0.1} className="relative aspect-square md:aspect-auto bg-[#0d4a4c] border border-white/10 flex items-center justify-center">
+          <span className="text-[#c9a45c]" style={{ ...SERIF, letterSpacing: '0.35em', fontSize: 'clamp(0.85rem, 1.3vw, 1.1rem)' }}>
+            TIDEBLOOM
+          </span>
+          <span className="absolute left-0 bottom-0 bg-black text-white/75 font-futura text-[10px] tracking-[0.3em] uppercase px-3 py-2">
+            On teal
+          </span>
+        </RevealText>
+        <RevealText delay={0.15} className="relative aspect-square md:hidden bg-[#c9a45c] border border-white/10 flex items-center justify-center">
+          <LotusMark className="w-12" color="#05080a" />
+          <span className="absolute left-0 bottom-0 bg-black text-white/75 font-futura text-[10px] tracking-[0.3em] uppercase px-3 py-2">
+            Mark
+          </span>
+        </RevealText>
+      </div>
+
+      {/* Colour */}
+      <RevealText className="mt-14">
+        <LibraryLabel n="B">Colour tokens</LibraryLabel>
+        <div className="flex h-20 md:h-28 border border-white/10">
+          {BRAND_COLOURS.map((c) => (
+            <span key={c.token} className="block h-full" style={{ background: c.color, flex: c.flex }} />
+          ))}
+        </div>
+        <ul className="mt-px grid grid-cols-2 md:grid-cols-5 gap-px bg-white/10 border border-white/10">
+          {BRAND_COLOURS.map((c) => (
+            <li key={c.token} className="bg-black p-4">
+              <span className="flex items-center gap-2">
+                <span className="block w-3 h-3 border border-white/20" style={{ background: c.color }} />
+                <span className="text-white font-futura text-xs tracking-[0.15em] uppercase">{c.name}</span>
+              </span>
+              <span className="block mt-2 text-white/60 font-mono text-[10px]">--{c.token}</span>
+              <span className="block text-white/50 font-mono text-[10px]">{c.hex}</span>
+              <span className="block mt-2 text-white/50 font-futura text-[10px] tracking-[0.2em] uppercase">{c.use}</span>
+            </li>
+          ))}
+        </ul>
+      </RevealText>
+
+      {/* Type */}
+      <RevealText className="mt-14">
+        <LibraryLabel n="C">Typography</LibraryLabel>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-white/10 border border-white/10">
+          <div className="bg-[#05080a] p-6 md:p-8">
+            <p className="text-white/50 font-futura text-[10px] tracking-[0.3em] uppercase">Display · Serif</p>
+            <p className="mt-4 text-white leading-none" style={{ ...SERIF, fontSize: 'clamp(4rem, 8vw, 7rem)' }}>Aa</p>
+            <p className="mt-4 text-white/80 leading-tight" style={{ ...SERIF, fontSize: '1.5rem' }}>
+              A flower that opens at high tide.
+            </p>
+          </div>
+          <div className="bg-[#05080a] p-6 md:p-8">
+            <p className="text-white/50 font-futura text-[10px] tracking-[0.3em] uppercase">Text · Sans</p>
+            <p className="mt-4 text-white font-futura leading-none" style={{ fontSize: 'clamp(4rem, 8vw, 7rem)' }}>Aa</p>
+            <ul className="mt-4 space-y-2 font-futura text-white/70">
+              <li className="flex items-baseline justify-between gap-4 border-b border-white/10 pb-2">
+                <span className="text-[#c9a45c] text-[10px] tracking-[0.4em] uppercase">Label</span>
+                <span className="text-white/50 font-mono text-[10px]">11 / caps / 0.4em</span>
+              </li>
+              <li className="flex items-baseline justify-between gap-4 border-b border-white/10 pb-2">
+                <span className="text-sm">Body copy</span>
+                <span className="text-white/50 font-mono text-[10px]">16 / 1.6</span>
+              </li>
+              <li className="flex items-baseline justify-between gap-4">
+                <span className="text-xs tracking-[0.3em] uppercase">Button</span>
+                <span className="text-white/50 font-mono text-[10px]">12 / caps / 0.3em</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </RevealText>
+
+      {/* Components */}
+      <RevealText className="mt-14">
+        <LibraryLabel n="D">Components</LibraryLabel>
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-px bg-white/10 border border-white/10">
+          <div className="md:col-span-3 bg-[#05080a] p-6 md:p-8 flex flex-col gap-8">
+            {/* Nav */}
+            <div>
+              <p className="text-white/50 font-futura text-[10px] tracking-[0.3em] uppercase mb-3">Navigation</p>
+              <div className="flex items-center justify-between border-y border-white/10 py-3">
+                <span className="text-white" style={{ ...SERIF, letterSpacing: '0.35em', fontSize: '0.95rem' }}>TIDEBLOOM</span>
+                <span className="hidden sm:flex gap-5 text-white/70 font-futura text-[10px] tracking-[0.25em] uppercase">
+                  <span>Story</span>
+                  <span>Fragrance</span>
+                  <span>Boutique</span>
+                </span>
+              </div>
+            </div>
+            {/* Buttons */}
+            <div>
+              <p className="text-white/50 font-futura text-[10px] tracking-[0.3em] uppercase mb-3">Buttons</p>
+              <div className="flex flex-wrap gap-3">
+                <span className="inline-block bg-[#c9a45c] text-black font-futura text-[10px] tracking-[0.3em] uppercase px-5 py-3">
+                  Add to bag
+                </span>
+                <span className="inline-block border border-[#c9a45c] text-[#c9a45c] font-futura text-[10px] tracking-[0.3em] uppercase px-5 py-3">
+                  Discover
+                </span>
+                <span className="inline-block border border-white/20 text-white/60 font-futura text-[10px] tracking-[0.3em] uppercase px-5 py-3">
+                  Sold out
+                </span>
+              </div>
+            </div>
+            {/* Notes chips */}
+            <div>
+              <p className="text-white/50 font-futura text-[10px] tracking-[0.3em] uppercase mb-3">Notes</p>
+              <div className="flex flex-wrap gap-2">
+                {['Salt', 'Petal', 'Copper'].map((n) => (
+                  <span key={n} className="border border-[#5fb8b3]/50 text-[#5fb8b3] font-futura text-[10px] tracking-[0.3em] uppercase px-3 py-1.5">
+                    {n}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+          {/* Product card */}
+          <div className="md:col-span-2 bg-[#05080a] p-6 md:p-8">
+            <p className="text-white/50 font-futura text-[10px] tracking-[0.3em] uppercase mb-3">Product card</p>
+            <div className="max-w-[260px] md:max-w-none bg-[#0d4a4c]/40 border border-white/10">
+              <img src={`${P}/bottle-render.jpg`} alt="" loading="lazy" className="w-full aspect-[4/5] object-cover" />
+              <div className="p-4">
+                <p className="text-[#c9a45c] font-futura text-[10px] tracking-[0.4em] uppercase">Eau de Parfum</p>
+                <p className="mt-1 text-white" style={{ ...SERIF, fontSize: '1.4rem' }}>Tidebloom</p>
+                <p className="mt-1 text-white/60 font-futura text-xs">100 ml</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </RevealText>
+
+      <RevealText className="mt-12 grid grid-cols-3 gap-px bg-white/10 border border-white/10">
+        {[
+          ['Identity', 'Logo, colour, type'],
+          ['Library', 'Tokens + components'],
+          ['Handover', 'One source for every team'],
+        ].map(([k, v]) => (
+          <div key={k} className="bg-black p-4 sm:p-5">
+            <p className="text-white/50 font-futura text-[10px] tracking-[0.2em] sm:tracking-[0.4em] uppercase">{k}</p>
+            <p className="mt-2 text-white font-futura text-sm">{v}</p>
+          </div>
+        ))}
+      </RevealText>
+    </div>
+  );
+}
+
+/* ─────────────────────────── 06 · WEBSITE ─────────────────────────── */
 
 /*
   A small, real Tidebloom website built in HTML (no screenshot), sized in
@@ -432,7 +638,7 @@ export function WebsiteVisual() {
   );
 }
 
-/* ─────────────────── 06 · EXHIBITION / 07 · RETAIL ─────────────────── */
+/* ─────────────────── 07 · EXHIBITION / 08 · RETAIL ─────────────────── */
 
 export function SpaceVisual({
   wide,

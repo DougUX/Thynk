@@ -10,6 +10,7 @@ export const CHAPTERS = [
   { id: 'bottle', title: 'Bottle' },
   { id: 'box', title: 'Box' },
   { id: 'concept', title: 'Concept' },
+  { id: 'brand', title: 'Brand library' },
   { id: 'website', title: 'Website' },
   { id: 'exhibition', title: 'Exhibition' },
   { id: 'retail', title: 'Retail' },
@@ -100,7 +101,7 @@ export default function ProcessChapter({
 
               {/* Progress counter: one segment per chapter */}
               <div className="mt-10 flex items-center gap-3" aria-hidden="true">
-                <span className="font-futura font-bold text-white text-xs tracking-[0.2em] tabular-nums">
+                <span className="whitespace-nowrap font-futura font-bold text-white text-xs tracking-[0.2em] tabular-nums">
                   {num}
                   <span className="text-white/50"> / {total}</span>
                 </span>
@@ -108,7 +109,7 @@ export default function ProcessChapter({
                   {CHAPTERS.map((c, i) => (
                     <span
                       key={c.id}
-                      className={`block h-[3px] w-6 ${
+                      className={`block h-[3px] w-4 sm:w-6 ${
                         i < index ? 'bg-white/50' : i === index ? 'bg-thynkRed' : 'bg-white/15'
                       }`}
                     />

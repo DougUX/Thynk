@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import ProcessChapter, { CHAPTERS } from './ProcessChapter';
-import { StoryVisual, BottleVisual, BoxVisual, ConceptVisual, WebsiteVisual, SpaceVisual, CampaignVisual, LaunchVisual, Blotters } from './ProcessVisuals';
+import { StoryVisual, BottleVisual, BoxVisual, ConceptVisual, BrandVisual, WebsiteVisual, SpaceVisual, CampaignVisual, LaunchVisual, Blotters } from './ProcessVisuals';
 import { RevealText } from './Reveal';
 import ProcessFilm from './ProcessFilm';
 
@@ -52,7 +52,7 @@ function ProcessHero() {
       >
         <p className="lg:col-span-5 text-white/70 font-futura text-base md:text-lg leading-relaxed max-w-xl">
           One product, start to finish. Follow Tidebloom from a single line of
-          story to a bottle, a box, a full concept, a website, an exhibition
+          story to a bottle, a box, a full concept, a brand library, a website, an exhibition
           stand, a shop kiosk and a campaign that launches it. Every step is designed in the studio.
         </p>
 
@@ -179,11 +179,24 @@ export default function MyProcess({ conceptVideo }: { conceptVideo?: string | nu
 
       <ProcessChapter
         index={4}
+        kicker="Identity · Design library · System"
+        intro={
+          <>
+            <p>Before a single page is built, the brand gets its library. The logo, the colours, the type and every button and card are drawn once and named.</p>
+            <p>Designers, developers, printers and the shop team all work from this one source, so Tidebloom looks the same everywhere it goes.</p>
+          </>
+        }
+      >
+        <BrandVisual />
+      </ProcessChapter>
+
+      <ProcessChapter
+        index={5}
         kicker="Design · Build · Launch"
         intro={
           <>
             <p>Then the brand goes live. The website carries the story, the bottle and the box onto every screen.</p>
-            <p>Same palette, same type, same mood, from the first sketch to the checkout.</p>
+            <p>It is built from the brand library: same palette, same type, same buttons, from the first sketch to the checkout.</p>
           </>
         }
       >
@@ -191,7 +204,7 @@ export default function MyProcess({ conceptVideo }: { conceptVideo?: string | nu
       </ProcessChapter>
 
       <ProcessChapter
-        index={5}
+        index={6}
         kicker="Stand · Space · Light"
         intro={
           <>
@@ -220,7 +233,7 @@ export default function MyProcess({ conceptVideo }: { conceptVideo?: string | nu
       </ProcessChapter>
 
       <ProcessChapter
-        index={6}
+        index={7}
         kicker="Kiosk · Counter · Shelf"
         intro={
           <>
@@ -250,7 +263,7 @@ export default function MyProcess({ conceptVideo }: { conceptVideo?: string | nu
       </ProcessChapter>
 
       <ProcessChapter
-        index={7}
+        index={8}
         kicker="Hoarding · Banners · Print"
         intro={
           <>
@@ -263,7 +276,7 @@ export default function MyProcess({ conceptVideo }: { conceptVideo?: string | nu
       </ProcessChapter>
 
       <ProcessChapter
-        index={8}
+        index={9}
         kicker="Social · Sampling · Day one"
         intro={
           <>
