@@ -15,7 +15,7 @@ Official website for **THYNK** (`https://www.thynk.uk`), a multidisciplinary cre
 2. **Imports**: Do **not** use `@/` path aliases — use relative paths only (`../components/...`, `../../data/projects`).
 3. **Tailwind CSS v3.3.5**: The default opacity scale here is 0/5/10/20/25/30/40/50/60/70/75/80/90/95/100 only. `tailwind.config.js` extends it with 8/15/35/45/55/65/85 (and durations 250/400). Any other step (e.g. `/12`, `/6`) silently outputs no CSS — add it to the config or use brackets (`/[0.12]`). Use `thynkGreen` tokens, not `[#03FFD1]`. Smallest text is `text-[10px]`; body/caption text on black should be `text-white/50` or brighter (WCAG AA).
 4. **Deployment safety**: Never delete the remote `/demo/` directory on FTP (`--exclude=^demo/`), and use `--parallel=3` in `lftp`.
-5. **Custom project routes**: `src/app/work/[slug]/page.tsx` excludes `['velvora', 'valoire']` in `generateStaticParams` because they have bespoke pages at `src/app/work/velvora/page.tsx` and `src/app/work/valoire/page.tsx`.
+5. **Custom project routes**: `src/app/work/[slug]/page.tsx` excludes `['velvora', 'valoire', 'route-bleue']` in `generateStaticParams` because they have bespoke pages at `src/app/work/{velvora,valoire,route-bleue}/page.tsx`.
 
 ---
 
