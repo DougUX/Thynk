@@ -51,7 +51,7 @@ export default function LabProcessEntry() {
               </h2>
               <p className="mt-6 max-w-md text-white/65 font-futura text-sm md:text-base leading-relaxed">
                 One product followed end to end: the story, the bottle, the box,
-                the concept and the website that takes it live.
+                the website, the stand, the shop and the campaign that launches it.
               </p>
             </div>
             <span className="inline-flex items-center gap-3 text-white group-hover:text-thynkGreen font-futura text-xs tracking-[0.25em] uppercase transition-colors duration-300">

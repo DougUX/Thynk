@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import ProcessChapter, { CHAPTERS } from './ProcessChapter';
-import { StoryVisual, BottleVisual, BoxVisual, ConceptVisual, WebsiteVisual } from './ProcessVisuals';
+import { StoryVisual, BottleVisual, BoxVisual, ConceptVisual, WebsiteVisual, SpaceVisual, CampaignVisual, LaunchVisual } from './ProcessVisuals';
 import { RevealText } from './Reveal';
 import ProcessFilm from './ProcessFilm';
 
@@ -52,8 +52,8 @@ function ProcessHero() {
       >
         <p className="lg:col-span-5 text-white/70 font-futura text-base md:text-lg leading-relaxed max-w-xl">
           One product, start to finish. Follow Tidebloom from a single line of
-          story to a bottle, a box, a full concept and a website that takes the
-          brand live. Every step is designed in the studio.
+          story to a bottle, a box, a full concept, a website, an exhibition
+          stand, a shop kiosk and a campaign that launches it. Every step is designed in the studio.
         </p>
 
         <nav aria-label="Chapters" className="lg:col-span-6 lg:col-start-7">
@@ -182,12 +182,96 @@ export default function MyProcess({ conceptVideo }: { conceptVideo?: string | nu
         kicker="Design · Build · Launch"
         intro={
           <>
-            <p>Last, the brand goes live. The website carries the story, the bottle and the box onto every screen.</p>
+            <p>Then the brand goes live. The website carries the story, the bottle and the box onto every screen.</p>
             <p>Same palette, same type, same mood, from the first sketch to the checkout.</p>
           </>
         }
       >
         <WebsiteVisual />
+      </ProcessChapter>
+
+      <ProcessChapter
+        index={5}
+        kicker="Stand · Space · Light"
+        intro={
+          <>
+            <p>Then the brand steps into the room. The exhibition stand turns the box into architecture: the flower relief becomes walls, the black stone becomes a plinth.</p>
+            <p>One hero bottle under a single spotlight, mist on dark water, and vitrines for the full range.</p>
+          </>
+        }
+      >
+        <SpaceVisual
+          wide={{
+            src: '/assets/lab/process/stand-wide.jpg',
+            alt: 'Tidebloom exhibition stand with teal flower relief walls, gold phoenixes and a giant bottle on a black stone plinth',
+            label: 'Exhibition · Island stand',
+          }}
+          detail={{
+            src: '/assets/lab/process/stand-detail.jpg',
+            alt: 'A lit vitrine set into a teal wall holding a crystal bottle on black stone',
+            label: 'Detail · Vitrine',
+          }}
+          specs={[
+            ['Walls', 'The box artwork scaled up as sculpted relief panels.'],
+            ['Plinth', 'Black stone rising from a shallow pool, with low mist.'],
+            ['Light', 'One spotlight on the hero bottle, warm gold in the vitrines.'],
+          ]}
+        />
+      </ProcessChapter>
+
+      <ProcessChapter
+        index={6}
+        kicker="Kiosk · Counter · Shelf"
+        intro={
+          <>
+            <p>Then the shop floor. A freestanding kiosk brings the same world into a department store, at the scale of a counter.</p>
+            <p>Testers, gift boxes and a small tray of misted water, so customers meet the story before they read the name.</p>
+          </>
+        }
+      >
+        <SpaceVisual
+          wide={{
+            src: '/assets/lab/process/kiosk-wide.jpg',
+            alt: 'Tidebloom retail kiosk in a department store with a teal counter and a gold phoenix backwall',
+            label: 'Retail · Shop kiosk',
+          }}
+          detail={{
+            src: '/assets/lab/process/kiosk-detail.jpg',
+            alt: 'Tester bottle on a black stone tray beside a teal gift box and scent strips',
+            label: 'Detail · Counter',
+          }}
+          specs={[
+            ['Counter', 'Teal lacquer, brushed gold edges and a black stone top.'],
+            ['Backwall', 'Flower relief and the gold phoenix, with lit shelves for the range.'],
+            ['Testers', 'Stone trays, teal scent strips and a misted water tray.'],
+          ]}
+        />
+      </ProcessChapter>
+
+      <ProcessChapter
+        index={7}
+        kicker="Hoarding · Banners · Print"
+        intro={
+          <>
+            <p>The campaign takes the story onto the street and the screen. One key visual, cut for every format.</p>
+            <p>A 48-sheet hoarding, a full set of digital banners and a magazine page, all from the same night tide.</p>
+          </>
+        }
+      >
+        <CampaignVisual />
+      </ProcessChapter>
+
+      <ProcessChapter
+        index={8}
+        kicker="Social · Sampling · Day one"
+        intro={
+          <>
+            <p>Last, launch day. Social teases the world before the bottle appears, then everything goes live at once.</p>
+            <p>A discovery set of sample vials puts the scent in people's hands, so the story ends where it started: with a smell.</p>
+          </>
+        }
+      >
+        <LaunchVisual />
       </ProcessChapter>
 
       <ProcessClosing />
