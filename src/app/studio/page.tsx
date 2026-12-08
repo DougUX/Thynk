@@ -33,11 +33,12 @@ export default function AboutPage() {
 
       {/* 3. Large visual — Tidebloom gift box & matching flacon */}
       <AboutVisual
-        src="/assets/studio/tidebloom-box-and-flacon.jpg"
+        src="/assets/studio/tidebloom-poster.jpg"
+        video="/assets/studio/tidebloom-box-and-flacon.mp4"
         label="Physical Product & Luxury Packaging"
         caption="Physical Product & Luxury Packaging"
         height="76vh"
-        objectPosition="66% 60%"
+        objectPosition="center 60%"
       />
 
       {/* 3b. Packaging studies — perfume-house inspired flacons and boxes */}
