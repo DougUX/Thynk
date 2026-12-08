@@ -457,19 +457,19 @@ export function SpaceVisual({
           delay={0.1}
         />
         <RevealText className="md:col-span-7 flex flex-col justify-end" delay={0.15}>
-          <dl className="grid grid-cols-1 gap-px bg-white/10 border border-white/10">
+          <ol className="list-none m-0 p-0 grid grid-cols-1 gap-px bg-white/10 border border-white/10">
             {specs.map(([k, v], i) => (
-              <div key={k} className="bg-black p-5 md:p-6 flex gap-5">
-                <span className="text-thynkRed font-futura font-bold text-xs tracking-[0.2em] tabular-nums pt-0.5">
+              <li key={k} className="bg-black p-5 md:p-6 flex gap-5">
+                <span aria-hidden="true" className="text-thynkRed font-futura font-bold text-xs tracking-[0.2em] tabular-nums pt-0.5">
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <div>
-                  <dt className="text-white font-futura text-sm tracking-[0.2em] uppercase">{k}</dt>
-                  <dd className="mt-2 text-white/60 font-futura text-sm leading-relaxed">{v}</dd>
+                  <p className="text-white font-futura text-sm tracking-[0.2em] uppercase">{k}</p>
+                  <p className="mt-2 text-white/60 font-futura text-sm leading-relaxed">{v}</p>
                 </div>
-              </div>
+              </li>
             ))}
-          </dl>
+          </ol>
         </RevealText>
       </div>
       {extra}

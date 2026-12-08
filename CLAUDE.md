@@ -6,7 +6,7 @@ Official website for **THYNK** (`https://www.thynk.uk`), a multidisciplinary cre
 - **Project root**: `/Users/doug/Business/ThYnk/ThynkSite`
 - **Stack**: Next.js 13.5.6 (App Router), React 18, TypeScript, Tailwind CSS 3.3.5, Framer Motion 11
 - **Export mode**: Static export (`output: 'export'`, `trailingSlash: true`) → builds into `out/`
-- **Hosting**: LiteSpeed shared hosting (`thynk.uk`) deployed via `lftp`
+- **Hosting**: Vercel (merging to `main` deploys). Only the PHP mailer (`mailer/api-contact.php`) lives on the Namecheap cPanel host at `mailer.thynk.uk`; upload it with `mailer/upload.sh`.
 
 ---
 
@@ -23,13 +23,16 @@ Official website for **THYNK** (`https://www.thynk.uk`), a multidisciplinary cre
 - **Background**: `#000000`
 - **Accent (thynkGreen)**: `#03FFD1` — interaction colour: hover, focus, CTAs, cursor, active filters.
 - **Signal red (thynkRed)**: `#FF2D2D` — punctuation and labels: headline full stops, the hero × and "2× Winner" stamp, page section labels (black text on a red block), square eyebrow markers, Lab step numbers, the short tab under the header logo, form errors, text selection. Never for hover/CTA states, and no full-width red bars (they read as alerts).
-- **Primary font**: `Futura` (`font-futura`)
+- **Primary font**: `Futura` (`font-futura`). Futura is only built into Apple devices, so the stack is `Futura, Jost, Century Gothic`: Google Fonts `Jost` (loaded in `src/app/layout.tsx`) is what Windows and Android visitors see.
 - **Logo wordmark font**: Google Fonts `Syncopate` Bold (`700`), uppercase, `0.2em` (200) letter spacing — loaded in `src/app/layout.tsx`
 - **Logo component**: `src/components/ThynkLogo.tsx` uses `/assets/brand/thynk-logo.jpg` with a self-contained SVG `feColorMatrix` luma-to-alpha key (transparent chrome on any background).
 
 ---
 
 ## Key Pages & Components
+
+### SEO
+- `src/lib/seo.ts` `pageMeta()` gives every page its title, description, canonical URL and link preview (Open Graph + Twitter). Default preview image `public/og-image.jpg` (1200×630); case studies use `project.image`. `src/app/sitemap.ts` and `src/app/robots.ts` build `/sitemap.xml` and `/robots.txt`. Client pages (contact, velvora, valoire) get metadata from a sibling `layout.tsx`. `src/app/not-found.tsx` is the branded 404.
 
 ### Layout & Chrome
 - `src/app/layout.tsx` — Root layout, Google Fonts `Syncopate:wght@400;700`, `HomeLoaderGate` (renders `PageLoader` only on `/`, so the intro plays in full on every visit to the home page and never on other pages), `Cursor`, `SiteHeader` (no water-ripple cursor filter).
@@ -40,7 +43,7 @@ Official website for **THYNK** (`https://www.thynk.uk`), a multidisciplinary cre
 ### Homepage (`/`)
 - `src/app/page.tsx` — `<Hero />` + `<LogoMarquee />`.
 - `src/components/Hero.tsx`:
-  - Dual-layer `<video>` (`videoA` + `videoB`) playing `/Thynk-Lab-Videos/home.mp4?v=2` (chandelier ballroom awards clip) with a 1.2s smoothstep optical crossfade loop (no visible loop cut).
+  - Dual-layer `<video>` (`videoA` + `videoB`) playing `/Thynk-Lab-Videos/home.mp4?v=3` (chandelier ballroom awards clip) with a 1.2s smoothstep optical crossfade loop (no visible loop cut).
   - Relative horizontal mouse scrubbing inside the hero (`pointermove` anchors to current frame on first move — zero jump; scrubs forward right / backward left via RAF + `seeked` retention; resumes smoothly after 300 ms idle or immediately on `pointerleave`).
   - Left-aligned column (`WE TH×YNK / BEYOND / THE OBVIOUS.` at `4.6vw`, intro copy, `Start a Project →`) leaving both 2015 & 2016 Luxury Packaging Awards trophies on the right unobstructed.
 
@@ -58,7 +61,7 @@ Official website for **THYNK** (`https://www.thynk.uk`), a multidisciplinary cre
 - `src/components/lab/LabSketchWall.tsx` — Responsive masonry archive displaying all synced Lab images with click-to-inspect lightbox.
 
 ### Contact (`/contact`)
-- `src/app/contact/page.tsx` — Posts to `/api-contact.php` (`public/api-contact.php`) first: PHP `mail()` sends a brutalist-themed HTML email (subject `Message from THYNK`) to `doug@thynk.uk` (From and visitor Reply-To are also `doug@thynk.uk`) plus a themed confirmation to the visitor (no copy of their message, to prevent relay abuse; per-IP rate limit 5/hour). FormSubmit AJAX (`formsubmit.co/ajax/hi2doug@gmail.com`) is the fallback; only `success: true` counts as delivered (an un-activated form returns `success: "false"`).
+- `src/app/contact/page.tsx` — Posts to `https://mailer.thynk.uk/api-contact.php` (source in `mailer/api-contact.php`, kept out of `public/` so Vercel doesn't serve the PHP source): PHP `mail()` sends a brutalist-themed HTML email (subject `Message from THYNK`) to `doug@thynk.uk` (From and visitor Reply-To are also `doug@thynk.uk`) plus a themed confirmation to the visitor (no copy of their message, to prevent relay abuse; per-IP rate limit 5/hour). There is no FormSubmit fallback any more (it exposed a personal address in the page code); on failure the form asks the visitor to email or WhatsApp.
 
 ---
 

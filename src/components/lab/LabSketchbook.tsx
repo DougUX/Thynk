@@ -72,7 +72,7 @@ export default function LabSketchbook({
                   <p className="text-white font-futura text-xs tracking-[0.25em] uppercase">
                     {layout.title}
                   </p>
-                  <p className="text-white/40 font-futura text-[10px] tracking-[0.25em] uppercase mt-1">
+                  <p className="text-white/50 font-futura text-[10px] tracking-[0.25em] uppercase mt-1">
                     {img.label}
                   </p>
                 </div>

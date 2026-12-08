@@ -177,6 +177,14 @@ export default function SiteHeader() {
         </span>
 
         <div className="flex items-center gap-3 min-[375px]:gap-4 sm:gap-6 md:gap-8">
+          <span data-lens="nav" className="hidden sm:inline-flex">
+            <Link
+              href="/work"
+              className="inline-flex items-center min-h-[44px] whitespace-nowrap font-futura text-[12px] sm:text-[13px] md:text-[14px] tracking-[0.1em] min-[375px]:tracking-[0.18em] sm:tracking-[0.25em] uppercase text-white/80 hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thynkGreen rounded"
+            >
+              [ Work ]
+            </Link>
+          </span>
           <span data-lens="nav">
             <Link
               href="/contact"
@@ -284,7 +292,7 @@ export default function SiteHeader() {
                 <p className="font-futura text-[12px] tracking-[0.3em] uppercase text-white/55">
                   THYNK Studio
                 </p>
-                <p className="font-futura text-[12px] tracking-[0.3em] uppercase text-white/40">
+                <p className="font-futura text-[12px] tracking-[0.3em] uppercase text-white/50">
                   London · International
                 </p>
               </div>
@@ -300,18 +308,8 @@ export default function SiteHeader() {
                 <RollText text="WhatsApp" />
               </a>
 
-              <div className="flex items-center gap-5">
-                {['Instagram', 'LinkedIn', 'X'].map(s => (
-                  <span
-                    key={s}
-                    className="nav-roll-item font-futura text-[12px] tracking-[0.3em] uppercase text-white/50 cursor-pointer"
-                  >
-                    <RollText text={s} hoverColor="rgba(255,255,255,0.9)" />
-                  </span>
-                ))}
-              </div>
 
-              <p className="font-futura text-[12px] tracking-[0.3em] uppercase text-white/45">
+              <p className="font-futura text-[12px] tracking-[0.3em] uppercase text-white/50">
                 © 2026
               </p>
             </motion.div>

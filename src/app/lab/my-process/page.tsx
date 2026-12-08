@@ -3,12 +3,14 @@ import path from 'path';
 
 import MyProcess from '../../../components/lab/process/MyProcess';
 import BackButton from '../../../components/BackButton';
+import { pageMeta } from '../../../lib/seo';
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'My Process — THYNK Lab',
   description:
     'From a story to a launch: one product followed end to end, through story, bottle, box, concept, website, exhibition, retail, campaign and launch.',
-};
+  path: '/lab/my-process/',
+});
 
 export default function MyProcessPage() {
   // Drop a concept film at public/assets/lab/process/concept.mp4 and

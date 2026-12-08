@@ -7,10 +7,16 @@ import { WhatsAppFloat } from '../components/WhatsApp';
 import SmoothScroll from '../components/SmoothScroll';
 import ScrollProgress from '../components/ScrollProgress';
 import PageTransition, { PageShell } from '../components/PageTransition';
+import { SITE_URL, pageMeta } from '../lib/seo';
 
 export const metadata = {
-  title: 'THYNK — Multidisciplinary Creative & Product Design Studio',
-  description: 'Beyond the obvious. Screen. Form. Intelligence.',
+  metadataBase: new URL(SITE_URL),
+  ...pageMeta({
+    title: 'THYNK — Multidisciplinary Creative & Product Design Studio',
+    description:
+      'Award-winning London studio for physical products, luxury packaging, digital experiences, brands and intelligent systems. Beyond the obvious.',
+    path: '/',
+  }),
   viewport: 'width=device-width,initial-scale=1',
   icons: {
     icon: [
@@ -30,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Jost:wght@300..800&family=Syncopate:wght@400;700&display=swap"
         />
       </head>
       <body className="relative overflow-x-hidden">

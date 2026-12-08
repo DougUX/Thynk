@@ -15,11 +15,14 @@ import LabNoBrief from '../../components/lab/LabNoBrief';
 import LabFinalImage from '../../components/lab/LabFinalImage';
 import LabClosing from '../../components/lab/LabClosing';
 import BackButton from '../../components/BackButton';
+import { pageMeta } from '../../lib/seo';
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Lab — THYNK',
-  description: 'Where ideas begin. A space for sketches, experiments and ideas in progress.',
-};
+  description:
+    'Where ideas begin. A space for sketches, experiments and ideas in progress.',
+  path: '/lab/',
+});
 
 interface LabImage {
   file: string;

@@ -159,39 +159,13 @@ export default function ContactPage() {
         serverError = data?.error || '';
       }
     } catch {
-      // Fall through to FormSubmit
-    }
-
-    // 2. Fallback: FormSubmit -> hi2doug@gmail.com (also sends the visitor an auto-reply).
-    //    Only a real success counts: an un-activated form answers success:false.
-    try {
-      const fsRes = await fetch('https://formsubmit.co/ajax/hi2doug@gmail.com', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          name: payload.name,
-          email: payload.email,
-          company: payload.company || 'Not provided',
-          services: payload.services.length ? payload.services.join(', ') : 'Not specified',
-          message: payload.message,
-          _subject: 'Message from THYNK',
-          _replyto: payload.email,
-          _template: 'table',
-          _captcha: 'false',
-          _autoresponse:
-            'Thanks for getting in touch with THYNK. Your message reached the studio, and a member of the team will reply within 1-2 business days.',
-        }),
-      });
-      const fsData = await fsRes.json().catch(() => null);
-      if (fsRes.ok && (fsData?.success === true || fsData?.success === 'true')) return done();
-    } catch {
-      // handled below
+      // Network failure: handled below
     }
 
     setErrorMsg(
       serverError
-        ? 'Could not send your message right now. Please email doug@thynk.uk directly.'
-        : 'Could not send your message right now. Please check your connection and try again.'
+        ? 'Could not send your message right now. Please email doug@thynk.uk or message us on WhatsApp.'
+        : 'Could not send your message right now. Please check your connection and try again, or message us on WhatsApp.'
     );
     setStatus('error');
   };
@@ -236,7 +210,7 @@ export default function ContactPage() {
               >
                 We'll be in<br />touch soon.
               </p>
-              <p className="font-futura text-white/40 text-[13px] tracking-wide leading-relaxed mt-2">
+              <p className="font-futura text-white/50 text-[13px] tracking-wide leading-relaxed mt-2">
                 Thank you for reaching out. A member of the THYNK team
                 will respond within 1–2 business days.
               </p>
@@ -380,22 +354,6 @@ export default function ContactPage() {
               </p>
             </div>
 
-            <div className="border-t border-white/8 pt-10">
-              <p className="font-futura text-[10px] tracking-[0.4em] uppercase text-white/50 mb-4">
-                Follow
-              </p>
-              <div className="flex gap-5">
-                {['Instagram', 'LinkedIn', 'X'].map((s) => (
-                  <a
-                    key={s}
-                    href="#"
-                    className="font-futura text-[10px] tracking-[0.3em] uppercase text-white/50 hover:text-thynkGreen transition-colors duration-200"
-                  >
-                    {s}
-                  </a>
-                ))}
-              </div>
-            </div>
 
           </div>
         </FadeUp>
@@ -420,12 +378,14 @@ export default function ContactPage() {
 
       {/* ── Bottom statement ── */}
       <FadeUp delay={0.1} className="mt-32 md:mt-40 border-t border-white/8 pt-12">
+        {/* Decorative watermark: drawn as CSS content so it isn't read out
+            or judged as body text. */}
         <p
-          className="font-futura font-bold text-white/8 leading-none tracking-tight"
+          aria-hidden="true"
+          data-text="THYNK"
+          className="font-futura font-bold text-white/8 leading-none tracking-tight before:content-[attr(data-text)]"
           style={{ fontSize: 'clamp(3rem, 10vw, 11rem)' }}
-        >
-          THYNK
-        </p>
+        />
       </FadeUp>
     </main>
   );

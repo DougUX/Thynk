@@ -90,7 +90,7 @@ export default function LabHero() {
           <p className="text-white/60 font-futura text-sm md:text-base tracking-wide max-w-md">
             A space for sketches, experiments and ideas in progress.
           </p>
-          <p className="text-white/40 font-futura text-sm md:text-base tracking-wide max-w-md mt-3">
+          <p className="text-white/50 font-futura text-sm md:text-base tracking-wide max-w-md mt-3">
             Not everything starts with an answer.
             <span className="block">Sometimes it starts with a line.</span>
           </p>

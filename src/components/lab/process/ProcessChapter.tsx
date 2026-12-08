@@ -102,7 +102,7 @@ export default function ProcessChapter({
               <div className="mt-10 flex items-center gap-3" aria-hidden="true">
                 <span className="font-futura font-bold text-white text-xs tracking-[0.2em] tabular-nums">
                   {num}
-                  <span className="text-white/40"> / {total}</span>
+                  <span className="text-white/50"> / {total}</span>
                 </span>
                 <span className="flex gap-1">
                   {CHAPTERS.map((c, i) => (

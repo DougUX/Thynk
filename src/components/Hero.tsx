@@ -339,11 +339,11 @@ export default function Hero() {
         playsInline
         preload="auto"
         disablePictureInPicture
-        className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+        className="absolute inset-0 w-full h-full object-cover object-[68%_50%] md:object-center pointer-events-none"
         style={{ zIndex: 0, opacity: 1 }}
       >
-        <source src="/Thynk-Lab-Videos/home.mp4?v=2" type="video/mp4" />
-        <source src="/assets/home/home.mp4?v=2" type="video/mp4" />
+        <source src="/Thynk-Lab-Videos/home.mp4?v=3" type="video/mp4" />
+        <source src="/assets/home/home.mp4?v=3" type="video/mp4" />
       </video>
 
       <video
@@ -353,11 +353,11 @@ export default function Hero() {
         preload="auto"
         disablePictureInPicture
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+        className="absolute inset-0 w-full h-full object-cover object-[68%_50%] md:object-center pointer-events-none"
         style={{ zIndex: 0, opacity: 0 }}
       >
-        <source src="/Thynk-Lab-Videos/home.mp4?v=2" type="video/mp4" />
-        <source src="/assets/home/home.mp4?v=2" type="video/mp4" />
+        <source src="/Thynk-Lab-Videos/home.mp4?v=3" type="video/mp4" />
+        <source src="/assets/home/home.mp4?v=3" type="video/mp4" />
       </video>
 
       {/* Subtle left & bottom legibility scrim — keeps both awards clearly visible on the right */}
@@ -367,6 +367,18 @@ export default function Hero() {
           zIndex: 2,
           background:
             'linear-gradient(to right, rgba(0,0,0,0.46) 0%, rgba(0,0,0,0.16) 46%, rgba(0,0,0,0.04) 100%), linear-gradient(to bottom, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0.06) 48%, rgba(0,0,0,0.68) 100%)',
+        }}
+      />
+
+      {/* Phones only: the trophies sit behind the headline in portrait, so a
+          stronger band behind the text keeps it readable. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none md:hidden"
+        style={{
+          zIndex: 3,
+          background:
+            'linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.62) 24%, rgba(0,0,0,0.62) 66%, rgba(0,0,0,0.15) 100%)',
         }}
       />
 
