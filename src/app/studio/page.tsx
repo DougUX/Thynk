@@ -11,12 +11,14 @@ import AboutRecognition from '../../components/about/AboutRecognition';
 import AboutClosing from '../../components/about/AboutClosing';
 import BrandChemistry from '../../components/BrandChemistry';
 import BackButton from '../../components/BackButton';
+import { pageMeta } from '../../lib/seo';
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Studio — THYNK',
   description:
     'THYNK is a multidisciplinary creative and product design studio working across physical products, digital experiences, brands and emerging technology.',
-};
+  path: '/studio/',
+});
 
 export default function AboutPage() {
   return (

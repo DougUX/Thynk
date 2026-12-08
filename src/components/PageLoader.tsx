@@ -411,6 +411,37 @@ export default function PageLoader() {
     }, 520);
   };
 
+  /* ── Skip: a click, tap or key press jumps to the film's last frame, so the
+        usual T-extraction and dock still run (just sooner). ── */
+  const skippedRef = useRef(false);
+  const skipIntro = () => {
+    if (skippedRef.current || dockStartedRef.current) return;
+    skippedRef.current = true;
+    const v = videoRef.current;
+    if (v && Number.isFinite(v.duration) && v.duration > 0.2) {
+      try {
+        v.currentTime = Math.max(0, v.duration - 0.05);
+        v.play().catch(() => {});
+        return;
+      } catch (e) {}
+    }
+    triggerStaticFallback();
+  };
+  useEffect(() => {
+    if (phase !== 'playing') return;
+    const onKey = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      skipIntro();
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', skipIntro);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', skipIntro);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+
   if (phase === 'done') return null;
 
   const isDocking = phase === 'dock' && dockGeom;
@@ -460,6 +491,16 @@ export default function PageLoader() {
                 onError={triggerStaticFallback}
                 className="absolute inset-0 w-full h-full object-cover pointer-events-none"
               />
+
+              {phase === 'playing' && (
+                <button
+                  type="button"
+                  onClick={skipIntro}
+                  className="absolute right-5 bottom-[max(20px,env(safe-area-inset-bottom))] sm:right-8 sm:bottom-8 z-10 inline-flex items-center min-h-[44px] px-3 font-futura text-[11px] tracking-[0.3em] uppercase text-white/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thynkGreen rounded"
+                >
+                  Skip intro
+                </button>
+              )}
 
               {/* Live HTML wordmark "THYNK" positioned directly below the formed teal T */}
               <motion.span

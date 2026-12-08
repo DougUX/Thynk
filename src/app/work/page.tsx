@@ -1,10 +1,13 @@
 import { projects } from '../../data/projects';
 import WorkGrid from '../../components/work/WorkGrid';
+import { pageMeta } from '../../lib/seo';
 
-export const metadata = {
+export const metadata = pageMeta({
   title: 'Work — THYNK',
-  description: 'Selected projects across physical product, digital, brand and emerging technology.',
-};
+  description:
+    'Selected projects across physical product, digital, brand and emerging technology.',
+  path: '/work/',
+});
 
 export default function WorkPage() {
   return (

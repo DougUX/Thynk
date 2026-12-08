@@ -221,7 +221,7 @@ export default function LabLineToForm({
 
       {/* Supporting editorial line */}
       <motion.p
-        className="text-white/45 font-futura text-sm leading-relaxed mt-10 max-w-md"
+        className="text-white/50 font-futura text-sm leading-relaxed mt-10 max-w-md"
         initial={{ opacity: 0, y: 24 }}
         animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
         transition={{ duration: 0.9, ease: EASE, delay: 0.32 }}

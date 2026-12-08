@@ -68,7 +68,7 @@ function ProcessHero() {
                     {String(i + 1).padStart(2, '0')}
                   </span>
                   <span className="text-lg md:text-xl tracking-[0.15em] uppercase">{c.title}</span>
-                  <span className="ml-auto text-white/40 group-hover:text-thynkGreen group-hover:translate-x-1 transition-all duration-300">
+                  <span className="ml-auto text-white/50 group-hover:text-thynkGreen group-hover:translate-x-1 transition-all duration-300">
                     ↓
                   </span>
                 </a>

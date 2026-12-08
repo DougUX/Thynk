@@ -352,7 +352,7 @@ function ProjectCard({ project, index, onQuickView }) {
               {project.name}
             </Link>
           </div>
-          <p className="mt-1 pl-7 font-futura text-[11px] tracking-[0.25em] uppercase text-white/45 truncate">
+          <p className="mt-1 pl-7 font-futura text-[11px] tracking-[0.25em] uppercase text-white/50 truncate">
             {project.subtitle || project.disciplines.slice(0, 2).join(' · ')}
           </p>
         </div>
@@ -396,7 +396,7 @@ function IndexListView({ projects, onQuickView }) {
                   >
                     {p.name}
                   </h3>
-                  <p className="font-futura text-[11px] tracking-[0.2em] uppercase text-white/40 mt-1 truncate">
+                  <p className="font-futura text-[11px] tracking-[0.2em] uppercase text-white/50 mt-1 truncate">
                     {p.subtitle || p.disciplines.slice(0, 2).join(' · ')}
                   </p>
                 </div>
@@ -406,7 +406,7 @@ function IndexListView({ projects, onQuickView }) {
                 <span className="hidden sm:inline font-futura text-[11px] tracking-[0.25em] text-white/50">
                   {p.year}
                 </span>
-                <span className="text-white/45 group-hover:text-thynkGreen group-hover:translate-x-1 transition-all duration-300">
+                <span className="text-white/50 group-hover:text-thynkGreen group-hover:translate-x-1 transition-all duration-300">
                   →
                 </span>
               </div>
@@ -505,7 +505,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: EASE }}
-              className="flex items-center gap-2.5 font-futura text-[11px] tracking-[0.3em] uppercase text-white/45 mb-5"
+              className="flex items-center gap-2.5 font-futura text-[11px] tracking-[0.3em] uppercase text-white/50 mb-5"
             >
               <span className="w-1.5 h-1.5 bg-thynkRed" />
               <span>Selected Portfolio · {String(filtered.length).padStart(2, '0')} Projects</span>
@@ -563,7 +563,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                 className={`px-4 py-2 rounded-full font-futura text-[10px] tracking-[0.25em] uppercase border transition-all duration-300 ${
                   viewMode === m
                     ? 'border-white/40 bg-white/10 text-white'
-                    : 'border-white/10 text-white/40 hover:text-white/80'
+                    : 'border-white/10 text-white/50 hover:text-white/80'
                 }`}
               >
                 {m}
@@ -595,7 +595,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
             {archiveProjects.length > 0 && (
               <div className={visualProjects.length > 0 ? 'mt-28 pt-16 border-t border-white/10' : ''}>
                 <div className="flex items-baseline justify-between gap-4 mb-10">
-                  <p className="flex items-center gap-2.5 font-futura text-[11px] tracking-[0.3em] uppercase text-white/45">
+                  <p className="flex items-center gap-2.5 font-futura text-[11px] tracking-[0.3em] uppercase text-white/50">
                     <span className="w-1.5 h-1.5 rounded-full bg-white/60" />
                     <span>Digital, Brand & AI Archive</span>
                   </p>
@@ -619,20 +619,20 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                           <h3 className="font-futura font-bold text-xl sm:text-2xl tracking-wide uppercase text-white group-hover:text-thynkGreen transition-colors duration-300">
                             {p.name}
                           </h3>
-                          <p className="text-white/45 text-xs sm:text-sm mt-1 max-w-xl">
+                          <p className="text-white/50 text-xs sm:text-sm mt-1 max-w-xl">
                             {p.tagline}
                           </p>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-6 pl-10 md:pl-0 flex-shrink-0">
-                        <span className="font-futura text-[10px] tracking-[0.25em] uppercase text-white/40">
+                        <span className="font-futura text-[10px] tracking-[0.25em] uppercase text-white/50">
                           {p.industry}
                         </span>
                         <span className="font-futura text-[11px] tracking-[0.25em] text-white/50">
                           {p.year}
                         </span>
-                        <span className="text-white/40 group-hover:text-thynkGreen group-hover:translate-x-1 transition-all duration-300">
+                        <span className="text-white/50 group-hover:text-thynkGreen group-hover:translate-x-1 transition-all duration-300">
                           →
                         </span>
                       </div>

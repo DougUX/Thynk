@@ -13,6 +13,7 @@ import ProjectInformation from '../../../components/work/ProjectInformation';
 import ProjectQuote from '../../../components/work/ProjectQuote';
 import SeeMoreProjects from '../../../components/work/SeeMoreProjects';
 import NextProject from '../../../components/work/NextProject';
+import { pageMeta } from '../../../lib/seo';
 
 export async function generateStaticParams() {
   // Exclude slugs that have their own custom page at /work/[slug]/page.tsx
@@ -23,10 +24,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: { slug: string } }) {
   const project = getProject(params.slug);
   if (!project) return {};
-  return {
+  return pageMeta({
     title: `${project.name} — THYNK`,
     description: project.tagline,
-  };
+    path: `/work/${project.slug}/`,
+    image: project.image,
+  });
 }
 
 export default function ProjectPage({ params }: { params: { slug: string } }) {

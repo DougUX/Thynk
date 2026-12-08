@@ -6,7 +6,7 @@
    TYPOGRAPHY
 ──────────────────────────────────────────────── */
 html, body {
-  font-family: 'Futura', 'Century Gothic', system-ui, sans-serif;
+  font-family: 'Futura', 'Jost', 'Century Gothic', system-ui, sans-serif;
   background: #000;
   color: #fff;
   line-height: 1.6;
@@ -84,7 +84,7 @@ button:focus-visible {
   color: #03FFD1;
   font-size: 0.6rem;
   letter-spacing: 0.1em;
-  font-family: 'Futura', 'Century Gothic', system-ui, sans-serif;
+  font-family: 'Futura', 'Jost', 'Century Gothic', system-ui, sans-serif;
   font-weight: 600;
 }
 

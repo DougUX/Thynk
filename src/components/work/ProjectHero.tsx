@@ -46,7 +46,7 @@ export default function ProjectHero({ name, tagline, disciplines, year }: Projec
 
       {/* Disciplines row */}
       <motion.p
-        className="text-white/40 text-xs tracking-[0.25em] uppercase font-futura mt-6"
+        className="text-white/50 text-xs tracking-[0.25em] uppercase font-futura mt-6"
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.6 }}

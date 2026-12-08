@@ -110,7 +110,7 @@ export default function LabSketchToProduct({
         animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
         transition={{ duration: 0.7, ease: EASE, delay: 0.36 }}
       >
-        <p className="text-white/40 text-xs tracking-[0.4em] uppercase font-futura">
+        <p className="text-white/50 text-xs tracking-[0.4em] uppercase font-futura">
           SKETCH → FORM → PRODUCT
         </p>
       </motion.div>
