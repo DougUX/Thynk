@@ -15,7 +15,7 @@ const STEPS = [
   { title: 'Website', src: '/assets/lab/process/bottle-render.jpg' },
 ];
 
-/* The way into My Process from the Lab page. */
+/* The way into Our Process from the Lab page. */
 export default function LabProcessEntry() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '0px 0px -10% 0px' });
@@ -38,7 +38,7 @@ export default function LabProcessEntry() {
           >
             <div>
               <p className="w-fit bg-thynkRed text-black px-2.5 py-1 text-[10px] tracking-[0.4em] uppercase font-futura mb-8">
-                My Process
+                Our Process
               </p>
               <h2
                 className="font-futura font-bold text-white leading-none"

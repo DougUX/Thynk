@@ -53,7 +53,7 @@ const NAV_ITEMS = [
   { label: 'Work',    href: '/work'    },
   { label: 'Studio',  href: '/studio'  },
   { label: 'Lab',     href: '/lab'     },
-  { label: 'Process', href: '/lab/my-process' },
+  { label: 'Our Process', href: '/lab/my-process' },
   { label: 'Contact', href: '/contact' },
 ];
 

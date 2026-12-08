@@ -22,7 +22,7 @@ function ProcessHero() {
         animate={{ opacity: 1, y: 0 }}
         transition={t(0.1)}
       >
-        THYNK Lab · My Process
+        THYNK Lab · Our Process
       </motion.p>
 
       <h1

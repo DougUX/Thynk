@@ -18,7 +18,7 @@ export const CHAPTERS = [
 ];
 
 /*
-  One chapter of My Process. On desktop the left column (number, title,
+  One chapter of Our Process. On desktop the left column (number, title,
   copy and the 01/05 counter) stays pinned while the visuals scroll past
   on the right. Each chapter opens with a shutter: a rule draws across the
   top and the red number block wipes in from the left.

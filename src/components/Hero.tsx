@@ -450,7 +450,13 @@ export default function Hero() {
             digital experiences, brands and intelligent systems.
           </motion.p>
 
-          <motion.div {...fadeUp(0.9)} className="mt-7 flex flex-col items-start">
+          <motion.div {...fadeUp(0.9)} className="mt-7 flex flex-wrap items-center gap-3">
+            <Link
+              href="/lab/my-process"
+              className="group inline-flex items-center gap-3 px-6 py-3 border border-white/25 text-white/70 text-[11px] tracking-[0.25em] uppercase hover:border-thynkGreen hover:text-thynkGreen focus-visible:border-thynkGreen focus-visible:text-thynkGreen transition-colors duration-300"
+            >
+              <span>Our Process</span>
+            </Link>
             <Link
               href="/contact"
               className="group inline-flex items-center gap-3 px-6 py-3 border border-thynkGreen text-thynkGreen text-[11px] tracking-[0.25em] uppercase hover:bg-thynkGreen hover:text-black transition-all duration-300"
