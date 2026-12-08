@@ -431,3 +431,218 @@ export function WebsiteVisual() {
     </div>
   );
 }
+
+/* ─────────────────── 06 · EXHIBITION / 07 · RETAIL ─────────────────── */
+
+export function SpaceVisual({
+  wide,
+  detail,
+  specs,
+}: {
+  wide: { src: string; alt: string; label: string };
+  detail: { src: string; alt: string; label: string };
+  specs: [string, string][];
+}) {
+  return (
+    <div>
+      <RevealImage src={wide.src} alt={wide.alt} label={wide.label} className="aspect-[16/9]" />
+      <div className="mt-3 md:mt-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-5">
+        <RevealImage
+          src={detail.src}
+          alt={detail.alt}
+          label={detail.label}
+          className="md:col-span-5 aspect-[4/5]"
+          delay={0.1}
+        />
+        <RevealText className="md:col-span-7 flex flex-col justify-end" delay={0.15}>
+          <dl className="grid grid-cols-1 gap-px bg-white/10 border border-white/10">
+            {specs.map(([k, v], i) => (
+              <div key={k} className="bg-black p-5 md:p-6 flex gap-5">
+                <span className="text-thynkRed font-futura font-bold text-xs tracking-[0.2em] tabular-nums pt-0.5">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <dt className="text-white font-futura text-sm tracking-[0.2em] uppercase">{k}</dt>
+                  <dd className="mt-2 text-white/60 font-futura text-sm leading-relaxed">{v}</dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+        </RevealText>
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────── 08 · CAMPAIGN ─────────────────────────── */
+
+/* A banner ad built in HTML, sized in container units so the type scales
+   with the frame. `layout` picks how image and copy share the space. */
+function AdUnit({ size, ratio, layout, img, className = '' }) {
+  const row = layout === 'row';
+  return (
+    <figure className={className}>
+      <div
+        className={`relative overflow-hidden bg-[#05080a] border border-white/15 ${row ? 'flex' : 'flex flex-col'}`}
+        style={{ aspectRatio: ratio, containerType: 'size' }}
+        aria-hidden="true"
+      >
+        <img
+          src={img}
+          alt=""
+          loading="lazy"
+          className={row ? 'h-full aspect-square object-cover' : 'w-full flex-1 min-h-0 object-cover'}
+        />
+        <div
+          className={`flex ${row ? 'flex-1 items-center justify-between px-[3cqw]' : 'flex-col items-start px-[7cqw] py-[5cqh] gap-[2.5cqh]'}`}
+        >
+          <div>
+            <p
+              className="text-[#d2b06c]"
+              style={{ ...SERIF, letterSpacing: '0.3em', fontSize: row ? '26cqh' : 'min(9cqw, 4.5cqh)' }}
+            >
+              TIDEBLOOM
+            </p>
+            <p
+              className="text-white/80"
+              style={{ ...SERIF, fontSize: row ? '17cqh' : 'min(6.5cqw, 3.2cqh)' }}
+            >
+              A flower that opens at high tide.
+            </p>
+          </div>
+          <span
+            className="border border-[#c9a45c] text-[#c9a45c] uppercase"
+            style={{
+              fontSize: row ? '12cqh' : 'min(4cqw, 2cqh)',
+              letterSpacing: '0.25em',
+              padding: row ? '6cqh 2cqw' : 'min(2.5cqw,1.2cqh) min(5cqw,2.5cqh)',
+            }}
+          >
+            Discover
+          </span>
+        </div>
+      </div>
+      <figcaption className="mt-2 text-white/50 font-futura text-[10px] tracking-[0.3em] uppercase">
+        {size}
+      </figcaption>
+    </figure>
+  );
+}
+
+export function CampaignVisual() {
+  return (
+    <div>
+      <RevealImage
+        src={`${P}/campaign-hoarding.jpg`}
+        alt="A Tidebloom billboard on a wet London street at night"
+        label="Out of home · 48-sheet hoarding"
+        className="aspect-[1440/816]"
+      />
+
+      <RevealText className="mt-10" delay={0.05}>
+        <p className="text-white/50 font-futura text-[10px] tracking-[0.4em] uppercase mb-4">
+          Digital banners · one campaign, every size
+        </p>
+        <p className="sr-only">
+          Tidebloom banner ads in leaderboard, MPU, skyscraper and print sizes.
+        </p>
+        <AdUnit size="Leaderboard · 728 × 90" ratio="728 / 90" layout="row" img={`${P}/bottle-render.jpg`} />
+        <div className="mt-5 grid grid-cols-12 gap-3 md:gap-5 items-start">
+          <AdUnit
+            size="Skyscraper · 160 × 600"
+            ratio="160 / 600"
+            layout="col"
+            img={`${P}/bottle-render.jpg`}
+            className="col-span-4 md:col-span-3"
+          />
+          <AdUnit
+            size="MPU · 300 × 250"
+            ratio="300 / 250"
+            layout="col"
+            img={`${P}/story-petal.jpg`}
+            className="col-span-8 md:col-span-4"
+          />
+          <AdUnit
+            size="Print · A4 magazine page"
+            ratio="210 / 297"
+            layout="col"
+            img={`${P}/box-final.jpg`}
+            className="col-span-12 md:col-span-5"
+          />
+        </div>
+      </RevealText>
+    </div>
+  );
+}
+
+/* ─────────────────────────── 09 · LAUNCH ─────────────────────────── */
+
+export function LaunchVisual() {
+  const grid = ['story-sea', 'bottle-render', 'story-petal', 'box-final', 'story-copper', 'story-rock'];
+  return (
+    <div>
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-5 items-start">
+        {/* Social grid on a phone */}
+        <RevealText className="md:col-span-5">
+          <div className="mx-auto w-[70%] md:w-full max-w-[320px] rounded-[28px] border-[6px] border-[#1c1c1c] bg-black overflow-hidden shadow-[0_30px_60px_rgba(0,0,0,0.7)]">
+            <div className="relative aspect-[9/19] overflow-hidden bg-[#05080a]" style={{ containerType: 'inline-size' }} aria-hidden="true">
+              <div style={{ fontSize: '3.4cqw' }} className="text-white">
+                <div className="flex items-center gap-[1em] px-[1.2em] pt-[2.4em] pb-[1em]">
+                  <img src={`${P}/story-petal.jpg`} alt="" className="w-[4.2em] h-[4.2em] rounded-full object-cover border border-[#c9a45c]" />
+                  <div>
+                    <p style={{ ...SERIF, letterSpacing: '0.25em', fontSize: '1.25em' }}>TIDEBLOOM</p>
+                    <p className="text-white/50" style={{ fontSize: '0.85em' }}>Eau de Parfum · Launching now</p>
+                  </div>
+                </div>
+                <img src={`${P}/tidebloom-film-poster.jpg`} alt="" className="w-full aspect-[4/5] object-cover" />
+                <div className="px-[1.2em] py-[0.9em]">
+                  <div className="flex gap-[1em] text-white/80" style={{ fontSize: '1.3em' }}>
+                    <span>♡</span><span>◯</span><span>↗</span>
+                  </div>
+                  <p className="mt-[0.6em] text-white/80 leading-snug" style={{ fontSize: '0.95em' }}>
+                    At high tide, in the dark, one flower opens. Tidebloom, out now.
+                  </p>
+                </div>
+                <div className="grid grid-cols-3 gap-[2px]">
+                  {grid.map((f) => (
+                    <img key={f} src={`${P}/${f}.jpg`} alt="" className="w-full aspect-square object-cover" />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+          <p className="mt-3 text-center md:text-left text-white/50 font-futura text-[10px] tracking-[0.3em] uppercase">
+            Social · Launch grid
+          </p>
+          <p className="sr-only">A social media grid of Tidebloom launch posts on a phone.</p>
+        </RevealText>
+
+        <RevealImage
+          src={`${P}/launch-discovery.jpg`}
+          alt="A teal Tidebloom discovery box holding five sample vials with copper lotus caps"
+          label="Sampling · Discovery set"
+          className="md:col-span-7 aspect-[4/5]"
+          delay={0.1}
+        />
+      </div>
+
+      <RevealText className="mt-12">
+        <ol className="grid grid-cols-1 md:grid-cols-3 gap-px bg-white/10 border border-white/10">
+          {[
+            ['Tease', 'Mist, petals and stone on social, no bottle yet.'],
+            ['Reveal', 'The film, the hoardings and the site go live on one day.'],
+            ['Sample', 'Discovery sets and counter testers put the scent in hand.'],
+          ].map(([k, v], i) => (
+            <li key={k} className="bg-black p-6">
+              <p className="text-thynkRed font-futura font-bold text-xs tracking-[0.2em] tabular-nums">
+                {String(i + 1).padStart(2, '0')}
+              </p>
+              <p className="mt-3 text-white font-futura text-sm tracking-[0.2em] uppercase">{k}</p>
+              <p className="mt-2 text-white/60 font-futura text-sm leading-relaxed">{v}</p>
+            </li>
+          ))}
+        </ol>
+      </RevealText>
+    </div>
+  );
+}

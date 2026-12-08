@@ -7,7 +7,7 @@ import BackButton from '../../../components/BackButton';
 export const metadata = {
   title: 'My Process — THYNK Lab',
   description:
-    'From a story to a launch: one product followed end to end, through story, bottle, box, concept and website.',
+    'From a story to a launch: one product followed end to end, through story, bottle, box, concept, website, exhibition, retail, campaign and launch.',
 };
 
 export default function MyProcessPage() {

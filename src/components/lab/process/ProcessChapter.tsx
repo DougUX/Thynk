@@ -11,6 +11,10 @@ export const CHAPTERS = [
   { id: 'box', title: 'Box' },
   { id: 'concept', title: 'Concept' },
   { id: 'website', title: 'Website' },
+  { id: 'exhibition', title: 'Exhibition' },
+  { id: 'retail', title: 'Retail' },
+  { id: 'campaign', title: 'Campaign' },
+  { id: 'launch', title: 'Launch' },
 ];
 
 /*
