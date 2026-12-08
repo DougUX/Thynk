@@ -1,11 +1,14 @@
 // @ts-nocheck
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 
 interface AboutVisualProps {
   src?: string;
+  /** Optional video: src becomes its poster. Plays on hover (desktop) or
+   *  while on screen (touch), and pauses once it scrolls out of view. */
+  video?: string;
   label?: string;
   caption?: string;
   height?: string;
@@ -14,12 +17,40 @@ interface AboutVisualProps {
 
 export default function AboutVisual({
   src,
+  video,
   label = 'Physical Product — Perfume Bottle / Hero Image',
   caption,
   height = '70vh',
   objectPosition = 'center center',
 }: AboutVisualProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const hovering = useRef(false);
+  const visible = useRef(false);
+  const canHover = useRef(true);
+
+  const play = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    const p = v.play();
+    if (p && p.catch) p.catch(() => {});
+  };
+  const pause = () => videoRef.current?.pause();
+
+  useEffect(() => {
+    if (!video || !ref.current) return;
+    canHover.current = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible.current = entry.isIntersecting;
+        if (!entry.isIntersecting) pause();
+        else if (!canHover.current || hovering.current) play();
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [video]);
 
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -44,12 +75,44 @@ export default function AboutVisual({
       ref={ref}
       className="w-full overflow-hidden relative border-y border-white/10 bg-[#060608]"
       style={{ height, clipPath: reduce ? undefined : clipPath }}
+      data-cursor={video ? 'play' : undefined}
+      onPointerEnter={
+        video
+          ? (e) => {
+              if (e.pointerType !== 'mouse') return;
+              hovering.current = true;
+              if (visible.current) play();
+            }
+          : undefined
+      }
+      onPointerLeave={
+        video
+          ? (e) => {
+              if (e.pointerType !== 'mouse') return;
+              hovering.current = false;
+              pause();
+            }
+          : undefined
+      }
     >
       <motion.div
         className="w-full h-full relative"
         style={reduce ? undefined : { scale, y }}
       >
-        {src ? (
+        {video ? (
+          <video
+            ref={videoRef}
+            src={video}
+            poster={src}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label={label}
+            className="w-full h-full object-cover"
+            style={{ objectPosition }}
+          />
+        ) : src ? (
           <img
             src={src}
             alt={label}
