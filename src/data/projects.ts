@@ -28,9 +28,38 @@ export interface Project {
   heroPoster?: string;
   video?: string;          // replaces image on hover when available
   externalUrl?: string;    // if set, card links here instead of /work/[slug]
+  liveUrl?: string;        // live site shown as a link on the case study
 }
 
 export const projects: Project[] = [
+  {
+    slug: 'route-bleue',
+    name: 'ROUTE BLEUE',
+    subtitle: 'Bilingual Luxury Fragrance Website',
+    year: 2026,
+    type: 'digital',
+    tagline: 'A new French fragrance house, launched online with a cinematic website that feels like a drive along the blue roads of France.',
+    disciplines: ['WEBSITE DESIGN', 'E-COMMERCE', 'UX DESIGN', 'DIGITAL EXPERIENCE'],
+    services: ['Website Design', 'Shopify Build', 'Collection & Product Pages', 'English / French', 'Multi-currency Shop'],
+    industry: 'Luxury / Fragrance',
+    directionTitle: 'A JOURNEY IN EVERY SCENT',
+    directionCopy: 'Route Bleue Parfums needed a home online that sells the feeling before the bottle. The site opens on the brand film, full screen: a blue convertible on a coastal road, lavender fields, the perfumer at work. The story comes next, then seven fragrances, each one presented as its own world.',
+    processCopy: 'We started with the journey a visitor takes, from first frame to checkout, and cut everything that slowed it down.\n\nEach scent got its own page and colour, the collection reads at a glance, and the whole shop works in English and French, in local currencies.',
+    outcome: 'A live luxury storefront where the brand film, the story and the shop feel like one continuous journey.',
+    largeStatement: 'A JOURNEY\nIN EVERY\nSCENT.',
+    quote: 'SELL THE FEELING\nBEFORE\nTHE BOTTLE.',
+    featured: true,
+    nextSlug: 'velvora',
+    image: '/assets/work/route-bleue.jpg',
+    secondaryImage: '/assets/work/route-bleue-collection.jpg',
+    video: '/assets/work/route-bleue.mp4',
+    heroVideo: '/assets/work/route-bleue-film.mp4',
+    heroPoster: '/assets/work/route-bleue-hero.jpg',
+    featureImages: ['/assets/work/route-bleue-rock.jpg', '/assets/work/route-bleue-collection.jpg'],
+    hoverLabel: 'THE COLLECTION',
+    orientation: 'landscape',
+    liveUrl: 'https://www.routebleueparfums.com/',
+  },
   {
     slug: 'velvora',
     name: 'VELVORA',
@@ -620,7 +649,7 @@ export const projects: Project[] = [
     outcome: 'A system used daily by 40 designers, reducing inconsistency and accelerating delivery.',
     largeStatement: 'BUILT\nTO\nSCALE.',
     featured: false,
-    nextSlug: 'velvora',
+    nextSlug: 'route-bleue',
     image: '/assets/work/arc-system.jpg',
     secondaryImage: '/assets/work/arc-system-detail.jpg',
     hoverLabel: 'COMPONENT STACK',
