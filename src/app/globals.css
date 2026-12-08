@@ -89,15 +89,6 @@ button:focus-visible {
 }
 
 /* ────────────────────────────────────────────────
-   REDUCED MOTION — stop looping/decorative CSS motion
-──────────────────────────────────────────────── */
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .animate-marquee,
-  .animate-marquee-slow { animation: none !important; }
-}
-
-/* ────────────────────────────────────────────────
    SELECTION — signal red, the brand's second accent
 ──────────────────────────────────────────────── */
 ::selection {
