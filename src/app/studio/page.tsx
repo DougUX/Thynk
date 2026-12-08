@@ -1,6 +1,7 @@
 import AboutHero from '../../components/about/AboutHero';
 import AboutIntro from '../../components/about/AboutIntro';
 import AboutVisual from '../../components/about/AboutVisual';
+import AboutAssembly from '../../components/about/AboutAssembly';
 import AboutWhatWeDo from '../../components/about/AboutWhatWeDo';
 import AboutScreenForm from '../../components/about/AboutScreenForm';
 import AboutPackagingStudies from '../../components/about/AboutPackagingStudies';
@@ -33,14 +34,8 @@ export default function AboutPage() {
       {/* Brand chemistry ticker — SCREEN · FORM · INTELLIGENCE in green */}
       <BrandChemistry />
 
-      {/* 3. Large visual — Tidebloom gift box & matching flacon */}
-      <AboutVisual
-        src="/assets/studio/tidebloom-box-and-flacon.jpg"
-        label="Physical Product & Luxury Packaging"
-        caption="Physical Product & Luxury Packaging"
-        height="76vh"
-        objectPosition="66% 60%"
-      />
+      {/* 3. Tidebloom gift box & flacon, assembled piece by piece on scroll */}
+      <AboutAssembly />
 
       {/* 3b. Packaging studies — perfume-house inspired flacons and boxes */}
       <AboutPackagingStudies />

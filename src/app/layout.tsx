@@ -1,5 +1,6 @@
 import './globals.css';
 import { Cursor } from '../components/Cursor';
+import LiquidCursor from '../components/LiquidCursor';
 import SiteHeader from '../components/SiteHeader';
 import HomeLoaderGate from '../components/HomeLoaderGate';
 import MotionProvider from '../components/MotionProvider';
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SmoothScroll />
           <ScrollProgress />
           <HomeLoaderGate />
+          <LiquidCursor />
           <Cursor />
           <SiteHeader />
           <PageShell>{children}</PageShell>
