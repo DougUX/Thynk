@@ -206,7 +206,10 @@ function useMode() {
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     const pick = () => {
-      if (reduce.matches) return setMode(FALLBACK_POSTER ? 'still' : 'off');
+      // Reduced motion shows the still frame once there is one; until then
+      // the live drop runs (Doug wants desktop motion even with the
+      // macOS Reduce Motion setting on).
+      if (reduce.matches && FALLBACK_POSTER) return setMode('still');
       if (!fine.matches) return setMode(FALLBACK_SRC ? 'video' : 'off');
       setMode('live');
     };
