@@ -438,10 +438,12 @@ export function SpaceVisual({
   wide,
   detail,
   specs,
+  extra,
 }: {
   wide: { src: string; alt: string; label: string };
   detail: { src: string; alt: string; label: string };
   specs: [string, string][];
+  extra?: React.ReactNode;
 }) {
   return (
     <div>
@@ -470,6 +472,7 @@ export function SpaceVisual({
           </dl>
         </RevealText>
       </div>
+      {extra}
     </div>
   );
 }
@@ -644,5 +647,60 @@ export function LaunchVisual() {
         </ol>
       </RevealText>
     </div>
+  );
+}
+
+/* Scent blotters: the printed strip artwork, front and back, drawn in SVG
+   so the wordmark stays crisp. */
+export function Blotters() {
+  const strips = [
+    { side: 'Front', back: false },
+    { side: 'Back', back: true },
+    { side: 'Front', back: false },
+  ];
+  return (
+    <RevealText className="mt-10">
+      <p className="text-white/50 font-futura text-[10px] tracking-[0.4em] uppercase mb-4">
+        Blotters · scent strips, foil on deep teal card
+      </p>
+      <div className="flex items-end gap-4 md:gap-6 border border-white/10 bg-[#05080a] px-6 md:px-10 pt-10 pb-6 overflow-hidden">
+        {strips.map((s, i) => (
+          <figure key={i} className="flex-1 max-w-[80px]" style={{ transform: `rotate(${(i - 1) * 3}deg)` }}>
+            <svg viewBox="0 0 60 300" className="w-full h-auto" role="img" aria-label={`Tidebloom blotter, ${s.side.toLowerCase()}`}>
+              <path d="M0 40 L30 0 L60 40 V300 H0 Z" fill="#0d4a4c" />
+              <path d="M4 42 L30 7 L56 42 V296 H4 Z" fill="none" stroke="#c9a45c" strokeWidth="0.6" />
+              {s.back ? (
+                <g fill="#c9a45c" fontFamily="'Times New Roman', Georgia, serif" textAnchor="middle">
+                  <text x="30" y="120" fontSize="6" letterSpacing="1.5">SALT</text>
+                  <text x="30" y="140" fontSize="6" letterSpacing="1.5">PETAL</text>
+                  <text x="30" y="160" fontSize="6" letterSpacing="1.5">COPPER</text>
+                  <line x1="22" y1="180" x2="38" y2="180" stroke="#c9a45c" strokeWidth="0.5" />
+                  <text x="30" y="280" fontSize="4.5" letterSpacing="1.2">EAU DE PARFUM</text>
+                </g>
+              ) : (
+                <g fill="#c9a45c">
+                  {/* lotus mark */}
+                  <path d="M30 70 C25 78 25 86 30 92 C35 86 35 78 30 70 Z M30 92 C22 90 17 84 16 78 C22 79 27 84 30 92 Z M30 92 C38 90 43 84 44 78 C38 79 33 84 30 92 Z" />
+                  <text
+                    x="30" y="200" fontSize="13" letterSpacing="4" textAnchor="middle"
+                    fontFamily="'Times New Roman', Georgia, serif"
+                    transform="rotate(-90 30 200)"
+                  >
+                    TIDEBLOOM
+                  </text>
+                </g>
+              )}
+            </svg>
+            <figcaption className="mt-3 text-center text-white/50 font-futura text-[10px] tracking-[0.2em] uppercase">
+              {s.side}
+            </figcaption>
+          </figure>
+        ))}
+        <div className="hidden md:flex flex-[2] self-stretch flex-col justify-center pl-4 text-white/60 font-futura text-sm leading-relaxed">
+          <p className="text-white text-xs tracking-[0.25em] uppercase mb-3">Why blotters</p>
+          <p>The first thing a customer holds. The strip carries the wordmark and the three notes, so the story leaves the counter with them.</p>
+        </div>
+      </div>
+    </RevealText>
   );
 }
