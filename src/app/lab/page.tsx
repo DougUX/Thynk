@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 
 import LabHero from '../../components/lab/LabHero';
+import LabProcessEntry from '../../components/lab/LabProcessEntry';
 import LabSketchIntro from '../../components/lab/LabSketchIntro';
 import LabLineToForm, { type LineToFormStep } from '../../components/lab/LabLineToForm';
 import LabLargeSketch from '../../components/lab/LabLargeSketch';
@@ -262,6 +263,7 @@ export default function LabPage() {
     <main className="bg-black min-h-screen">
       <BackButton />
       <LabHero />
+      <LabProcessEntry />
       <LabSketchIntro image={introImage} />
       <LabLineToForm steps={lineToFormSteps} />
       <LabLargeSketch image={largeImage} />
