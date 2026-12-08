@@ -31,9 +31,9 @@ export default function AboutPage() {
       {/* Brand chemistry ticker — SCREEN · FORM · INTELLIGENCE in green */}
       <BrandChemistry />
 
-      {/* 3. Large visual — teal botanical gift box & matching flacon */}
+      {/* 3. Large visual — Tidebloom gift box & matching flacon */}
       <AboutVisual
-        src="/assets/studio/teal-botanical-box-and-flacon.jpg"
+        src="/assets/studio/tidebloom-box-and-flacon.jpg"
         label="Physical Product & Luxury Packaging"
         caption="Physical Product & Luxury Packaging"
         height="76vh"
