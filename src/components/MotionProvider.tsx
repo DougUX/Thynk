@@ -2,8 +2,8 @@
 'use client';
 import { MotionConfig } from 'framer-motion';
 
-/* Honour the visitor's "reduce motion" setting across every Framer Motion
-   animation on the site (transforms are skipped, opacity fades remain). */
+/* Doug's call (Dec 2026): the site plays its full motion for everyone, so
+   desktops with "Reduce motion" turned on look the same as phones. */
 export default function MotionProvider({ children }) {
-  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+  return <MotionConfig reducedMotion="never">{children}</MotionConfig>;
 }

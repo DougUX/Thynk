@@ -33,6 +33,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className="bg-black text-white antialiased">
       <head>
+        {/* Full motion everywhere: the intro film, eased scrolling and the
+            reveal wipes play the same on desktop as on phones, even when the
+            computer has "Reduce motion" turned on. Every reduced-motion check
+            on the site (Framer Motion's included) asks matchMedia, so this
+            answers "no preference" before any of them run. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){var m=window.matchMedia;if(!m)return;window.matchMedia=function(q){return /prefers-reduced-motion/.test(q)?m.call(window,'not all'):m.call(window,q)}})();",
+          }}
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
