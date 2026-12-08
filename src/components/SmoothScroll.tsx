@@ -22,8 +22,9 @@ import { useEffect } from 'react';
 */
 
 // How quickly the glide catches up with the wheel (per second).
-// Higher = snappier. ~10 matches the common "lerp 0.1 at 60fps" feel.
-const CATCH_UP = 10;
+// Higher = snappier. ~10 matches the common "lerp 0.1 at 60fps" feel;
+// 8 gives a slightly longer, silkier settle.
+const CATCH_UP = 8;
 
 function canScrollInside(el, dy) {
   for (let n = el; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {

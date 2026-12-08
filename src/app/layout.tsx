@@ -6,6 +6,7 @@ import MotionProvider from '../components/MotionProvider';
 import { WhatsAppFloat } from '../components/WhatsApp';
 import SmoothScroll from '../components/SmoothScroll';
 import ScrollProgress from '../components/ScrollProgress';
+import PageTransition, { PageShell } from '../components/PageTransition';
 
 export const metadata = {
   title: 'THYNK — Multidisciplinary Creative & Product Design Studio',
@@ -39,8 +40,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <HomeLoaderGate />
           <Cursor />
           <SiteHeader />
-          {children}
+          <PageShell>{children}</PageShell>
           <WhatsAppFloat />
+          <PageTransition />
         </MotionProvider>
       </body>
     </html>
