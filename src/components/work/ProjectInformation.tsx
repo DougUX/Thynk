@@ -10,6 +10,7 @@ interface ProjectInformationProps {
   disciplines: string[];
   services: string[];
   industry: string;
+  liveUrl?: string;
 }
 
 export default function ProjectInformation({
@@ -18,6 +19,7 @@ export default function ProjectInformation({
   disciplines,
   services,
   industry,
+  liveUrl,
 }: ProjectInformationProps) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '0px' });
@@ -51,6 +53,24 @@ export default function ProjectInformation({
           </motion.div>
         ))}
       </div>
+      {liveUrl && (
+        <motion.a
+          href={liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-no-transition
+          initial={{ opacity: 0, y: 20 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1], delay: 0.35 }}
+          className="group mt-12 flex items-center justify-between gap-6 border-y border-white/10 py-6 font-futura text-white hover:text-thynkGreen focus-visible:text-thynkGreen transition-colors duration-250"
+        >
+          <span className="text-white/50 text-xs tracking-[0.3em] uppercase">Live Site</span>
+          <span className="text-sm md:text-base tracking-[0.15em] uppercase">
+            {liveUrl.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+            <span aria-hidden="true" className="ml-3 inline-block transition-transform duration-250 group-hover:translate-x-1 group-hover:-translate-y-1">↗</span>
+          </span>
+        </motion.a>
+      )}
     </section>
   );
 }
