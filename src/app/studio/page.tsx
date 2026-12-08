@@ -31,12 +31,13 @@ export default function AboutPage() {
       {/* Brand chemistry ticker — SCREEN · FORM · INTELLIGENCE in green */}
       <BrandChemistry />
 
-      {/* 3. Large visual — haute parfumerie product & packaging */}
+      {/* 3. Large visual — teal botanical gift box & matching flacon */}
       <AboutVisual
-        src="/assets/studio/refined-champagne-perfume-box.png"
+        src="/assets/studio/teal-botanical-box-and-flacon.jpg"
         label="Physical Product & Luxury Packaging"
         caption="Physical Product & Luxury Packaging"
         height="76vh"
+        objectPosition="66% 60%"
       />
 
       {/* 3b. Packaging studies — perfume-house inspired flacons and boxes */}
