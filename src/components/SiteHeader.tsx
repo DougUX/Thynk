@@ -53,6 +53,7 @@ const NAV_ITEMS = [
   { label: 'Work',    href: '/work'    },
   { label: 'Studio',  href: '/studio'  },
   { label: 'Lab',     href: '/lab'     },
+  { label: 'Process', href: '/lab/my-process' },
   { label: 'Contact', href: '/contact' },
 ];
 
@@ -261,7 +262,7 @@ export default function SiteHeader() {
                       {/* Roll text — letter by letter */}
                       <span
                         className="font-futura font-bold text-white leading-none tracking-tight"
-                        style={{ fontSize: 'clamp(3rem, 9vw, 10rem)' }}
+                        style={{ fontSize: 'clamp(3rem, min(9vw, 11vh), 10rem)' }}
                       >
                         <RollText text={label} />
                       </span>
