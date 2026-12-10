@@ -469,7 +469,7 @@ export default function RouteBleuePage() {
         </div>
       </Bleed>
       <LiveSite />
-      <NextProject slug="velvora" name="VELVORA" label="VELVORA — next project preview" image="/assets/work/velvora.jpg" />
+      <NextProject slug="orbits" name="ORBITS" label="ORBITS — next project preview" image="/assets/work/orbits.jpg" />
     </main>
   );
 }

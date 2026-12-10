@@ -17,7 +17,7 @@ import { pageMeta } from '../../../lib/seo';
 
 export async function generateStaticParams() {
   // Exclude slugs that have their own custom page at /work/[slug]/page.tsx
-  const CUSTOM_PAGES = ['velvora', 'valoire', 'route-bleue'];
+  const CUSTOM_PAGES = ['velvora', 'valoire', 'route-bleue', 'orbits'];
   return projects.filter((p) => !CUSTOM_PAGES.includes(p.slug)).map((p) => ({ slug: p.slug }));
 }
 
