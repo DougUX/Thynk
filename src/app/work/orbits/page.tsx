@@ -658,7 +658,7 @@ export default function OrbitsPage() {
       ))}
       <Alignment />
       <div className="relative z-10">
-        <NextProject slug="velvora" name="VELVORA" label="VELVORA — next project preview" image="/assets/work/velvora.jpg" />
+        <NextProject slug="dawn-concept" name="DAWN CONCEPT" label="DAWN CONCEPT — next project preview" image="/assets/work/dawn-concept.jpg" />
       </div>
     </main>
   );
