@@ -264,7 +264,7 @@ function useCompact() {
 /* Shake the phone to throw the pile again. iOS asks permission for motion
    sensors (only from a tap), Android just works. */
 function useShake(onShake, enabled) {
-  const [state, setState] = useState('idle'); // idle | needs-permission | on | unsupported
+  const [state, setState] = useState('idle'); // idle | needs-permission | on | denied | unsupported
   const cb = useRef(onShake);
   cb.current = onShake;
 
@@ -280,21 +280,30 @@ function useShake(onShake, enabled) {
 
   useEffect(() => {
     if (state !== 'on') return;
-    let last = null;
+    // Count strong jolts (beyond gravity) and fire on 2 within 700 ms.
+    // Comparing consecutive samples misses real shakes: at 60 Hz each step is small.
+    let hits = [];
     let lastShake = 0;
     const onMotion = (e) => {
-      const a = e.accelerationIncludingGravity;
-      if (!a || a.x == null) return;
-      if (last) {
-        const d = Math.abs(a.x - last.x) + Math.abs(a.y - last.y) + Math.abs(a.z - last.z);
-        const now = Date.now();
-        if (d > 24 && now - lastShake > 1200) {
+      let m = null;
+      const a = e.acceleration;
+      if (a && a.x != null) m = Math.hypot(a.x, a.y, a.z);
+      else {
+        const g = e.accelerationIncludingGravity;
+        if (g && g.x != null) m = Math.abs(Math.hypot(g.x, g.y, g.z) - 9.81);
+      }
+      if (m == null) return;
+      const now = Date.now();
+      if (m > 11) {
+        hits = hits.filter((t) => now - t < 700);
+        if (!hits.length || now - hits[hits.length - 1] > 120) hits.push(now);
+        if (hits.length >= 2 && now - lastShake > 1200) {
           lastShake = now;
+          hits = [];
           if (navigator.vibrate) navigator.vibrate(40);
           cb.current();
         }
       }
-      last = { x: a.x, y: a.y, z: a.z };
     };
     window.addEventListener('devicemotion', onMotion);
     return () => window.removeEventListener('devicemotion', onMotion);
@@ -303,9 +312,9 @@ function useShake(onShake, enabled) {
   const ask = async () => {
     try {
       const r = await DeviceMotionEvent.requestPermission();
-      setState(r === 'granted' ? 'on' : 'unsupported');
+      setState(r === 'granted' ? 'on' : 'denied');
     } catch {
-      setState('unsupported');
+      setState('denied');
     }
   };
   return { state, ask };
@@ -852,6 +861,11 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                   <span className="hidden [@media(hover:none)]:inline">scroll and they straighten up, tap any to open</span>
                   <span className="text-thynkGreen"> ↓</span>
                 </p>
+                {compact && shake.state === 'denied' && (
+                  <p className="font-hand text-base text-white/60 -mt-3 mb-6">
+                    motion is switched off for this browser, tap Drop again instead
+                  </p>
+                )}
                 {compact && (shake.state === 'on' || shake.state === 'needs-permission') && (
                   <button
                     type="button"
