@@ -1,7 +1,7 @@
 // @ts-nocheck
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { Note, Tick } from '../../components/contact/Guide';
 import { WhatsAppDoodle, WHATSAPP_URL, WHATSAPP_NUMBER_DISPLAY } from '../../components/WhatsApp';
@@ -58,6 +58,16 @@ function Field({
   const [focused, setFocused] = useState(false);
   const filled = value.length > 0;
 
+  // The message box starts as one line on its underline and grows with
+  // the text, so what's typed always sits right on the line.
+  const areaRef = useRef(null);
+  useEffect(() => {
+    const el = areaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value, multiline]);
+
   const baseClass =
     'w-full bg-transparent text-white font-hand outline-none border-b pb-2 pt-6 pr-8 text-[22px] leading-snug tracking-wide resize-none transition-colors duration-300 caret-thynkGreen';
   const borderColor = focused ? '#03FFD1' : done ? 'rgba(3,255,209,0.45)' : 'rgba(255,255,255,0.2)';
@@ -96,7 +106,11 @@ function Field({
         {label}
       </label>
 
-      {multiline ? <textarea rows={4} {...common} /> : <input type={type} {...common} />}
+      {multiline ? (
+        <textarea ref={areaRef} rows={1} {...common} className={`${baseClass} overflow-hidden block`} />
+      ) : (
+        <input type={type} {...common} />
+      )}
 
       {/* Done: a hand-drawn tick at the end of the line */}
       <AnimatePresence>
@@ -295,8 +309,8 @@ export default function ContactPage() {
                 {sentName ? `thank you, ${sentName}! talk soon :)` : 'thank you! talk soon :)'}
               </p>
               <p className="font-futura text-white/50 text-[13px] tracking-wide leading-relaxed mt-2">
-                Thank you for reaching out. A member of the THYNK team
-                will respond within 1–2 business days.
+                Thank you for reaching out. Your message is with the THYNK
+                studio and we'll get back to you personally.
               </p>
               <div className="pt-4">
                 <button
@@ -557,15 +571,6 @@ export default function ContactPage() {
                 <span aria-hidden="true" className="font-futura text-sm ml-2">→</span>
               </a>
               <WhatsAppNote />
-            </div>
-
-            <div>
-              <p className="font-futura text-[10px] tracking-[0.4em] uppercase text-white/50 mb-3">
-                Response Time
-              </p>
-              <p className="font-futura text-white/50 text-[13px] tracking-wide">
-                1–2 business days
-              </p>
             </div>
 
 
