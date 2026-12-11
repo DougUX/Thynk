@@ -4,7 +4,7 @@
 import { useState, useRef } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { Note, Tick } from '../../components/contact/Guide';
-import { WhatsAppIcon, WHATSAPP_URL, WHATSAPP_NUMBER_DISPLAY } from '../../components/WhatsApp';
+import { WhatsAppDoodle, WHATSAPP_URL, WHATSAPP_NUMBER_DISPLAY } from '../../components/WhatsApp';
 
 const EASE = [0.16, 1, 0.3, 1];
 
@@ -155,6 +155,7 @@ export default function ContactPage() {
   const [errorMsg, setErrorMsg] = useState('');
   const [honeypot, setHoneypot] = useState('');
   const [sentName, setSentName] = useState('');
+  const [waReplay, setWaReplay] = useState(0);
 
   // Which part of the form the visitor is on. Blur waits a tick so that
   // moving from one field to the next doesn't flash the guide back to the
@@ -542,12 +543,14 @@ export default function ContactPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Message Doug on WhatsApp, ${WHATSAPP_NUMBER_DISPLAY}`}
-                className="group inline-flex items-center gap-4 border border-white/70 px-5 py-4 text-white hover:border-thynkGreen hover:text-thynkGreen focus-visible:outline-none focus-visible:border-thynkGreen focus-visible:text-thynkGreen transition-colors duration-200"
+                onMouseEnter={() => setWaReplay((n) => n + 1)}
+                onFocus={() => setWaReplay((n) => n + 1)}
+                className="group inline-flex items-center gap-4 border border-thynkGreen bg-thynkGreen/5 px-5 py-4 text-thynkGreen shadow-[4px_4px_0_0_#03FFD1] hover:bg-thynkGreen/10 hover:shadow-[6px_6px_0_0_#03FFD1] hover:-translate-x-0.5 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:bg-thynkGreen/10 transition-[background-color,box-shadow,transform] duration-200"
               >
-                <WhatsAppIcon className="w-6 h-6 shrink-0" />
+                <WhatsAppDoodle className="w-12 h-12" replay={waReplay} />
                 <span className="flex flex-col gap-1">
                   <span className="font-futura text-[11px] tracking-[0.3em] uppercase">Chat with Doug</span>
-                  <span className="font-futura text-[13px] tracking-wide text-white/60 group-hover:text-thynkGreen transition-colors duration-200">
+                  <span className="font-futura text-[13px] tracking-wide text-white/80">
                     {WHATSAPP_NUMBER_DISPLAY}
                   </span>
                 </span>
