@@ -631,12 +631,14 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact, lean
         )}
       </div>
 
-      {/* Metadata Strip: hidden in the pile, appears on hover / focus */}
+      {/* Metadata Strip: hidden in the pile on desktop until hover / focus.
+          Phones have no hover, and a tidied pile is for finding things, so
+          the names always show there. */}
       <div
-        className="mt-4 flex items-start justify-between gap-4 transition-all duration-300 ease-out"
+        className="mt-3 md:mt-4 flex items-start justify-between gap-4 transition-all duration-300 ease-out"
         style={{
-          opacity: hovered || focused ? 1 : 0,
-          transform: hovered || focused ? 'translateY(0)' : 'translateY(-6px)',
+          opacity: hovered || focused || compact || tidy ? 1 : 0,
+          transform: hovered || focused || compact || tidy ? 'translateY(0)' : 'translateY(-6px)',
         }}
       >
         <div className="min-w-0">
@@ -771,7 +773,18 @@ function IndexListView({ projects, onQuickView }) {
 
 export default function WorkGrid({ projects }: { projects: Project[] }) {
   const [activeFilter, setActiveFilter] = useState('all');
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [viewMode, setViewModeState] = useState<'grid' | 'list'>('grid');
+  // Remember Pile / List for the visit, so coming back from a case study
+  // lands on the view the visitor chose.
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem('thynk-work-view') === 'list') setViewModeState('list');
+    } catch (e) {}
+  }, []);
+  const setViewMode = (m) => {
+    setViewModeState(m);
+    try { sessionStorage.setItem('thynk-work-view', m); } catch (e) {}
+  };
   const [lightboxProject, setLightboxProject] = useState<Project | null>(null);
   const [throwId, setThrowId] = useState(0);
   const [tidy, setTidy] = useState(false);
@@ -883,6 +896,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
               <button
                 key={m}
                 type="button"
+                aria-pressed={viewMode === m}
                 onClick={() => setViewMode(m)}
                 className={`px-4 py-2 rounded-full font-futura text-[10px] tracking-[0.25em] uppercase border transition-all duration-300 ${
                   viewMode === m
@@ -890,7 +904,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                     : 'border-white/10 text-white/50 hover:text-white/80'
                 }`}
               >
-                {m}
+                {m === 'grid' ? 'Pile' : 'List'}
               </button>
             ))}
           </div>
@@ -910,8 +924,8 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                     tidy ? 'opacity-0' : 'opacity-100'
                   }`}
                 >
-                  <span className="[@media(hover:none)]:hidden">scroll and they straighten up, or hover one</span>
-                  <span className="hidden [@media(hover:none)]:inline">scroll and they straighten up, tap any to open</span>
+                  <span className="[@media(hover:none)]:hidden">scroll and they straighten up, or hover one. Looking for one? try List</span>
+                  <span className="hidden [@media(hover:none)]:inline">scroll and they straighten up, tap any to open, or try List</span>
                   <span className="text-thynkGreen"> ↓</span>
                 </p>
                 {compact && shake.state === 'denied' && (

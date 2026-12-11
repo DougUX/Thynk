@@ -5,6 +5,7 @@ import { useRef } from 'react';
 import { motion, useScroll, useTransform, useInView } from 'framer-motion';
 import BackButton from '../../../components/BackButton';
 import NextProject from '../../../components/work/NextProject';
+import LoopVideo from '../../../components/work/LoopVideo';
 
 /* Route Bleue's own blue, sampled from its RB monogram. */
 const BLUE = '#2651DC';
@@ -182,15 +183,11 @@ function SiteFrames() {
 
   const SiteHero = ({ phone = false }) => (
     <div className="relative w-full h-full overflow-hidden bg-black">
-      <video
+      <LoopVideo
         className="absolute inset-0 w-full h-full object-cover"
         src="/assets/work/route-bleue.mp4"
         poster="/assets/work/route-bleue-hero.jpg"
-        autoPlay
-        muted
-        loop
-        playsInline
-        aria-hidden="true"
+        hidden
       />
       <div className={`absolute inset-x-0 flex justify-center ${phone ? 'top-8' : 'top-[4%]'}`}>
         <img src={`${A}/logo-rb.png`} alt="" className={phone ? 'w-[46%]' : 'w-[17%]'} />
