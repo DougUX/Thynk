@@ -48,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Jost:wght@300..800&family=Syncopate:wght@400;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Indie+Flower&family=Jost:wght@300..800&family=Syncopate:wght@400;700&display=swap"
         />
       </head>
       <body className="relative overflow-x-hidden">
