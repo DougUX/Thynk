@@ -1,10 +1,10 @@
 // @ts-nocheck
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { Note, Tick } from '../../components/contact/Guide';
-import { WhatsAppIcon, WHATSAPP_URL, WHATSAPP_NUMBER_DISPLAY } from '../../components/WhatsApp';
+import { WhatsAppDoodle, WHATSAPP_URL, WHATSAPP_NUMBER_DISPLAY } from '../../components/WhatsApp';
 
 const EASE = [0.16, 1, 0.3, 1];
 
@@ -58,6 +58,16 @@ function Field({
   const [focused, setFocused] = useState(false);
   const filled = value.length > 0;
 
+  // The message box starts as one line on its underline and grows with
+  // the text, so what's typed always sits right on the line.
+  const areaRef = useRef(null);
+  useEffect(() => {
+    const el = areaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value, multiline]);
+
   const baseClass =
     'w-full bg-transparent text-white font-hand outline-none border-b pb-2 pt-6 pr-8 text-[22px] leading-snug tracking-wide resize-none transition-colors duration-300 caret-thynkGreen';
   const borderColor = focused ? '#03FFD1' : done ? 'rgba(3,255,209,0.45)' : 'rgba(255,255,255,0.2)';
@@ -96,7 +106,11 @@ function Field({
         {label}
       </label>
 
-      {multiline ? <textarea rows={4} {...common} /> : <input type={type} {...common} />}
+      {multiline ? (
+        <textarea ref={areaRef} rows={1} {...common} className={`${baseClass} overflow-hidden block`} />
+      ) : (
+        <input type={type} {...common} />
+      )}
 
       {/* Done: a hand-drawn tick at the end of the line */}
       <AnimatePresence>
@@ -155,6 +169,7 @@ export default function ContactPage() {
   const [errorMsg, setErrorMsg] = useState('');
   const [honeypot, setHoneypot] = useState('');
   const [sentName, setSentName] = useState('');
+  const [waReplay, setWaReplay] = useState(0);
 
   // Which part of the form the visitor is on. Blur waits a tick so that
   // moving from one field to the next doesn't flash the guide back to the
@@ -294,8 +309,8 @@ export default function ContactPage() {
                 {sentName ? `thank you, ${sentName}! talk soon :)` : 'thank you! talk soon :)'}
               </p>
               <p className="font-futura text-white/50 text-[13px] tracking-wide leading-relaxed mt-2">
-                Thank you for reaching out. A member of the THYNK team
-                will respond within 1–2 business days.
+                Thank you for reaching out. Your message is with the THYNK
+                studio and we'll get back to you personally.
               </p>
               <div className="pt-4">
                 <button
@@ -542,27 +557,20 @@ export default function ContactPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Message Doug on WhatsApp, ${WHATSAPP_NUMBER_DISPLAY}`}
-                className="group inline-flex items-center gap-4 border border-white/70 px-5 py-4 text-white hover:border-thynkGreen hover:text-thynkGreen focus-visible:outline-none focus-visible:border-thynkGreen focus-visible:text-thynkGreen transition-colors duration-200"
+                onMouseEnter={() => setWaReplay((n) => n + 1)}
+                onFocus={() => setWaReplay((n) => n + 1)}
+                className="group inline-flex items-center gap-4 border border-thynkGreen bg-thynkGreen/5 px-5 py-4 text-thynkGreen shadow-[4px_4px_0_0_#03FFD1] hover:bg-thynkGreen/10 hover:shadow-[6px_6px_0_0_#03FFD1] hover:-translate-x-0.5 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:bg-thynkGreen/10 transition-[background-color,box-shadow,transform] duration-200"
               >
-                <WhatsAppIcon className="w-6 h-6 shrink-0" />
+                <WhatsAppDoodle className="w-12 h-12" replay={waReplay} />
                 <span className="flex flex-col gap-1">
                   <span className="font-futura text-[11px] tracking-[0.3em] uppercase">Chat with Doug</span>
-                  <span className="font-futura text-[13px] tracking-wide text-white/60 group-hover:text-thynkGreen transition-colors duration-200">
+                  <span className="font-futura text-[13px] tracking-wide text-white/80">
                     {WHATSAPP_NUMBER_DISPLAY}
                   </span>
                 </span>
                 <span aria-hidden="true" className="font-futura text-sm ml-2">→</span>
               </a>
               <WhatsAppNote />
-            </div>
-
-            <div>
-              <p className="font-futura text-[10px] tracking-[0.4em] uppercase text-white/50 mb-3">
-                Response Time
-              </p>
-              <p className="font-futura text-white/50 text-[13px] tracking-wide">
-                1–2 business days
-              </p>
             </div>
 
 
