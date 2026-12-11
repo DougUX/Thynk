@@ -260,6 +260,57 @@ function useCompact() {
   return compact;
 }
 
+
+/* Shake the phone to throw the pile again. iOS asks permission for motion
+   sensors (only from a tap), Android just works. */
+function useShake(onShake, enabled) {
+  const [state, setState] = useState('idle'); // idle | needs-permission | on | unsupported
+  const cb = useRef(onShake);
+  cb.current = onShake;
+
+  useEffect(() => {
+    if (!enabled) return;
+    if (typeof window === 'undefined' || !('DeviceMotionEvent' in window)) {
+      setState('unsupported');
+      return;
+    }
+    if (typeof DeviceMotionEvent.requestPermission === 'function') setState('needs-permission');
+    else setState('on');
+  }, [enabled]);
+
+  useEffect(() => {
+    if (state !== 'on') return;
+    let last = null;
+    let lastShake = 0;
+    const onMotion = (e) => {
+      const a = e.accelerationIncludingGravity;
+      if (!a || a.x == null) return;
+      if (last) {
+        const d = Math.abs(a.x - last.x) + Math.abs(a.y - last.y) + Math.abs(a.z - last.z);
+        const now = Date.now();
+        if (d > 24 && now - lastShake > 1200) {
+          lastShake = now;
+          if (navigator.vibrate) navigator.vibrate(40);
+          cb.current();
+        }
+      }
+      last = { x: a.x, y: a.y, z: a.z };
+    };
+    window.addEventListener('devicemotion', onMotion);
+    return () => window.removeEventListener('devicemotion', onMotion);
+  }, [state]);
+
+  const ask = async () => {
+    try {
+      const r = await DeviceMotionEvent.requestPermission();
+      setState(r === 'granted' ? 'on' : 'unsupported');
+    } catch {
+      setState('unsupported');
+    }
+  };
+  return { state, ask };
+}
+
 /* ─── Editorial Product Card (dual-image / video hover reveal + zoom) ───── */
 
 function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
@@ -663,6 +714,11 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
   const [throwId, setThrowId] = useState(0);
   const [tidy, setTidy] = useState(false);
   const compact = useCompact();
+  const rethrow = () => {
+    setTidy(false);
+    setThrowId((n) => n + 1);
+  };
+  const shake = useShake(rethrow, compact && viewMode === 'grid');
 
   const filtered = useMemo(() => {
     if (activeFilter === 'all') return projects;
@@ -796,6 +852,18 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                   <span className="hidden [@media(hover:none)]:inline">scroll and they straighten up, tap any to open</span>
                   <span className="text-thynkGreen"> ↓</span>
                 </p>
+                {compact && (shake.state === 'on' || shake.state === 'needs-permission') && (
+                  <button
+                    type="button"
+                    onClick={() => (shake.state === 'needs-permission' ? shake.ask() : rethrow())}
+                    className="font-hand text-lg text-thynkGreen -mt-3 mb-6 rotate-1 inline-flex items-center gap-2"
+                  >
+                    <span aria-hidden="true">〰</span>
+                    {shake.state === 'needs-permission'
+                      ? 'tap here, then shake your phone'
+                      : 'shake your phone to throw them again'}
+                  </button>
+                )}
                 <div className="relative grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8 gap-x-4 md:gap-x-6 gap-y-12 md:gap-y-16 items-start">
                   {visualProjects.map((project, idx) => (
                     <ProjectCard
