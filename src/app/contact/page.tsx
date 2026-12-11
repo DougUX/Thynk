@@ -125,6 +125,24 @@ const ARROW_DIP = '-ml-1.5';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/* Handwritten nudge under the WhatsApp button: writes itself in once it
+   scrolls into view (on phones it's below the form). */
+function WhatsAppNote() {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: '0px 0px -15% 0px' });
+  return (
+    <div ref={ref} className="min-h-[96px] pl-6 pt-1">
+      {inView && (
+        <Note id="whatsapp" dir="up" delay={0.3}>
+          rather talk to me directly?
+          <br />
+          skip the form &amp; WhatsApp me :)
+        </Note>
+      )}
+    </div>
+  );
+}
+
 export default function ContactPage() {
   const [form, setForm] = useState({
     name: '',
@@ -535,6 +553,7 @@ export default function ContactPage() {
                 </span>
                 <span aria-hidden="true" className="font-futura text-sm ml-2">→</span>
               </a>
+              <WhatsAppNote />
             </div>
 
             <div>
