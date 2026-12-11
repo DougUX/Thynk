@@ -336,9 +336,24 @@ function useShake(onShake, enabled) {
       const [r] = await Promise.all(asks);
       setState(r === 'granted' ? 'on' : 'denied');
     } catch {
-      setState('denied');
+      // No usable tap (e.g. it was a scroll): keep waiting for a real tap.
     }
   };
+
+  // The first tap anywhere on the page asks too, so nobody has to find the
+  // button (cards can land on top of it).
+  const askRef = useRef(ask);
+  askRef.current = ask;
+  useEffect(() => {
+    if (state !== 'needs-permission') return;
+    const onTap = () => askRef.current();
+    window.addEventListener('touchend', onTap, { passive: true });
+    window.addEventListener('click', onTap);
+    return () => {
+      window.removeEventListener('touchend', onTap);
+      window.removeEventListener('click', onTap);
+    };
+  }, [state]);
   return { state, ask, lean };
 }
 
@@ -908,7 +923,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                   <button
                     type="button"
                     onClick={() => (shake.state === 'needs-permission' ? shake.ask() : rethrow())}
-                    className="font-hand text-lg text-thynkGreen -mt-3 mb-6 rotate-1 inline-flex items-center gap-2"
+                    className="relative z-[45] font-hand text-lg text-thynkGreen -mt-3 mb-6 rotate-1 inline-flex items-center gap-2"
                   >
                     <span aria-hidden="true">〰</span>
                     {shake.state === 'needs-permission'
