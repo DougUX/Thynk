@@ -50,6 +50,12 @@ const FILMS = {
   },
 };
 
+/* The full film plays on the first home view of a visit. After that (logo
+   clicks, back, reload in the same tab) it starts just before the glide, so
+   the mark still draws its way into the header but the wait is ~2 s. */
+const SEEN_KEY = 'thynk-intro-seen';
+const SHORT_LEAD = 0.6; // s of film shown before the glide starts on a short run
+
 const OBJECT_POS_X = 0.25; // keep the left of the frame (where the mark lands) when the sides are cropped
 const FADE_S = 0.45;
 const DOCK_EASE = [0.22, 1, 0.36, 1];
@@ -231,6 +237,23 @@ export default function PageLoader() {
       v.style.objectPosition = `${OBJECT_POS_X * 100}% 50%`;
       v.style.transformOrigin = '0 0';
       v.muted = true;
+      let seen = false;
+      try {
+        seen = sessionStorage.getItem(SEEN_KEY) === '1';
+        sessionStorage.setItem(SEEN_KEY, '1');
+      } catch (e) {}
+      if (seen) {
+        const startAt = Math.max(0, film.glide[0][0] - SHORT_LEAD);
+        // Hidden until the seek lands, so the opening frames never flash.
+        v.style.opacity = '0';
+        v.addEventListener('seeked', () => { v.style.opacity = ''; }, { once: true });
+        setTimeout(() => { v.style.opacity = ''; }, 1500);
+        const jump = () => {
+          try { v.currentTime = startAt; } catch (e) { v.style.opacity = ''; }
+        };
+        if (v.readyState >= 1) jump();
+        else v.addEventListener('loadedmetadata', jump, { once: true });
+      }
       v.play().catch(() => mountedRef.current && triggerFallback());
       fallbackTimer = setTimeout(() => {
         if (mountedRef.current && v.readyState === 0) triggerFallback();

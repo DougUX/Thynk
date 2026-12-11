@@ -4,6 +4,8 @@
 import { useRef, useEffect } from 'react';
 import { motion, useScroll, useTransform, useInView } from 'framer-motion';
 import Link from 'next/link';
+import LoopVideo from '../../../components/work/LoopVideo';
+import StartProject from '../../../components/work/StartProject';
 
 /* ── Design tokens ─────────────────────────────────────────── */
 const T = {
@@ -217,9 +219,9 @@ export default function ValoirePage() {
 
       {/* ══ 6. VIDEO SECTION ════════════════════════════════════ */}
       <section style={{ position: 'relative', height: '100vh', overflow: 'hidden' }}>
-        <video
+        <LoopVideo
           src="/assets/work/valoire.mp4"
-          autoPlay muted loop playsInline
+          label="VALOIRE film"
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
         />
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top,rgba(5,5,5,.65) 0%,transparent 40%,transparent 70%,rgba(5,5,5,.45) 100%)', pointerEvents: 'none' }} />
@@ -302,6 +304,8 @@ export default function ValoirePage() {
           <p style={{ fontFamily: "'Archivo',sans-serif", fontWeight: 400, fontSize: '.82rem', letterSpacing: '.32em', textTransform: 'uppercase', color: T.gold, marginTop: '2.4rem' }}>Douglas Herbert, THYNK</p>
         </FadeUp>
       </section>
+
+      <StartProject />
 
       {/* ══ 12. NEXT ══════════════════════════════════════════════ */}
       <section style={{ padding: 'clamp(4rem,8vh,8rem) clamp(1.5rem,7vw,7rem)', borderTop: `1px solid ${T.line}` }}>
