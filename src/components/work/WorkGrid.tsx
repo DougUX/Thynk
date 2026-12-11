@@ -681,7 +681,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
         onSelect={(p) => setLightboxProject(p)}
       />
 
-      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 md:px-14 pt-32 md:pt-40 pb-28">
+      <div className="px-4 min-[360px]:px-5 sm:px-8 md:px-14 pt-32 md:pt-40 pb-28">
         {/* ── Header ── */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10 pb-12 border-b border-white/10">
           <div>
@@ -779,10 +779,10 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
           <>
             {/* Photography & Film Showcase Grid */}
             {visualProjects.length > 0 && (
-              <div className="relative left-1/2 w-screen -translate-x-1/2 overflow-x-clip px-3 sm:px-5 md:px-8 pt-2">
+              <div className="pt-2">
                 <p
                   aria-hidden="true"
-                  className={`font-hand text-lg md:text-xl text-white/70 mb-6 md:mb-10 -rotate-2 max-w-[1440px] mx-auto md:px-6 transition-opacity duration-500 ${
+                  className={`font-hand text-lg md:text-xl text-white/70 mb-6 md:mb-10 -rotate-2 transition-opacity duration-500 ${
                     tidy ? 'opacity-0' : 'opacity-100'
                   }`}
                 >
@@ -790,7 +790,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                   <span className="hidden [@media(hover:none)]:inline">scroll and they straighten up, tap any to open</span>
                   <span className="text-thynkGreen"> ↓</span>
                 </p>
-                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8 gap-x-4 md:gap-x-6 gap-y-12 md:gap-y-16 items-start">
+                <div className="relative grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8 gap-x-4 md:gap-x-6 gap-y-12 md:gap-y-16 items-start">
                   {visualProjects.map((project, idx) => (
                     <ProjectCard
                       key={`${project.slug}-${throwId}`}
