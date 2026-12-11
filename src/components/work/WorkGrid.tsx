@@ -2,8 +2,14 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { WIPE_HIDDEN, WIPE_SHOWN, REVEAL_EASE } from '../scrollReveal';
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useSpring,
+  useTransform,
+  useInView,
+} from 'framer-motion';
 import Link from 'next/link';
 import type { Project } from '../../data/projects';
 
@@ -190,16 +196,115 @@ function ProductLightbox({ project, projects, onClose, onSelect }) {
   );
 }
 
+/* ─── Scatter physics ─────────────────────────────────────────────────────
+   Every card drops into its slot under gravity (fast fall, two small bounces,
+   a little spin that rights itself on impact) and lands loose: tilted and
+   knocked left or right of the grid like letters thrown on a table. Scrolling
+   pulls each card straight as it rises through the screen, and hovering or
+   focusing a card snaps it straight at once. "Tidy up" straightens them all;
+   "Drop again" re-throws the pile. Phones get smaller angles and offsets so
+   the column stays easy to read and tap. */
+
+function hashSeed(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+function rng(seed) {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function scatterFor(slug, throwId, index, compact, wide) {
+  const r = rng(hashSeed(`${slug}:${throwId}`));
+  // Wide (two-column) cards swing their corners much further, so tilt less.
+  const tilt = wide ? 0.5 : 1;
+  // Alternate left / right, with the odd one breaking the pattern.
+  const side = (index % 2 === 0 ? -1 : 1) * (r() < 0.25 ? -1 : 1);
+  return compact
+    ? {
+        rot: side * (2.5 + r() * 5) * tilt,
+        dx: side * (4 + r() * 12),
+        dy: 6 + r() * 22,
+        spin: -side * (8 + r() * 14),
+        z: 1 + Math.floor(r() * 9),
+        delay: r() * 0.18,
+      }
+    : {
+        rot: side * (4 + r() * 11) * tilt,
+        dx: side * (12 + r() * 46),
+        dy: 18 + r() * 72,
+        spin: -side * (14 + r() * 26),
+        z: 1 + Math.floor(r() * 9),
+        delay: r() * 0.28,
+      };
+}
+
+const DROP = 520; // px above the slot that a card falls from
+const smooth = (t) => t * t * (3 - 2 * t);
+
+function useCompact() {
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px), (pointer: coarse)');
+    const on = () => setCompact(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return compact;
+}
+
 /* ─── Editorial Product Card (dual-image / video hover reveal + zoom) ───── */
 
-function ProjectCard({ project, index, onQuickView }) {
+function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
   const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
   const vidRef = useRef(null);
+  const slotRef = useRef(null);
 
   const isLandscape = project.orientation === 'landscape';
   const colSpanClass = isLandscape ? 'md:col-span-2 lg:col-span-2' : 'md:col-span-1 lg:col-span-1';
   const aspectClass = isLandscape ? 'aspect-[16/10]' : 'aspect-[4/5]';
+
+  const sc = useMemo(
+    () => scatterFor(project.slug, throwId, index, compact, isLandscape && !compact),
+    [project.slug, throwId, index, compact, isLandscape]
+  );
+
+  // 0 = as thrown, 1 = straight. Scroll straightens a card between its top
+  // entering the screen and its centre reaching ~55% of the viewport.
+  const { scrollYProgress } = useScroll({
+    target: slotRef,
+    offset: ['start end', compact ? 'center 0.72' : 'center 0.55'],
+  });
+  const scrolled = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.5 });
+  const held = useSpring(0, { stiffness: 320, damping: 26 });
+  const lift = useSpring(1, { stiffness: 380, damping: 28 });
+
+  useEffect(() => {
+    held.set(hovered || focused || tidy ? 1 : 0);
+    lift.set(hovered && !compact ? 1.035 : 1);
+  }, [hovered, focused, tidy, compact, held, lift]);
+
+  const loose = useTransform([scrolled, held], ([s, h]) =>
+    1 - Math.max(smooth(Math.min(1, Math.max(0, s))), h)
+  );
+  const x = useTransform(loose, (l) => sc.dx * l);
+  const y = useTransform(loose, (l) => sc.dy * l);
+  const rotate = useTransform(loose, (l) => sc.rot * l);
+
+  const inView = useInView(slotRef, { once: true, margin: '0px 0px -6% 0px' });
+  const col = index % 3;
+  const dropDelay = sc.delay + (index < 6 ? col * 0.12 + Math.floor(index / 3) * 0.2 : 0);
+  const wobble = -Math.sign(sc.rot || 1) * 2.5;
 
   const handleEnter = () => {
     setHovered(true);
@@ -218,25 +323,53 @@ function ProjectCard({ project, index, onQuickView }) {
   };
 
   const num = String(index + 1).padStart(2, '0');
-  const reduceMotion = useReducedMotion();
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 36 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.75, ease: EASE }}
-      className={`group flex flex-col ${colSpanClass}`}
-      onMouseEnter={handleEnter}
-      onMouseLeave={handleLeave}
+    <article
+      ref={slotRef}
+      className={`relative ${colSpanClass}`}
+      style={{ zIndex: hovered || focused ? 40 : sc.z }}
     >
-      {/* Visual Frame — wipes open from the bottom as it scrolls in */}
+      {/* Drop layer: gravity fall, bounce, spin rights itself on impact */}
       <motion.div
-        className={`relative w-full ${aspectClass} overflow-hidden bg-[#08080a] border border-white/10 group-hover:border-white/25 transition-colors duration-500`}
-        initial={{ clipPath: WIPE_HIDDEN }}
-        whileInView={{ clipPath: WIPE_SHOWN }}
-        viewport={{ once: true, margin: '0px 0px -12% 0px' }}
-        transition={reduceMotion ? { duration: 0 } : { duration: 0.9, ease: REVEAL_EASE }}
+        initial={{ y: -DROP, rotate: sc.spin, opacity: 0 }}
+        animate={
+          inView
+            ? {
+                y: [-DROP, 0, -26, 0, -7, 0],
+                rotate: [sc.spin, 0, wobble, 0, -wobble * 0.4, 0],
+                opacity: 1,
+              }
+            : undefined
+        }
+        transition={{
+          y: {
+            duration: 1.1,
+            delay: dropDelay,
+            times: [0, 0.5, 0.66, 0.8, 0.9, 1],
+            ease: ['easeIn', 'easeOut', 'easeIn', 'easeOut', 'easeIn'],
+          },
+          rotate: {
+            duration: 1.1,
+            delay: dropDelay,
+            times: [0, 0.5, 0.66, 0.8, 0.9, 1],
+            ease: ['easeIn', 'easeOut', 'easeIn', 'easeOut', 'easeIn'],
+          },
+          opacity: { duration: 0.22, delay: dropDelay },
+        }}
+      >
+      {/* Scatter layer: loose tilt that scroll / hover straightens */}
+      <motion.div
+        style={{ x, y, rotate, scale: lift }}
+        className="group flex flex-col will-change-transform"
+        onMouseEnter={handleEnter}
+        onMouseLeave={handleLeave}
+        onFocusCapture={() => setFocused(true)}
+        onBlurCapture={() => setFocused(false)}
+      >
+      {/* Visual Frame */}
+      <div
+        className={`relative w-full ${aspectClass} overflow-hidden bg-[#08080a] border border-white/10 group-hover:border-thynkGreen/60 transition-colors duration-500`}
       >
         <Link
           href={project.externalUrl || `/work/${project.slug}`}
@@ -339,7 +472,7 @@ function ProjectCard({ project, index, onQuickView }) {
             ⤢
           </button>
         )}
-      </motion.div>
+      </div>
 
       {/* Metadata Strip Below Frame */}
       <div className="mt-4 flex items-start justify-between gap-4">
@@ -362,7 +495,9 @@ function ProjectCard({ project, index, onQuickView }) {
           {project.year}
         </span>
       </div>
-    </motion.article>
+      </motion.div>
+      </motion.div>
+    </article>
   );
 }
 
@@ -475,6 +610,9 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
   const [activeFilter, setActiveFilter] = useState('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [lightboxProject, setLightboxProject] = useState<Project | null>(null);
+  const [throwId, setThrowId] = useState(0);
+  const [tidy, setTidy] = useState(false);
+  const compact = useCompact();
 
   const filtered = useMemo(() => {
     if (activeFilter === 'all') return projects;
@@ -557,6 +695,22 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
+            {viewMode === 'grid' && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (tidy) {
+                    setTidy(false);
+                    setThrowId((n) => n + 1);
+                  } else {
+                    setTidy(true);
+                  }
+                }}
+                className="mr-2 px-4 py-2 rounded-full font-futura text-[10px] tracking-[0.25em] uppercase border border-white/15 text-white/70 hover:border-thynkGreen hover:text-thynkGreen transition-all duration-300"
+              >
+                {tidy ? 'Drop again ↓' : 'Tidy up'}
+              </button>
+            )}
             {(['grid', 'list'] as const).map((m) => (
               <button
                 key={m}
@@ -581,15 +735,28 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
           <>
             {/* Photography & Film Showcase Grid */}
             {visualProjects.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16 items-start">
-                {visualProjects.map((project, idx) => (
-                  <ProjectCard
-                    key={project.slug}
-                    project={project}
-                    index={idx}
-                    onQuickView={setLightboxProject}
-                  />
-                ))}
+              <div className="overflow-x-clip -mx-6 px-6 sm:-mx-10 sm:px-10 md:-mx-14 md:px-14 pt-2">
+                <p
+                  aria-hidden="true"
+                  className={`font-hand text-xl text-white/70 mb-6 -rotate-2 transition-opacity duration-500 ${
+                    tidy ? 'opacity-0' : 'opacity-100'
+                  }`}
+                >
+                  scroll and they straighten up<span className="text-thynkGreen"> ↓</span>
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16 items-start">
+                  {visualProjects.map((project, idx) => (
+                    <ProjectCard
+                      key={`${project.slug}-${throwId}`}
+                      project={project}
+                      index={idx}
+                      onQuickView={setLightboxProject}
+                      throwId={throwId}
+                      tidy={tidy}
+                      compact={compact}
+                    />
+                  ))}
+                </div>
               </div>
             )}
 
