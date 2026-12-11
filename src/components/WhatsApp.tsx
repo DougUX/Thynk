@@ -20,8 +20,8 @@ export function WhatsAppIcon({ className = 'w-4 h-4' }: { className?: string }) 
 }
 
 /*
-  Floating WhatsApp button: a hard-edged black square with a white border,
-  bottom-right on every page. Teal on hover/focus (interaction colour).
+  Floating WhatsApp button: just the teal hand-drawn doodle, no box,
+  bottom-right on every page; "chat with me" writes in beside it on hover.
   Hidden on /contact, which carries its own WhatsApp block.
 */
 export function WhatsAppFloat() {
@@ -38,13 +38,21 @@ export function WhatsAppFloat() {
       title="WhatsApp Doug"
       onMouseEnter={() => setReplay((n) => n + 1)}
       onFocus={() => setReplay((n) => n + 1)}
-      className="group fixed z-40 right-4 bottom-4 sm:right-6 sm:bottom-6 md:right-8 md:bottom-8 flex items-center gap-0 bg-black border border-thynkGreen text-thynkGreen shadow-[4px_4px_0_0_#03FFD1] hover:shadow-[6px_6px_0_0_#03FFD1] hover:-translate-x-0.5 hover:-translate-y-0.5 focus-visible:outline-none transition-[box-shadow,transform] duration-200"
+      className="group fixed z-40 right-3 bottom-3 sm:right-5 sm:bottom-5 md:right-7 md:bottom-7 flex items-center focus-visible:outline-none"
     >
-      <span className="flex items-center justify-center w-14 h-14">
-        <WhatsAppDoodle className="w-9 h-9" replay={replay} />
+      {/* Handwritten hint on hover (desktop) */}
+      <span
+        aria-hidden="true"
+        className="hidden md:block pointer-events-none mr-1 font-hand text-[20px] leading-none text-white whitespace-nowrap opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-[opacity,transform] duration-300 motion-reduce:transition-none [text-shadow:0_1px_6px_rgba(0,0,0,0.8)]"
+      >
+        chat with me
       </span>
-      <span className="hidden md:block max-w-0 overflow-hidden whitespace-nowrap font-futura text-[10px] tracking-[0.3em] uppercase group-hover:max-w-[12rem] group-hover:pr-4 group-focus-visible:max-w-[12rem] group-focus-visible:pr-4 transition-[max-width,padding] duration-300 motion-reduce:transition-none">
-        WhatsApp Doug
+      <span className="flex items-center justify-center w-16 h-16 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6 group-active:scale-95 motion-reduce:transition-none">
+        <WhatsAppDoodle
+          className="w-14 h-14 drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
+          replay={replay}
+          backing
+        />
       </span>
     </a>
   );
@@ -67,7 +75,8 @@ const DOODLE = {
 
 // `margin` is the in-view margin: the contact page waits until the doodle is
 // a little way up the screen; fixed buttons near the bottom edge use 0px.
-export function WhatsAppDoodle({ className = 'w-14 h-14', replay = 0, margin = '0px' }) {
+// `backing` fills the bubble black so the doodle reads over photos.
+export function WhatsAppDoodle({ className = 'w-14 h-14', replay = 0, margin = '0px', backing = false }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin });
   const reduce = useReducedMotion();
@@ -97,6 +106,7 @@ export function WhatsAppDoodle({ className = 'w-14 h-14', replay = 0, margin = '
       className={`shrink-0 overflow-visible ${className}`}
     >
       <g key={replay}>
+        {backing && <path d={DOODLE.outer} fill="#000" stroke="none" />}
         <motion.path
           d={DOODLE.inner}
           stroke="none"

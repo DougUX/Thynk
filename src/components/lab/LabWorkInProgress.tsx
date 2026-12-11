@@ -3,6 +3,7 @@
 
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
+import Scribble, { HandNote } from './Scribble';
 
 const EASE = [0.16, 1, 0.3, 1];
 
@@ -21,8 +22,14 @@ export default function LabWorkInProgress() {
         transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
       >
         <span className="block">WORK</span>
-        <span className="block">IN PROGRESS.</span>
+        <span className="block">
+          IN <span className="whitespace-nowrap"><Scribble kind="squiggle" color="#FF2D2D" delay={0.9}>PROGRESS</Scribble><span className="text-thynkRed">.</span></span>
+        </span>
       </motion.h2>
+
+      <HandNote className="mt-8 text-[22px] md:text-[28px] -rotate-2" delay={1.4}>
+        (this whole page, honestly)
+      </HandNote>
 
       <motion.p
         className="text-white/50 font-futura text-sm leading-relaxed mt-8 max-w-lg"
