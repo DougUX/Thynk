@@ -58,7 +58,9 @@ Official website for **THYNK** (`https://www.thynk.uk`), a multidisciplinary cre
 ### Lab (`/lab`)
 - `src/app/lab/page.tsx` — Server Component that reads `public/assets/lab/gallery/` and `public/assets/lab/line-to-form/` via `fs.readdirSync` at build time.
 - `src/components/lab/LabLineToForm.tsx` — 7-step `FROM A LINE TO A FORM.` horizontal progression rail (`01 · Rough Pencil Sketch` → `07 · Alternative Form Study`) with lightbox.
-- `src/components/lab/LabSketchWall.tsx` — Responsive masonry archive displaying all synced Lab images with click-to-inspect lightbox.
+- `src/components/lab/LabSketchWall.tsx` — "The Desk": the archive as paper prints that fall onto a cutting mat at odd angles (seeded, so server and client match), with sticky notes; mouse users can drag any print (it comes to the top), click opens the lightbox; phones scatter less and only tap. `[ Tidy up ]` / `[ Mess it up ]`.
+- `src/components/lab/LabHero.tsx` — visitors can draw on the hero (mouse: press and drag; phones: tap Doodle first so the page still scrolls), white/teal/red pencils, "rub it out"; a teal one-line bottle draws itself.
+- `src/components/lab/Scribble.tsx` — hand-drawn underline/circle/strike/squiggle that draws over a word in view (paths are scaled to the word's pixel size; don't use non-scaling-stroke with pathLength, it dashes). `HandNote` = Indie Flower aside. `LabSketchToProduct` is a drag wipe between the pebble sketch and render.
 
 ### Contact (`/contact`)
 - Guided form: handwritten Indie Flower notes with self-drawing teal arrows (`src/components/contact/Guide.tsx`) point at the next step (name → email → services → message → send; company only when focused), greet the visitor by first name, and tick finished fields. The WhatsApp button is highlighted in teal with a hand-drawn bubble doodle (`WhatsAppDoodle` in `WhatsApp.tsx`) that draws itself in view and again on hover (same doodle on the floating WhatsApp button and in the menu); a note under it says visitors can skip the form and message Doug directly. Typed text is Indie Flower too (`font-hand`, 22px so phones don't zoom).
