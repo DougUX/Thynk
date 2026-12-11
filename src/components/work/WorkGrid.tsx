@@ -544,8 +544,14 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
       </div>
       </div>
 
-      {/* Metadata Strip Below Frame */}
-      <div className="mt-4 flex items-start justify-between gap-4">
+      {/* Metadata Strip: hidden in the pile, writes in on hover / focus */}
+      <div
+        className="mt-4 flex items-start justify-between gap-4 transition-all duration-300 ease-out"
+        style={{
+          opacity: hovered || focused ? 1 : 0,
+          transform: hovered || focused ? 'translateY(0)' : 'translateY(-6px)',
+        }}
+      >
         <div className="min-w-0">
           <div className="flex items-baseline gap-3">
             <span className="font-futura text-[10px] tracking-[0.25em] text-white/50">{num}</span>
