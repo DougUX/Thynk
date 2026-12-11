@@ -45,14 +45,12 @@ export default function ThynkLogo({
   size = 'md',
   glow = false,
   headerBrand = false,
-  brandTab = false,
   className = '',
 }: {
   variant?: 'horizontal' | 'mark' | 'stacked';
   size?: 'sm' | 'md' | 'lg' | 'xl';
   glow?: boolean;
   headerBrand?: boolean;
-  brandTab?: boolean;
   className?: string;
 }) {
   if (variant === 'mark') {
@@ -123,14 +121,6 @@ export default function ThynkLogo({
             imgClassName="transition-transform duration-500 group-hover/logo:scale-[1.06]"
           />
         </span>
-        {brandTab && (
-          /* Short red rule, measured to the emblem's ink: it spans
-             5.5%–94.5% of the mark box. */
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute left-[5.5%] w-[89%] top-[calc(100%+4px)] h-[3px] bg-thynkRed"
-          />
-        )}
       </span>
 
       <span

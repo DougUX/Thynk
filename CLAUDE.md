@@ -22,7 +22,7 @@ Official website for **THYNK** (`https://www.thynk.uk`), a multidisciplinary cre
 ## Brand System
 - **Background**: `#000000`
 - **Accent (thynkGreen)**: `#03FFD1` — interaction colour: hover, focus, CTAs, cursor, active filters.
-- **Signal red (thynkRed)**: `#FF2D2D` — punctuation and labels: headline full stops, the hero × and "2× Winner" stamp, page section labels (black text on a red block), square eyebrow markers, Lab step numbers, the short tab under the header logo, form errors, text selection. Never for hover/CTA states, and no full-width red bars (they read as alerts).
+- **Signal red (thynkRed)**: `#FF2D2D` — punctuation and labels: headline full stops, the hero × and "2× Winner" stamp, page section labels (black text on a red block), square eyebrow markers, Lab step numbers, form errors, text selection. Never for hover/CTA states, and no full-width red bars (they read as alerts). No red tab under the header logo (removed with the brain logo).
 - **Primary font**: `Futura` (`font-futura`). Futura is only built into Apple devices, so the stack is `Futura, Jost, Century Gothic`: Google Fonts `Jost` (loaded in `src/app/layout.tsx`) is what Windows and Android visitors see.
 - **Logo wordmark font**: Google Fonts `Syncopate` Bold (`700`), uppercase, `0.2em` (200) letter spacing — loaded in `src/app/layout.tsx`
 - **Logo component**: `src/components/ThynkLogo.tsx` uses the brain-and-T emblem `/assets/brand/thynkbrain.svg` (white line work, square) next to the THYNK wordmark. Favicons (`favicon.ico`, `icon.svg`, `icon-32/192/512.png`, `apple-touch-icon.png`) are the same mark, white on black.
