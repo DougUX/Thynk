@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion, useAnimationControls } from 'framer-motion';
 import { REVEAL_EASE, WIPE_HIDDEN, WIPE_SHOWN } from './scrollReveal';
+import { BRAIN_PATHS } from './Cursor';
 
 /*
   PageTransition — the curtain between pages.
@@ -26,7 +27,7 @@ import { REVEAL_EASE, WIPE_HIDDEN, WIPE_SHOWN } from './scrollReveal';
 const COVER = 0.62;   // s, panel rising to cover
 const UNCOVER = 0.78; // s, panel leaving through the top
 const TEXT_DONE = 800; // ms until the label has fully risen (0.2 s delay + 0.6 s)
-const HOLD_MIN = 140; // ms the label stays fully seen before uncovering
+const HOLD_MIN = 380; // ms the label stays fully seen before uncovering (lets the brain finish)
 const MAX_WAIT = 5000; // ms before uncovering even if the route hasn't landed
 
 const WIPE_GONE = 'inset(0% 0% 100% 0%)';
@@ -40,18 +41,22 @@ function labelFor(path) {
 
 /*
   The line: the single stroke from the intro film carries on between pages.
-  It writes itself across the curtain as it rises, loops once, and lands
-  just above the page name; as the curtain lifts, its tail chases the head
-  off. Drawn in a 0–100 box and scaled to the screen in pixels, so the
-  stroke stays round on any shape of screen.
+  It writes itself in from the right as the curtain rises, draws the THYNK
+  brain mark in line (teal over an off-register red, like the cursor), the
+  mark fills white for a beat, then the line runs on down to the page name.
+  As the curtain lifts, its tail chases the head off and the mark goes with
+  it. Laid out in screen pixels so strokes stay round on any screen shape.
 */
-const LINE = 'M104 16 C 88 10, 78 30, 66 25 S 50 7, 46 21 C 43 32, 53 38, 56 30 C 59 22, 50 16, 44 26 S 30 50, 21 52 S 7 58, 5 68';
-function fitLine(w, h) {
-  let i = 0;
-  return LINE.replace(/-?\d*\.?\d+/g, (n) => {
-    const v = parseFloat(n) * (i++ % 2 === 0 ? w / 100 : h / 100);
-    return String(Math.round(v * 10) / 10);
-  });
+function layoutLine(w, h) {
+  const S = Math.round(Math.min(w * 0.34, h * 0.36, 300));
+  const bx = Math.round(w / 2 - S / 2);
+  const by = Math.round(h * 0.4 - S / 2);
+  const P = (x, y) => `${Math.round(x)} ${Math.round(y)}`;
+  // Enters at the top right, swings in to the brain's top-right lobe.
+  const lead = `M${P(w + 20, h * 0.12)} C ${P(w * 0.82, h * 0.06)}, ${P(bx + S * 1.4, by - S * 0.2)}, ${P(bx + S * 0.84, by + S * 0.2)}`;
+  // Leaves from the bottom-left lobe and runs down towards the label.
+  const tail = `M${P(bx + S * 0.18, by + S * 0.84)} C ${P(bx - S * 0.2, by + S * 1.1)}, ${P(w * 0.2, h * 0.58)}, ${P(Math.max(24, w * 0.05), h * 0.66)}`;
+  return { w, h, S, bx, by, lead, tail, sw: (2 * 512) / S };
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -61,8 +66,11 @@ export default function PageTransition() {
   const pathname = usePathname();
   const panel = useAnimationControls();
   const text = useAnimationControls();
-  const line = useAnimationControls();
-  const [path, setPath] = useState(() => ({ d: fitLine(100, 100), w: 100, h: 100 }));
+  const lead = useAnimationControls();
+  const brain = useAnimationControls();
+  const fill = useAnimationControls();
+  const tail = useAnimationControls();
+  const [geo, setGeo] = useState(() => layoutLine(1600, 900));
   const [label, setLabel] = useState('');
   const [active, setActive] = useState(false);
   const busy = useRef(false);
@@ -90,9 +98,13 @@ export default function PageTransition() {
       setLabel(labelFor(url.pathname));
       const w = window.innerWidth;
       const h = window.innerHeight;
-      setPath({ d: fitLine(w, h), w, h });
-      line.set({ pathLength: 0, pathOffset: 0, opacity: 1 });
-      line.start({ pathLength: 1, transition: { duration: 1.05, ease: [0.45, 0, 0.2, 1], delay: 0.05 } });
+      setGeo(layoutLine(window.innerWidth, window.innerHeight));
+      [lead, brain, tail].forEach((c) => c.set({ pathLength: 0, pathOffset: 0 }));
+      fill.set({ opacity: 0 });
+      lead.start({ pathLength: 1, transition: { duration: 0.3, ease: [0.5, 0, 0.75, 0], delay: 0.05 } });
+      brain.start((i) => ({ pathLength: 1, transition: { duration: 0.6, ease: [0.3, 0, 0.3, 1], delay: 0.3 + i * 0.05 } }));
+      fill.start({ opacity: 1, transition: { duration: 0.35, ease: 'easeOut', delay: 0.95 } });
+      tail.start({ pathLength: 1, transition: { duration: 0.35, ease: [0.25, 1, 0.5, 1], delay: 0.95 } });
 
       panel.set({ clipPath: WIPE_HIDDEN });
       text.set({ y: '110%' });
@@ -112,12 +124,16 @@ export default function PageTransition() {
 
       window.dispatchEvent(new Event('thynk-page-reveal'));
       text.start({ y: '-110%', transition: { duration: 0.5, ease: REVEAL_EASE } });
-      line.start({ pathOffset: 1, pathLength: 0, transition: { duration: 0.7, ease: [0.55, 0, 0.45, 1] } });
+      const off = { pathOffset: 1, pathLength: 0, transition: { duration: 0.6, ease: [0.55, 0, 0.45, 1] } };
+      lead.start(off);
+      brain.start(off);
+      tail.start(off);
+      fill.start({ opacity: 0, transition: { duration: 0.3 } });
       await panel.start({ clipPath: WIPE_GONE, transition: { duration: UNCOVER, ease: REVEAL_EASE, delay: 0.08 } });
       setActive(false);
       busy.current = false;
     },
-    [router, panel, text, line],
+    [router, panel, text, lead, brain, fill, tail],
   );
 
   useEffect(() => {
@@ -157,14 +173,36 @@ export default function PageTransition() {
     >
       <svg
         className="absolute inset-0 w-full h-full overflow-visible"
-        viewBox={`0 0 ${path.w} ${path.h}`}
+        viewBox={`0 0 ${geo.w} ${geo.h}`}
         fill="none"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        {/* Off-register red under the teal, like the cursor's marks. */}
-        <motion.path d={path.d} stroke="#FF2D2D" strokeWidth="1.5" strokeOpacity="0.7" animate={line} initial={{ pathLength: 0 }} style={{ x: -3, y: 2 }} />
-        <motion.path d={path.d} stroke="#03FFD1" strokeWidth="2" animate={line} initial={{ pathLength: 0 }} />
+        {[
+          { stroke: '#FF2D2D', width: 1.5, op: 0.7, dx: -3, dy: 2 },
+          { stroke: '#03FFD1', width: 2, op: 1, dx: 0, dy: 0 },
+        ].map((l) => (
+          <g key={l.stroke} stroke={l.stroke} strokeOpacity={l.op} transform={`translate(${l.dx} ${l.dy})`}>
+            <motion.path d={geo.lead} strokeWidth={l.width} animate={lead} initial={{ pathLength: 0 }} />
+            <motion.path d={geo.tail} strokeWidth={l.width} animate={tail} initial={{ pathLength: 0 }} />
+            <g transform={`translate(${geo.bx} ${geo.by}) scale(${geo.S / 512})`}>
+              {BRAIN_PATHS.map((d, i) => (
+                <motion.path key={i} d={d} custom={i} strokeWidth={(l.width * 512) / geo.S} animate={brain} initial={{ pathLength: 0 }} />
+              ))}
+            </g>
+          </g>
+        ))}
+        {/* The mark settles white for a beat, like the header logo. */}
+        <motion.g
+          transform={`translate(${geo.bx} ${geo.by}) scale(${geo.S / 512})`}
+          fill="#FFFFFF"
+          initial={{ opacity: 0 }}
+          animate={fill}
+        >
+          {BRAIN_PATHS.map((d, i) => (
+            <path key={i} d={d} />
+          ))}
+        </motion.g>
       </svg>
       <div className="relative w-full px-5 sm:px-8 md:px-14 pb-10 md:pb-14 flex items-end justify-between gap-6">
         <div className="overflow-hidden">
