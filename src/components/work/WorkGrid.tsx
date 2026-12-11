@@ -5,7 +5,6 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import {
   motion,
   AnimatePresence,
-  useScroll,
   useSpring,
   useTransform,
   useInView,
@@ -199,9 +198,9 @@ function ProductLightbox({ project, projects, onClose, onSelect }) {
 /* ─── Scatter physics ─────────────────────────────────────────────────────
    Every card drops into its slot under gravity (fast fall, two small bounces,
    a little spin that rights itself on impact) and lands loose: tilted and
-   knocked left or right of the grid like letters thrown on a table. Scrolling
-   pulls each card straight as it rises through the screen, and hovering or
-   focusing a card snaps it straight at once. "Tidy up" straightens them all;
+   knocked left or right of the grid like letters thrown on a table, and stay
+   that way: scrolling keeps throwing new cards onto the pile, each one tossed
+   in from the left or right. Hovering or focusing a card snaps it straight. "Tidy up" straightens them all;
    "Drop again" re-throws the pile. Phones get smaller angles and offsets so
    the column stays easy to read and tap. */
 
@@ -224,30 +223,31 @@ function rng(seed) {
 function scatterFor(slug, throwId, index, compact, wide) {
   const r = rng(hashSeed(`${slug}:${throwId}`));
   // Wide (two-column) cards swing their corners much further, so tilt less.
-  const tilt = wide ? 0.5 : 1;
+  const tilt = wide ? 0.45 : 1;
   // Alternate left / right, with the odd one breaking the pattern.
   const side = (index % 2 === 0 ? -1 : 1) * (r() < 0.25 ? -1 : 1);
   return compact
     ? {
-        rot: side * (2.5 + r() * 5) * tilt,
-        dx: side * (4 + r() * 12),
-        dy: 6 + r() * 22,
-        spin: -side * (8 + r() * 14),
+        rot: side * (4 + r() * 7),
+        dx: side * (6 + r() * 14),
+        dy: -10 + r() * 30,
+        fromX: -side * (60 + r() * 120),
+        spin: -side * (20 + r() * 30),
         z: 1 + Math.floor(r() * 9),
-        delay: r() * 0.18,
+        delay: r() * 0.15,
       }
     : {
-        rot: side * (4 + r() * 11) * tilt,
-        dx: side * (12 + r() * 46),
-        dy: 18 + r() * 72,
-        spin: -side * (14 + r() * 26),
+        rot: side * (6 + r() * 14) * tilt,
+        dx: side * (24 + r() * 80) * (wide ? 0.6 : 1),
+        dy: -50 + r() * 110,
+        fromX: -side * (160 + r() * 260),
+        spin: -side * (25 + r() * 45),
         z: 1 + Math.floor(r() * 9),
-        delay: r() * 0.28,
+        delay: r() * 0.25,
       };
 }
 
 const DROP = 520; // px above the slot that a card falls from
-const smooth = (t) => t * t * (3 - 2 * t);
 
 function useCompact() {
   const [compact, setCompact] = useState(false);
@@ -279,13 +279,7 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
     [project.slug, throwId, index, compact, isLandscape]
   );
 
-  // 0 = as thrown, 1 = straight. Scroll straightens a card between its top
-  // entering the screen and its centre reaching ~55% of the viewport.
-  const { scrollYProgress } = useScroll({
-    target: slotRef,
-    offset: ['start end', compact ? 'center 0.72' : 'center 0.55'],
-  });
-  const scrolled = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.5 });
+  // 0 = as thrown, 1 = straight (hover, keyboard focus or Tidy up).
   const held = useSpring(0, { stiffness: 320, damping: 26 });
   const lift = useSpring(1, { stiffness: 380, damping: 28 });
 
@@ -294,9 +288,7 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
     lift.set(hovered && !compact ? 1.035 : 1);
   }, [hovered, focused, tidy, compact, held, lift]);
 
-  const loose = useTransform([scrolled, held], ([s, h]) =>
-    1 - Math.max(smooth(Math.min(1, Math.max(0, s))), h)
-  );
+  const loose = useTransform(held, (h) => 1 - h);
   const x = useTransform(loose, (l) => sc.dx * l);
   const y = useTransform(loose, (l) => sc.dy * l);
   const rotate = useTransform(loose, (l) => sc.rot * l);
@@ -332,10 +324,11 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
     >
       {/* Drop layer: gravity fall, bounce, spin rights itself on impact */}
       <motion.div
-        initial={{ y: -DROP, rotate: sc.spin, opacity: 0 }}
+        initial={{ x: sc.fromX, y: -DROP, rotate: sc.spin, opacity: 0 }}
         animate={
           inView
             ? {
+                x: [sc.fromX, 0, 0, 0, 0, 0],
                 y: [-DROP, 0, -26, 0, -7, 0],
                 rotate: [sc.spin, 0, wobble, 0, -wobble * 0.4, 0],
                 opacity: 1,
@@ -343,6 +336,12 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
             : undefined
         }
         transition={{
+          x: {
+            duration: 1.1,
+            delay: dropDelay,
+            times: [0, 0.5, 0.66, 0.8, 0.9, 1],
+            ease: ['easeOut', 'linear', 'linear', 'linear', 'linear'],
+          },
           y: {
             duration: 1.1,
             delay: dropDelay,
@@ -742,7 +741,9 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                     tidy ? 'opacity-0' : 'opacity-100'
                   }`}
                 >
-                  scroll and they straighten up<span className="text-thynkGreen"> ↓</span>
+                  <span className="[@media(hover:none)]:hidden">hover one to straighten it, or tidy up the lot</span>
+                  <span className="hidden [@media(hover:none)]:inline">tap one to open it, or tidy up the lot</span>
+                  <span className="text-thynkGreen"> ↓</span>
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16 items-start">
                   {visualProjects.map((project, idx) => (
