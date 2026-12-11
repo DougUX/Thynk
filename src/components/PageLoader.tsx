@@ -7,8 +7,8 @@ import { motion } from 'framer-motion';
 const DOCK_EASE = [0.22, 1, 0.36, 1];
 const DOCK_DURATION = 0.65; // ~650 ms continuous eased transition
 
-/* ─── Static T fallback: the liquid T logo (T-Logo.svg) ─────────────────── */
-const T_LOGO_SRC = '/assets/brand/T-Logo.svg';
+/* ─── Static mark: the THYNK logo (thynkbrain.svg), same as the header ─── */
+const T_LOGO_SRC = '/assets/brand/thynkbrain.svg';
 
 function StaticTealT({ className = '', style = {} }) {
   return (
@@ -535,7 +535,7 @@ export default function PageLoader() {
             <div className="absolute inset-0 w-full h-full flex flex-col items-center justify-center px-6">
               <div
                 ref={staticMarkRef}
-                className="w-[110px] h-[122px] sm:w-[136px] sm:h-[150px] flex items-center justify-center"
+                className="w-[122px] h-[122px] sm:w-[150px] sm:h-[150px] flex items-center justify-center"
               >
                 <StaticTealT className="w-full h-full" />
               </div>
@@ -591,7 +591,7 @@ export default function PageLoader() {
             }}
             style={{ position: 'fixed', pointerEvents: 'none', willChange: 'left, top, width, height, opacity' }}
           >
-            {/* The glass T from the film melts into the logo T as it flies,
+            {/* The glass T from the film melts into the logo as it flies,
                 so it lands looking exactly like the header mark. */}
             <motion.div
               className="absolute inset-0"
