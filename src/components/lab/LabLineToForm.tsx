@@ -159,6 +159,7 @@ export default function LabLineToForm({
             <button
               type="button"
               onClick={() => item.src && setActiveIdx(i)}
+              data-cursor={item.src ? 'expand' : undefined}
               disabled={!item.src}
               className="relative w-full aspect-[4/3] bg-[#08080a] border border-white/10 group-hover:border-thynkGreen/50 overflow-hidden transition-colors duration-300 text-left focus-visible:outline-none"
             >

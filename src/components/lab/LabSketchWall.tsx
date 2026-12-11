@@ -51,6 +51,7 @@ export default function LabSketchWall({
             key={img.src}
             type="button"
             onClick={() => setActiveIdx(i)}
+            data-cursor="expand"
             initial={{ opacity: 0, y: 32 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }}
@@ -151,6 +152,7 @@ export default function LabSketchWall({
                   type="button"
                   onClick={() => setActiveIdx((i) => (i === null ? null : (i + 1) % images.length))}
                   aria-label="Next image"
+                  data-cursor="next"
                   className="absolute right-0 sm:right-2 z-10 w-11 h-11 rounded-full bg-black/60 hover:bg-white/15 border border-white/15 text-white flex items-center justify-center"
                 >
                   →

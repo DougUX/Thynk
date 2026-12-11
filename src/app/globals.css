@@ -50,43 +50,63 @@ button:focus-visible {
    CUSTOM CURSOR
 ──────────────────────────────────────────────── */
 @media (hover: hover) and (pointer: fine) {
-  body { cursor: none; }
+  body,
+  a,
+  button,
+  [role='button'],
+  label,
+  select,
+  summary,
+  input,
+  textarea { cursor: none; }
 }
 
-.custom-cursor {
+/* Line-art cursor (src/components/Cursor.tsx) */
+.line-cursor-canvas {
   position: fixed;
-  width: 20px;
-  height: 20px;
-  border: 1.5px solid #03FFD1;
-  border-radius: 50%;
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-  z-index: 9999;
-  transition: width 0.2s ease, height 0.2s ease, background 0.2s ease;
-}
-
-.custom-cursor.view,
-.custom-cursor.play,
-.custom-cursor.drag,
-.custom-cursor.next {
-  width: 64px;
-  height: 64px;
-  background: rgba(3, 255, 209, 0.08);
-  border-color: #03FFD1;
-}
-
-.cursor-label {
-  position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #03FFD1;
-  font-size: 0.6rem;
-  letter-spacing: 0.1em;
-  font-family: 'Futura', 'Jost', 'Century Gothic', system-ui, sans-serif;
-  font-weight: 600;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9998;
+  transition: opacity 200ms linear;
 }
+
+.line-cursor-head {
+  position: fixed;
+  left: -60px;
+  top: -60px;
+  width: 120px;
+  height: 120px;
+  pointer-events: none;
+  z-index: 9999;
+  will-change: transform;
+  transition: opacity 200ms linear;
+}
+
+.line-cursor-svg {
+  overflow: visible;
+  transform: scale(var(--press, 1));
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.line-cursor-brain {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: visible;
+}
+
+.line-cursor-label {
+  font-family: 'Futura', 'Jost', 'Century Gothic', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  paint-order: stroke;
+}
+
 
 /* ────────────────────────────────────────────────
    SELECTION — signal red, the brand's second accent
