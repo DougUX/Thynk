@@ -14,10 +14,11 @@ import { useEffect, useRef, useState } from 'react';
     THYNK brain mark traces itself in line beside the pointer, red and teal
     first, closing into white, then the line runs off and it is gone again.
     Rate-limited so it reads as a signature, not a distraction.
-  - Over [data-cursor] targets the ring steps aside and the word (view,
-    play, drag, next, expand) writes itself in Indie Flower handwriting,
-    left to right like a pen. Links and buttons write a small "click"
-    beside the ring. A click writes the word again.
+  - Over [data-cursor] targets the word (view, play, drag, next, expand)
+    writes itself in white Indie Flower handwriting, left to right like a
+    pen, a little above-right of the ring, and floats after the pointer with
+    a soft lag. Links and buttons write a small "click" below-right. A click
+    writes the word again.
   - A click sends out two line rings, teal and red, slightly off register so
     they cross and mix, and the trail briefly runs teal into red.
   - Text fields turn the ring into a thin I-beam line.
@@ -69,6 +70,7 @@ export const Cursor = () => {
   const ringRef = useRef(null);
   const beamRef = useRef(null);
   const labelRef = useRef(null);
+  const wordRef = useRef(null);
   const writerRef = useRef(null);
   const burstRef = useRef(null);
   const brainRef = useRef(null);
@@ -88,6 +90,7 @@ export const Cursor = () => {
     const ring = ringRef.current;
     const beam = beamRef.current;
     const label = labelRef.current;
+    const wordEl = wordRef.current;
     const writer = writerRef.current;
     const burst = burstRef.current;
     const brain = brainRef.current;
@@ -120,6 +123,7 @@ export const Cursor = () => {
     let state = 'default';
     let pressed = false;
     let raf = 0;
+    let lastFrame = 0;
 
     const scrollX = () => window.scrollX || 0;
     const scrollY = () => window.scrollY || 0;
@@ -174,9 +178,26 @@ export const Cursor = () => {
     // so it appears the way a pen writes it.
     let word = '';
     let wordMode = '';
+    let wordShown = false;
+    let wx = 0;
+    let wy = 0;
+    let wordW = 0;
+    // Where the word wants to be: a little above-right of the ring (below-right
+    // for the small "click"), flipped left near the right edge.
+    const wordTarget = () => {
+      const big = wordMode !== 'link';
+      let x = cx + (big ? 26 : 18);
+      const y = cy + (big ? -20 : 26);
+      if (x + wordW > window.innerWidth - 10) x = cx - (big ? 26 : 18) - wordW;
+      return { x, y };
+    };
+    const placeWord = () => {
+      wordEl.style.transform = `translate3d(${wx}px, ${wy}px, 0)`;
+    };
     const writeWord = () => {
       if (!word) return;
       const box = label.getBBox();
+      wordW = box.width;
       const x0 = box.x - 3;
       writer.setAttribute('x', String(x0));
       writer.setAttribute('y', String(box.y - 6));
@@ -200,20 +221,21 @@ export const Cursor = () => {
       wordMode = mode;
       label.textContent = text;
       label.classList.toggle('is-small', mode === 'link');
-      if (mode === 'link') {
-        label.setAttribute('x', '15');
-        label.setAttribute('y', '21');
-        label.setAttribute('text-anchor', 'start');
-      } else {
-        label.setAttribute('x', '0');
-        label.setAttribute('y', '0');
-        label.setAttribute('text-anchor', 'middle');
+      if (!wordShown) {
+        // Appear at its spot beside the ring, then float after it.
+        const t = wordTarget();
+        wx = t.x;
+        wy = t.y;
+        placeWord();
       }
+      wordShown = true;
       writeWord();
+      wake();
     };
 
     const hideWord = () => {
       if (!word) return;
+      wordShown = false;
       word = '';
       wordMode = '';
       writer.getAnimations().forEach((a) => a.cancel());
@@ -224,8 +246,7 @@ export const Cursor = () => {
     const setState = (next, text) => {
       if (next === state && (next !== 'label' || word === text)) return;
       state = next;
-      // The written word is the cursor over [data-cursor] targets: no circle.
-      ring.style.opacity = next === 'text' || next === 'label' ? '0' : '1';
+      ring.style.opacity = next === 'text' ? '0' : '1';
       beam.style.opacity = next === 'text' ? '1' : '0';
       setRing(RING[next] ?? RING.default, false);
       if (next === 'label') {
@@ -394,7 +415,20 @@ export const Cursor = () => {
       }
 
       const waitingForBrain = !brainActive && travelled > BRAIN_AFTER_PX && now - lastActiveAt <= BRAIN_REST_MS + 50;
-      if (points.length || mix > 0 || waitingForBrain) wake();
+      // The word floats after the pointer on a soft spring-less ease.
+      let floating = false;
+      if (wordShown) {
+        const t = wordTarget();
+        const dt = Math.min(64, now - (lastFrame || now));
+        const k = 1 - Math.pow(1 - 0.09, dt / 16.7);
+        wx += (t.x - wx) * k;
+        wy += (t.y - wy) * k;
+        placeWord();
+        floating = Math.abs(t.x - wx) + Math.abs(t.y - wy) > 0.3;
+      }
+      lastFrame = now;
+
+      if (points.length || mix > 0 || waitingForBrain || floating) wake();
     };
 
     function wake() {
@@ -507,6 +541,28 @@ export const Cursor = () => {
         ))}
       </svg>
 
+
+      {/* The written word: floats beside the ring, written in Indie Flower. */}
+      <svg ref={wordRef} aria-hidden="true" className="line-cursor-word" width="1" height="1">
+          <defs>
+            <clipPath id="line-cursor-writer" clipPathUnits="userSpaceOnUse">
+              <rect ref={writerRef} x="-60" y="-30" width="0" height="60" />
+            </clipPath>
+          </defs>
+          <text
+            ref={labelRef}
+            x="0"
+            y="0"
+            textAnchor="start"
+            className="line-cursor-label"
+            fill="#FFFFFF"
+            stroke="#FFFFFF"
+            strokeWidth="0.35"
+            clipPath="url(#line-cursor-writer)"
+            style={{ opacity: 0 }}
+          />
+      </svg>
+
       {/* Head: ring, I-beam, label and click rings, centred on the pointer. */}
       <div ref={headRef} aria-hidden="true" className="line-cursor-head" style={{ opacity: 0 }}>
         <svg width="120" height="120" viewBox="-60 -60 120 120" className="line-cursor-svg">
@@ -536,24 +592,7 @@ export const Cursor = () => {
             strokeLinecap="round"
             style={{ opacity: 0, transition: 'opacity 160ms linear' }}
           />
-<defs>
-            <clipPath id="line-cursor-writer" clipPathUnits="userSpaceOnUse">
-              <rect ref={writerRef} x="-60" y="-30" width="0" height="60" />
-            </clipPath>
-          </defs>
-          <text
-            ref={labelRef}
-            x="0"
-            y="0"
-            dy="0.32em"
-            textAnchor="middle"
-            className="line-cursor-label"
-            fill={teal}
-            stroke={teal}
-            strokeWidth="0.35"
-            clipPath="url(#line-cursor-writer)"
-            style={{ opacity: 0 }}
-          />
+
         </svg>
       </div>
     </>
