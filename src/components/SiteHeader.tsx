@@ -172,7 +172,7 @@ export default function SiteHeader() {
           }}
         >
           <Link href="/" aria-label="THYNK Home" className="inline-flex items-center">
-            <ThynkLogo variant="horizontal" glow headerBrand brandTab />
+            <ThynkLogo variant="horizontal" glow headerBrand />
           </Link>
         </span>
 

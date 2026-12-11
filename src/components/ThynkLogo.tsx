@@ -2,11 +2,11 @@
 'use client';
 
 /* ───────────────────────────────────────────────────────────────────────────
-   ThynkLogo — liquid T emblem (/assets/brand/T-Logo.svg) & THYNK wordmark
+   ThynkLogo — brain-T emblem (/assets/brand/thynkbrain.svg) & THYNK wordmark
    ───────────────────────────────────────────────────────────────────────────
-   The emblem is Doug's vector liquid T: white fill, highlights cut out
-   (transparent), so it sits cleanly on any dark background and stays sharp
-   at every size. Its box keeps the artwork's 0.9 : 1 aspect.
+   The emblem is Doug's vector brain-and-T mark: white line work on a
+   transparent square, so it sits cleanly on any dark background and stays
+   sharp at every size. Its box is square, like the artwork.
 
    Variants:
    - "horizontal": T emblem + wide-tracked THYNK wordmark
@@ -15,7 +15,7 @@
    - "stacked":    T emblem above the THYNK wordmark
    ─────────────────────────────────────────────────────────────────────────── */
 
-export const T_LOGO_SRC = '/assets/brand/T-Logo.svg';
+export const T_LOGO_SRC = '/assets/brand/thynkbrain.svg';
 
 function TMark({ className = '', imgClassName = '', alt = 'THYNK' }) {
   return (
@@ -45,22 +45,20 @@ export default function ThynkLogo({
   size = 'md',
   glow = false,
   headerBrand = false,
-  brandTab = false,
   className = '',
 }: {
   variant?: 'horizontal' | 'mark' | 'stacked';
   size?: 'sm' | 'md' | 'lg' | 'xl';
   glow?: boolean;
   headerBrand?: boolean;
-  brandTab?: boolean;
   className?: string;
 }) {
   if (variant === 'mark') {
     const dims = {
-      sm: 'w-[27px] h-[30px]',
-      md: 'w-9 h-10',
-      lg: 'w-[63px] h-[70px]',
-      xl: 'w-[87px] h-[97px] sm:w-28 sm:h-[125px]',
+      sm: 'w-[30px] h-[30px]',
+      md: 'w-10 h-10',
+      lg: 'w-[70px] h-[70px]',
+      xl: 'w-[97px] h-[97px] sm:w-[125px] sm:h-[125px]',
     }[size];
 
     return (
@@ -92,7 +90,7 @@ export default function ThynkLogo({
             background="radial-gradient(ellipse at 50% 45%, rgba(255,255,255,0.34) 0%, rgba(3,255,209,0.16) 52%, transparent 75%)"
           />
         )}
-        <TMark className="w-[45%] aspect-[9/10]" />
+        <TMark className="w-[45%] aspect-square" />
         <span
           className="text-white uppercase leading-none"
           style={{ fontFamily: "'Syncopate', sans-serif", fontWeight: 700, letterSpacing: '0.2em', fontSize: '1.15em' }}
@@ -109,7 +107,7 @@ export default function ThynkLogo({
       <span className="relative flex flex-shrink-0">
         <span
           data-header-mark={headerBrand ? 'true' : undefined}
-          className="relative w-[31px] h-[34px] md:w-[34px] md:h-[38px] flex-shrink-0"
+          className="relative w-9 h-9 md:w-10 md:h-10 flex-shrink-0"
         >
           {glow && (
             <Glow
@@ -123,14 +121,6 @@ export default function ThynkLogo({
             imgClassName="transition-transform duration-500 group-hover/logo:scale-[1.06]"
           />
         </span>
-        {brandTab && (
-          /* Short red rule, measured to the T's crossbar: it spans 3.5%–94%
-             of the mark box. */
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute left-[3.5%] w-[90.5%] top-[calc(100%+4px)] h-[3px] bg-thynkRed"
-          />
-        )}
       </span>
 
       <span

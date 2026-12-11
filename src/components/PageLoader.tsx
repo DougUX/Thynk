@@ -4,17 +4,114 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 
+/* ───────────────────────────────────────────────────────────────────────────
+   PageLoader — the home-page intro film
+   ───────────────────────────────────────────────────────────────────────────
+   Doug's line-art films draw a head, a brain, the T, then the THYNK brain
+   mark, which shrinks and glides to the top-left corner on its own. While
+   that glide plays, the film itself is scaled and moved in step with it so
+   the mark lands exactly on the header logo, at the header logo's size.
+   The header then appears underneath and the film fades away: no jump, no
+   separate logo flying across the screen.
+
+   If the film can't play (no autoplay, error, very slow network) a static
+   mark + wordmark shows instead and docks into the header.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+const LOGO_SRC = '/assets/brand/thynkbrain.svg';
+
+// Where the brain mark's ink sits inside thynkbrain.svg's square box.
+const SVG_INK = { x0: 0.054, y0: 0.078, x1: 0.947, y1: 0.936 };
+
+/* Each film: its aspect, where its mark comes to rest (fractions of the
+   frame, measured from the last frame) and how far its own glide has got at
+   each moment (measured from the mark's width), so ours moves in step. */
+const FILMS = {
+  desktop: {
+    src: '/Thynk-Lab-Videos/introdesktop.mp4',
+    aspect: 16 / 9,
+    mark: { x0: 0.0526, y0: 0.075, x1: 0.225, y1: 0.3731 },
+    glide: [
+      [9.0, 0], [9.125, 0.03], [9.25, 0.076], [9.375, 0.138], [9.5, 0.222],
+      [9.625, 0.33], [9.75, 0.44], [9.875, 0.573], [10.0, 0.7], [10.125, 0.818],
+      [10.25, 0.91], [10.375, 0.97], [10.5, 0.996], [10.6, 1],
+    ],
+  },
+  mobile: {
+    src: '/Thynk-Lab-Videos/intromobile.mp4',
+    aspect: 9 / 16,
+    mark: { x0: 0.0889, y0: 0.0542, x1: 0.3315, y1: 0.1979 },
+    glide: [
+      [8.8, 0], [8.875, 0.013], [9.0, 0.044], [9.125, 0.108], [9.25, 0.193],
+      [9.375, 0.294], [9.5, 0.405], [9.625, 0.513], [9.75, 0.614], [9.875, 0.706],
+      [10.0, 0.785], [10.125, 0.851], [10.25, 0.905], [10.375, 0.949], [10.5, 0.981],
+      [10.625, 0.997], [10.75, 1],
+    ],
+  },
+};
+
+const OBJECT_POS_X = 0.25; // keep the left of the frame (where the mark lands) when the sides are cropped
+const FADE_S = 0.45;
 const DOCK_EASE = [0.22, 1, 0.36, 1];
-const DOCK_DURATION = 0.65; // ~650 ms continuous eased transition
+const DOCK_S = 0.65;
 
-/* ─── Static T fallback: the liquid T logo (T-Logo.svg) ─────────────────── */
-const T_LOGO_SRC = '/assets/brand/T-Logo.svg';
+function glideAt(film, t) {
+  const g = film.glide;
+  if (t <= g[0][0]) return 0;
+  for (let i = 1; i < g.length; i++) {
+    if (t <= g[i][0]) {
+      const [t0, p0] = g[i - 1];
+      const [t1, p1] = g[i];
+      return p0 + ((t - t0) / (t1 - t0)) * (p1 - p0);
+    }
+  }
+  return 1;
+}
 
-function StaticTealT({ className = '', style = {} }) {
+/* The transform that puts the film's resting mark exactly on the header mark. */
+function landingTransform(film) {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  let renderW, renderH, offX = 0, offY = 0;
+  if (film.aspect > vw / vh) {
+    renderH = vh;
+    renderW = vh * film.aspect;
+    offX = (vw - renderW) * OBJECT_POS_X;
+  } else {
+    renderW = vw;
+    renderH = vw / film.aspect;
+    offY = (vh - renderH) / 2;
+  }
+  const m = film.mark;
+  const L = {
+    x: offX + m.x0 * renderW,
+    y: offY + m.y0 * renderH,
+    w: (m.x1 - m.x0) * renderW,
+    h: (m.y1 - m.y0) * renderH,
+  };
+
+  const el = document.querySelector('[data-header-mark="true"]');
+  const r = el ? el.getBoundingClientRect() : { left: 20, top: 20, width: 40, height: 40 };
+  const H = {
+    x: r.left + SVG_INK.x0 * r.width,
+    y: r.top + SVG_INK.y0 * r.height,
+    w: (SVG_INK.x1 - SVG_INK.x0) * r.width,
+    h: (SVG_INK.y1 - SVG_INK.y0) * r.height,
+  };
+
+  const s = Math.sqrt((H.w / L.w) * (H.h / L.h));
+  return {
+    s,
+    tx: H.x + H.w / 2 - s * (L.x + L.w / 2),
+    ty: H.y + H.h / 2 - s * (L.y + L.h / 2),
+  };
+}
+
+function StaticMark({ className = '' }) {
   return (
-    <span className={`relative inline-block select-none ${className}`} style={style}>
+    <span className={`relative inline-block select-none ${className}`}>
       <img
-        src={T_LOGO_SRC}
+        src={LOGO_SRC}
         alt="THYNK"
         draggable={false}
         className="pointer-events-none absolute inset-0 w-full h-full object-contain"
@@ -23,402 +120,174 @@ function StaticTealT({ className = '', style = {} }) {
   );
 }
 
-/* ─── Extract Transparent Teal-T PNG + Exact On-Screen Box from Video ───── */
-const LOADER_DESKTOP_SRC = '/Thynk-Lab-Videos/introdesktop.mp4';
-const LOADER_MOBILE_SRC = '/Thynk-Lab-Videos/intromobile.mp4';
-
-function extractMarkFromVideo(videoEl) {
-  try {
-    const vw = videoEl.videoWidth;
-    const vh = videoEl.videoHeight;
-    if (!vw || !vh) return null;
-
-    const fullCanvas = document.createElement('canvas');
-    fullCanvas.width = vw;
-    fullCanvas.height = vh;
-    const ctx = fullCanvas.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return null;
-
-    ctx.drawImage(videoEl, 0, 0, vw, vh);
-    const imgData = ctx.getImageData(0, 0, vw, vh);
-    const d = imgData.data;
-
-    // The liquid intro ends on a glass T over a dark, slightly grey stage
-    // scattered with droplets. Find the T as the largest bright blob on a
-    // coarse grid, so droplets and ripples never stretch the crop.
-    const CELL = Math.max(4, Math.round(Math.max(vw, vh) / 320));
-    const gw = Math.ceil(vw / CELL);
-    const gh = Math.ceil(vh / CELL);
-    const grid = new Uint8Array(gw * gh);
-    for (let y = 0; y < vh; y++) {
-      for (let x = 0; x < vw; x++) {
-        const idx = (y * vw + x) * 4;
-        if (Math.max(d[idx], d[idx + 1], d[idx + 2]) > 60) {
-          grid[((y / CELL) | 0) * gw + ((x / CELL) | 0)] = 1;
-        }
-      }
-    }
-
-    const seen = new Uint8Array(gw * gh);
-    const queue = new Int32Array(gw * gh);
-    let best = null;
-    for (let i = 0; i < grid.length; i++) {
-      if (!grid[i] || seen[i]) continue;
-      let head = 0, tail = 0, count = 0;
-      let gx0 = gw, gy0 = gh, gx1 = 0, gy1 = 0;
-      queue[tail++] = i;
-      seen[i] = 1;
-      while (head < tail) {
-        const c = queue[head++];
-        const cx = c % gw;
-        const cy = (c / gw) | 0;
-        count++;
-        if (cx < gx0) gx0 = cx;
-        if (cx > gx1) gx1 = cx;
-        if (cy < gy0) gy0 = cy;
-        if (cy > gy1) gy1 = cy;
-        for (let dy = -1; dy <= 1; dy++) {
-          const ny = cy + dy;
-          if (ny < 0 || ny >= gh) continue;
-          for (let dx = -1; dx <= 1; dx++) {
-            const nx = cx + dx;
-            if (nx < 0 || nx >= gw) continue;
-            const n = ny * gw + nx;
-            if (grid[n] && !seen[n]) {
-              seen[n] = 1;
-              queue[tail++] = n;
-            }
-          }
-        }
-      }
-      if (!best || count > best.count) best = { count, gx0, gy0, gx1, gy1 };
-    }
-
-    if (!best || best.count < 40) return null;
-
-    let minX = Math.max(0, best.gx0 * CELL - 4);
-    let minY = Math.max(0, best.gy0 * CELL - 4);
-    let maxX = Math.min(vw - 1, (best.gx1 + 1) * CELL + 4);
-    let maxY = Math.min(vh - 1, (best.gy1 + 1) * CELL + 4);
-
-    // Key the stage out of the crop: dark grey goes clear, the glass stays.
-    for (let y = minY; y <= maxY; y++) {
-      for (let x = minX; x <= maxX; x++) {
-        const idx = (y * vw + x) * 4;
-        const lum = Math.max(d[idx], d[idx + 1], d[idx + 2]);
-        d[idx + 3] = lum <= 28 ? 0 : lum >= 70 ? 255 : Math.round(((lum - 28) / 42) * 255);
-      }
-    }
-
-    ctx.putImageData(imgData, 0, 0);
-
-    const cropW = maxX - minX + 1;
-    const cropH = maxY - minY + 1;
-    const cropCanvas = document.createElement('canvas');
-    cropCanvas.width = cropW;
-    cropCanvas.height = cropH;
-    const cctx = cropCanvas.getContext('2d');
-    if (!cctx) return null;
-    cctx.drawImage(fullCanvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
-
-    // Map crop box into exact rendered on-screen pixel rect (full-screen object-cover math)
-    const vRect = videoEl.getBoundingClientRect();
-    const videoAspect = vw / vh;
-    const boxAspect = vRect.width / Math.max(1, vRect.height);
-
-    let renderW = vRect.width;
-    let renderH = vRect.height;
-    let offsetX = 0;
-    let offsetY = 0;
-
-    if (videoAspect > boxAspect) {
-      // Video is wider than viewport: height fills 100%, width overflows & centers horizontally
-      renderH = vRect.height;
-      renderW = vRect.height * videoAspect;
-      offsetX = (vRect.width - renderW) / 2;
-    } else {
-      // Video is taller than viewport: width fills 100%, height overflows & centers vertically
-      renderW = vRect.width;
-      renderH = vRect.width / videoAspect;
-      offsetY = (vRect.height - renderH) / 2;
-    }
-
-    const screenRect = {
-      left: vRect.left + offsetX + (minX / vw) * renderW,
-      top: vRect.top + offsetY + (minY / vh) * renderH,
-      width: (cropW / vw) * renderW,
-      height: (cropH / vh) * renderH,
-    };
-
-    return {
-      dataUrl: cropCanvas.toDataURL('image/png'),
-      screenRect,
-    };
-  } catch (e) {
-    return null;
-  }
-}
+const WORDMARK_STYLE = {
+  fontFamily: "'Syncopate', sans-serif",
+  fontWeight: 700,
+  color: '#FFFFFF',
+  textTransform: 'uppercase',
+  letterSpacing: '0.2em',
+  fontSize: 'clamp(16px, 2.2vw, 24px)',
+  lineHeight: 1,
+  whiteSpace: 'nowrap',
+};
 
 export default function PageLoader() {
-  // Phases: 'playing' | 'wordmark' | 'fallback' | 'reduced' | 'reduced-fade' | 'dock' | 'done'
+  // 'playing' | 'landed' | 'fallback' | 'dock' | 'fading' | 'done'
   const [phase, setPhase] = useState('playing');
-  const [capturedT, setCapturedT] = useState(null);
   const [dockGeom, setDockGeom] = useState(null);
-  const [fadingOutPair, setFadingOutPair] = useState(false);
 
   const videoRef = useRef(null);
+  const filmRef = useRef(FILMS.desktop);
+  const landingRef = useRef(null);
   const staticMarkRef = useRef(null);
   const wordmarkRef = useRef(null);
-  const capturedTRef = useRef(null);
   const pageReadyRef = useRef(false);
-  const wordmarkDoneRef = useRef(false);
-  const reducedMotionRef = useRef(false);
+  const landedRef = useRef(false);
+  const finishingRef = useRef(false);
   const mountedRef = useRef(true);
-  const dockStartedRef = useRef(false);
+  const phaseRef = useRef('playing');
+  phaseRef.current = phase;
 
   const revealHeader = () => {
-    if (typeof window !== 'undefined') {
-      window.__thynkLoaderDone = true;
-      window.dispatchEvent(new Event('thynk-loader-reveal-header'));
-    }
+    window.__thynkLoaderDone = true;
+    window.dispatchEvent(new Event('thynk-loader-reveal-header'));
   };
 
-  const finishLoader = () => {
+  /* Film landed + page ready: show the header under the film, fade out. */
+  const finishFilm = () => {
+    if (finishingRef.current || !mountedRef.current) return;
+    finishingRef.current = true;
     revealHeader();
-    if (mountedRef.current) {
-      setPhase('done');
-    }
+    setPhase('fading');
+    setTimeout(() => mountedRef.current && setPhase('done'), FADE_S * 1000 + 60);
   };
 
-  /* ── Measure exact start & target header rects and kick off 650ms dock ── */
-  const startDockTransition = () => {
-    if (dockStartedRef.current || !mountedRef.current) return;
-    dockStartedRef.current = true;
+  const maybeFinish = () => {
+    if (!pageReadyRef.current || !landedRef.current) return;
+    if (phaseRef.current === 'fallback') startDock();
+    else finishFilm();
+  };
 
-    // Reduced-motion path: fade directly into the header without moving elements
-    if (reducedMotionRef.current) {
-      revealHeader();
-      setPhase('reduced-fade');
-      setTimeout(() => finishLoader(), 380);
-      return;
-    }
-
-    const targetMarkEl = document.querySelector('[data-header-mark="true"]');
-    const targetTextEl = document.querySelector('[data-header-wordmark="true"]');
-    const startTextEl = wordmarkRef.current;
-
-    // Start rect for the teal T: exact extracted box from video, or static mark element
-    let startMarkRect = capturedTRef.current?.screenRect || null;
-    if (!startMarkRect && staticMarkRef.current) {
-      const r = staticMarkRef.current.getBoundingClientRect();
-      startMarkRect = { left: r.left, top: r.top, width: r.width, height: r.height };
-    }
-    if (!startMarkRect && videoRef.current) {
-      const r = videoRef.current.getBoundingClientRect();
-      const size = Math.min(r.width, r.height) * 0.55;
-      startMarkRect = {
-        left: r.left + (r.width - size) / 2,
-        top: r.top + (r.height - size) / 2,
-        width: size,
-        height: size,
-      };
-    }
-
-    const startTextRect = startTextEl
-      ? startTextEl.getBoundingClientRect()
-      : {
-          left: window.innerWidth / 2 - 70,
-          top: window.innerHeight / 2 + 80,
-          width: 140,
-          height: 24,
-        };
-
-    const targetMarkRect = targetMarkEl
-      ? targetMarkEl.getBoundingClientRect()
-      : { left: 56, top: 20, width: 44, height: 38 };
-
-    const targetTextRect = targetTextEl
-      ? targetTextEl.getBoundingClientRect()
-      : { left: 114, top: 31, width: 105, height: 17 };
-
+  /* Fallback only: the static mark + wordmark glide into the header. */
+  const startDock = () => {
+    if (finishingRef.current || !mountedRef.current) return;
+    finishingRef.current = true;
+    const rect = (el, fb) => {
+      if (!el) return fb;
+      const r = el.getBoundingClientRect();
+      return { left: r.left, top: r.top, width: r.width, height: r.height };
+    };
+    const fb = { left: 20, top: 20, width: 40, height: 40 };
     setDockGeom({
-      startMark: startMarkRect,
-      targetMark: {
-        left: targetMarkRect.left,
-        top: targetMarkRect.top,
-        width: targetMarkRect.width,
-        height: targetMarkRect.height,
-      },
-      startText: {
-        left: startTextRect.left,
-        top: startTextRect.top,
-        width: startTextRect.width,
-        height: startTextRect.height,
-      },
-      targetText: {
-        left: targetTextRect.left,
-        top: targetTextRect.top,
-        width: targetTextRect.width,
-        height: targetTextRect.height,
-      },
+      startMark: rect(staticMarkRef.current, fb),
+      targetMark: rect(document.querySelector('[data-header-mark="true"]'), fb),
+      startText: rect(wordmarkRef.current, fb),
+      targetText: rect(document.querySelector('[data-header-wordmark="true"]'), fb),
     });
-
     setPhase('dock');
-
-    // Seamless handoff in the final 130ms of the 650ms transition
-    setTimeout(() => {
-      if (!mountedRef.current) return;
-      revealHeader();
-      setFadingOutPair(true);
-    }, 520);
-
-    setTimeout(() => {
-      finishLoader();
-    }, 680);
+    setTimeout(() => mountedRef.current && revealHeader(), DOCK_S * 1000 - 130);
+    setTimeout(() => mountedRef.current && setPhase('done'), DOCK_S * 1000 + 40);
   };
 
-  const maybeProceed = () => {
-    if (pageReadyRef.current && wordmarkDoneRef.current) {
-      startDockTransition();
-    }
+  const triggerFallback = () => {
+    if (finishingRef.current || phaseRef.current === 'fallback') return;
+    setPhase('fallback');
+    setTimeout(() => {
+      landedRef.current = true;
+      maybeFinish();
+    }, 900);
   };
 
-  /* ── Page readiness, font readiness, reduced motion & playback bootstrap ─ */
+  /* Page readiness + film setup */
   useEffect(() => {
     mountedRef.current = true;
     window.__thynkLoaderDone = false;
     window.dispatchEvent(new Event('thynk-loader-start'));
 
-    const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    reducedMotionRef.current = isReduced;
-
     let loadDone = document.readyState === 'complete';
     let fontsDone = !document.fonts;
-
-    const markPageReady = () => {
+    const markReady = () => {
       if (loadDone && fontsDone && !pageReadyRef.current) {
         pageReadyRef.current = true;
-        maybeProceed();
+        maybeFinish();
       }
     };
+    const onLoad = () => { loadDone = true; markReady(); };
+    if (!loadDone) window.addEventListener('load', onLoad);
+    document.fonts?.ready?.then(() => { fontsDone = true; markReady(); });
+    // Slow third-party resources never trap the intro.
+    const readyCap = setTimeout(() => { loadDone = true; fontsDone = true; markReady(); }, 2600);
 
-    const onWindowLoad = () => {
-      loadDone = true;
-      markPageReady();
-    };
-
-    if (!loadDone) {
-      window.addEventListener('load', onWindowLoad);
-    }
-
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        fontsDone = true;
-        markPageReady();
-      });
-    }
-
-    // Safety cap so slow third-party resources never trap the loader
-    const readyCap = setTimeout(() => {
-      loadDone = true;
-      fontsDone = true;
-      markPageReady();
-    }, 2600);
-
-    if (isReduced) {
-      setPhase('reduced');
-      const minHold = setTimeout(() => {
-        wordmarkDoneRef.current = true;
-        maybeProceed();
-      }, 480);
-
-      return () => {
-        mountedRef.current = false;
-        clearTimeout(readyCap);
-        clearTimeout(minHold);
-        window.removeEventListener('load', onWindowLoad);
-        revealHeader();
-      };
-    }
-
-    // Play the loader once, muted and inline: portrait 9:16 cut on portrait
-    // screens (phones, upright tablets), 16:9 cut everywhere else.
     const v = videoRef.current;
+    const isPortrait = window.matchMedia('(max-aspect-ratio: 1/1)').matches;
+    const film = isPortrait ? FILMS.mobile : FILMS.desktop;
+    filmRef.current = film;
+
+    let raf = 0;
     let fallbackTimer = null;
 
     if (v) {
-      const isPortrait = window.matchMedia('(max-aspect-ratio: 1/1)').matches;
-      v.src = isPortrait ? LOADER_MOBILE_SRC : LOADER_DESKTOP_SRC;
-      // Both cuts end with the T near the left edge. When the screen is
-      // narrower than the video, object-cover trims the sides, so bias the
-      // crop to the right to keep the T whole.
-      v.style.objectPosition = '25% 50%';
+      v.src = film.src;
+      v.style.objectPosition = `${OBJECT_POS_X * 100}% 50%`;
+      v.style.transformOrigin = '0 0';
       v.muted = true;
-      v.play().catch(() => {
-        if (mountedRef.current && !dockStartedRef.current) {
-          triggerStaticFallback();
-        }
-      });
-
-      // Fallback if video fails to load metadata within 2.5s
+      v.play().catch(() => mountedRef.current && triggerFallback());
       fallbackTimer = setTimeout(() => {
-        if (mountedRef.current && v.readyState === 0 && !dockStartedRef.current) {
-          triggerStaticFallback();
-        }
+        if (mountedRef.current && v.readyState === 0) triggerFallback();
       }, 2500);
+
+      landingRef.current = landingTransform(film);
+      const onResize = () => { landingRef.current = landingTransform(film); };
+      window.addEventListener('resize', onResize);
+
+      const tick = () => {
+        const q = glideAt(film, v.currentTime || 0);
+        const { s, tx, ty } = landingRef.current;
+        v.style.transform =
+          q > 0 ? `translate(${q * tx}px, ${q * ty}px) scale(${1 + (s - 1) * q})` : '';
+        if (q >= 1 && !landedRef.current) {
+          landedRef.current = true;
+          if (mountedRef.current) setPhase((p) => (p === 'playing' ? 'landed' : p));
+          maybeFinish();
+        }
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+
+      return () => {
+        mountedRef.current = false;
+        cancelAnimationFrame(raf);
+        clearTimeout(readyCap);
+        if (fallbackTimer) clearTimeout(fallbackTimer);
+        window.removeEventListener('load', onLoad);
+        window.removeEventListener('resize', onResize);
+        revealHeader();
+      };
     }
 
     return () => {
       mountedRef.current = false;
       clearTimeout(readyCap);
-      if (fallbackTimer) clearTimeout(fallbackTimer);
-      window.removeEventListener('load', onWindowLoad);
+      window.removeEventListener('load', onLoad);
       revealHeader();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const triggerStaticFallback = () => {
-    if (dockStartedRef.current) return;
-    setPhase('fallback');
-    setTimeout(() => {
-      wordmarkDoneRef.current = true;
-      maybeProceed();
-    }, 520);
-  };
-
-  const handleVideoEnded = () => {
-    const v = videoRef.current;
-    if (v) {
-      v.pause();
-      const extracted = extractMarkFromVideo(v);
-      if (extracted) {
-        capturedTRef.current = extracted;
-        setCapturedT(extracted);
-      }
-    }
-    setPhase('wordmark');
-    setTimeout(() => {
-      wordmarkDoneRef.current = true;
-      maybeProceed();
-    }, 520);
-  };
-
-  /* ── Skip: a click, tap or key press jumps to the film's last frame, so the
-        usual T-extraction and dock still run (just sooner). ── */
-  const skippedRef = useRef(false);
+  /* Skip: a click, tap or key press jumps to the moment the mark lands. */
   const skipIntro = () => {
-    if (skippedRef.current || dockStartedRef.current) return;
-    skippedRef.current = true;
+    if (phaseRef.current !== 'playing') return;
     const v = videoRef.current;
-    if (v && Number.isFinite(v.duration) && v.duration > 0.2) {
+    const film = filmRef.current;
+    const landAt = film.glide[film.glide.length - 1][0] + 0.02;
+    if (v && Number.isFinite(v.duration) && v.duration > landAt) {
       try {
-        v.currentTime = Math.max(0, v.duration - 0.05);
+        v.currentTime = landAt;
         v.play().catch(() => {});
         return;
       } catch (e) {}
     }
-    triggerStaticFallback();
+    triggerFallback();
   };
   useEffect(() => {
     if (phase !== 'playing') return;
@@ -437,226 +306,91 @@ export default function PageLoader() {
 
   if (phase === 'done') return null;
 
+  const isFallback = phase === 'fallback';
   const isDocking = phase === 'dock' && dockGeom;
-  const isReducedFade = phase === 'reduced-fade';
-  const showWordmark = phase === 'wordmark' || phase === 'fallback' || phase === 'reduced' || isReducedFade;
-  const showStaticT = phase === 'fallback' || phase === 'reduced' || isReducedFade;
+  const isFading = phase === 'fading';
 
   return (
-    <div
+    <motion.div
       className="fixed inset-0 z-[9999] select-none overflow-hidden"
-      style={{
-        width: '100vw',
-        height: '100dvh',
-        pointerEvents: isDocking || isReducedFade ? 'none' : 'auto',
-      }}
+      style={{ width: '100vw', height: '100dvh', pointerEvents: isFading || isDocking ? 'none' : 'auto' }}
+      initial={{ opacity: 1 }}
+      animate={{ opacity: isFading ? 0 : 1 }}
+      transition={{ duration: FADE_S, ease: 'easeOut' }}
     >
-      {/* ── Full-screen black overlay — fades out during 650ms travel ── */}
+      {/* Black stage: the film shrinks onto it during the glide. */}
       <motion.div
-        className="absolute inset-0 w-full h-full bg-black"
+        className="absolute inset-0 bg-black"
         initial={{ opacity: 1 }}
-        animate={{ opacity: isDocking || isReducedFade ? 0 : 1 }}
-        transition={{
-          duration: isReducedFade ? 0.35 : DOCK_DURATION,
-          ease: DOCK_EASE,
-        }}
+        animate={{ opacity: isDocking ? 0 : 1 }}
+        transition={{ duration: DOCK_S, ease: DOCK_EASE }}
       />
 
-      {/* ── Full-screen video stage + wordmark directly below the formed T ── */}
-      {!isDocking && (
-        <motion.div
-          className="absolute inset-0 w-full h-full"
-          initial={{ opacity: 1 }}
-          animate={{ opacity: isReducedFade ? 0 : 1 }}
-          transition={{ duration: 0.35, ease: 'easeOut' }}
-        >
-          {!showStaticT ? (
-            <>
-              {/* Full-screen edge-to-edge loader video */}
-              <video
-                ref={videoRef}
-                muted
-                playsInline
-                autoPlay
-                preload="auto"
-                disablePictureInPicture
-                onEnded={handleVideoEnded}
-                onError={triggerStaticFallback}
-                className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-              />
-
-              {phase === 'playing' && (
-                <button
-                  type="button"
-                  onClick={skipIntro}
-                  className="absolute right-5 bottom-[max(20px,env(safe-area-inset-bottom))] sm:right-8 sm:bottom-8 z-10 inline-flex items-center min-h-[44px] px-3 font-futura text-[11px] tracking-[0.3em] uppercase text-white/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thynkGreen rounded"
-                >
-                  Skip intro
-                </button>
-              )}
-
-              {/* Live HTML wordmark "THYNK" positioned directly below the formed teal T */}
-              <motion.span
-                ref={wordmarkRef}
-                initial={{ opacity: 0, x: '-50%', y: 8 }}
-                animate={
-                  showWordmark
-                    ? { opacity: 1, x: '-50%', y: 0 }
-                    : { opacity: 0, x: '-50%', y: 8 }
-                }
-                transition={{ duration: 0.42, ease: DOCK_EASE }}
-                style={{
-                  position: 'fixed',
-                  left: capturedT
-                    ? `max(${capturedT.screenRect.left + capturedT.screenRect.width / 2}px, 4.5em)`
-                    : '50%',
-                  top: capturedT
-                    ? `${Math.min(
-                        typeof window !== 'undefined' ? window.innerHeight - 56 : 700,
-                        capturedT.screenRect.top + capturedT.screenRect.height + 24
-                      )}px`
-                    : '64%',
-                  fontFamily: "'Syncopate', sans-serif",
-                  fontWeight: 700,
-                  color: '#FFFFFF',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.2em',
-                  fontSize: 'clamp(16px, 2.2vw, 24px)',
-                  lineHeight: 1,
-                  whiteSpace: 'nowrap',
-                  pointerEvents: 'none',
-                }}
-              >
-                THYNK
-              </motion.span>
-            </>
-          ) : (
-            /* Full-screen fallback / reduced-motion stage */
-            <div className="absolute inset-0 w-full h-full flex flex-col items-center justify-center px-6">
-              <div
-                ref={staticMarkRef}
-                className="w-[110px] h-[122px] sm:w-[136px] sm:h-[150px] flex items-center justify-center"
-              >
-                <StaticTealT className="w-full h-full" />
-              </div>
-
-              <motion.span
-                ref={wordmarkRef}
-                initial={{ opacity: 0, y: 8 }}
-                animate={showWordmark ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
-                transition={{ duration: 0.42, ease: DOCK_EASE }}
-                style={{
-                  fontFamily: "'Syncopate', sans-serif",
-                  fontWeight: 700,
-                  color: '#FFFFFF',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.2em',
-                  fontSize: 'clamp(16px, 2.2vw, 24px)',
-                  lineHeight: 1,
-                  marginTop: '24px',
-                }}
-              >
-                THYNK
-              </motion.span>
-            </div>
+      {!isFallback && !isDocking && (
+        <>
+          <video
+            ref={videoRef}
+            muted
+            playsInline
+            autoPlay
+            preload="auto"
+            disablePictureInPicture
+            onError={triggerFallback}
+            className="absolute inset-0 w-full h-full object-cover pointer-events-none will-change-transform"
+          />
+          {phase === 'playing' && (
+            <button
+              type="button"
+              onClick={skipIntro}
+              className="absolute right-5 bottom-[max(20px,env(safe-area-inset-bottom))] sm:right-8 sm:bottom-8 z-10 inline-flex items-center min-h-[44px] px-3 font-futura text-[11px] tracking-[0.3em] uppercase text-white/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-thynkGreen rounded"
+            >
+              Skip intro
+            </button>
           )}
-        </motion.div>
+        </>
       )}
 
-      {/* ── Docking transition: separate transparent teal T & Syncopate wordmark ── */}
+      {isFallback && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center px-6">
+          <div ref={staticMarkRef} className="w-[122px] h-[122px] sm:w-[150px] sm:h-[150px]">
+            <StaticMark className="w-full h-full" />
+          </div>
+          <motion.span
+            ref={wordmarkRef}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.42, ease: DOCK_EASE }}
+            style={{ ...WORDMARK_STYLE, marginTop: '24px' }}
+          >
+            THYNK
+          </motion.span>
+        </div>
+      )}
+
       {isDocking && (
         <>
-          {/* 1. Separate transparent teal T moving & scaling from centre to top-left header */}
           <motion.div
-            initial={{
-              left: dockGeom.startMark.left,
-              top: dockGeom.startMark.top,
-              width: dockGeom.startMark.width,
-              height: dockGeom.startMark.height,
-              opacity: 1,
-            }}
-            animate={{
-              left: dockGeom.targetMark.left,
-              top: dockGeom.targetMark.top,
-              width: dockGeom.targetMark.width,
-              height: dockGeom.targetMark.height,
-              opacity: fadingOutPair ? 0 : 1,
-            }}
-            transition={{
-              left: { duration: DOCK_DURATION, ease: DOCK_EASE },
-              top: { duration: DOCK_DURATION, ease: DOCK_EASE },
-              width: { duration: DOCK_DURATION, ease: DOCK_EASE },
-              height: { duration: DOCK_DURATION, ease: DOCK_EASE },
-              opacity: { duration: 0.14, ease: 'easeOut' },
-            }}
-            style={{ position: 'fixed', pointerEvents: 'none', willChange: 'left, top, width, height, opacity' }}
+            initial={{ ...dockGeom.startMark, opacity: 1 }}
+            animate={{ ...dockGeom.targetMark, opacity: 1 }}
+            transition={{ duration: DOCK_S, ease: DOCK_EASE }}
+            style={{ position: 'fixed', pointerEvents: 'none' }}
           >
-            {/* The glass T from the film melts into the logo T as it flies,
-                so it lands looking exactly like the header mark. */}
-            <motion.div
-              className="absolute inset-0"
-              initial={{ opacity: capturedT?.dataUrl ? 0 : 1 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: DOCK_DURATION * 0.8, ease: 'easeInOut' }}
-            >
-              <StaticTealT className="absolute inset-0 w-full h-full block" />
-            </motion.div>
-            {capturedT?.dataUrl && (
-              <motion.img
-                src={capturedT.dataUrl}
-                alt=""
-                aria-hidden="true"
-                draggable={false}
-                initial={{ opacity: 1 }}
-                animate={{ opacity: 0 }}
-                transition={{ duration: DOCK_DURATION * 0.8, ease: 'easeInOut' }}
-                className="absolute inset-0 w-full h-full object-contain block"
-              />
-            )}
+            <StaticMark className="w-full h-full block" />
           </motion.div>
-
-          {/* 2. Separate live "THYNK" wordmark shifting from below the T to beside it in header */}
           <motion.span
-            initial={{
-              left: dockGeom.startText.left,
-              top: dockGeom.startText.top,
-              scale: 1,
-              opacity: 1,
-            }}
+            initial={{ left: dockGeom.startText.left, top: dockGeom.startText.top, scale: 1 }}
             animate={{
               left: dockGeom.targetText.left,
               top: dockGeom.targetText.top,
-              scale:
-                dockGeom.startText.height > 0
-                  ? dockGeom.targetText.height / dockGeom.startText.height
-                  : 0.72,
-              opacity: fadingOutPair ? 0 : 1,
+              scale: dockGeom.startText.height > 0 ? dockGeom.targetText.height / dockGeom.startText.height : 0.72,
             }}
-            transition={{
-              left: { duration: DOCK_DURATION, ease: DOCK_EASE },
-              top: { duration: DOCK_DURATION, ease: DOCK_EASE },
-              scale: { duration: DOCK_DURATION, ease: DOCK_EASE },
-              opacity: { duration: 0.14, ease: 'easeOut' },
-            }}
-            style={{
-              position: 'fixed',
-              transformOrigin: 'top left',
-              fontFamily: "'Syncopate', sans-serif",
-              fontWeight: 700,
-              color: '#FFFFFF',
-              textTransform: 'uppercase',
-              letterSpacing: '0.2em',
-              fontSize: 'clamp(16px, 2.2vw, 24px)',
-              lineHeight: 1,
-              whiteSpace: 'nowrap',
-              pointerEvents: 'none',
-              willChange: 'left, top, transform, opacity',
-            }}
+            transition={{ duration: DOCK_S, ease: DOCK_EASE }}
+            style={{ ...WORDMARK_STYLE, position: 'fixed', transformOrigin: 'top left', pointerEvents: 'none' }}
           >
             THYNK
           </motion.span>
         </>
       )}
-    </div>
+    </motion.div>
   );
 }

@@ -22,10 +22,10 @@ Official website for **THYNK** (`https://www.thynk.uk`), a multidisciplinary cre
 ## Brand System
 - **Background**: `#000000`
 - **Accent (thynkGreen)**: `#03FFD1` — interaction colour: hover, focus, CTAs, cursor, active filters.
-- **Signal red (thynkRed)**: `#FF2D2D` — punctuation and labels: headline full stops, the hero × and "2× Winner" stamp, page section labels (black text on a red block), square eyebrow markers, Lab step numbers, the short tab under the header logo, form errors, text selection. Never for hover/CTA states, and no full-width red bars (they read as alerts).
+- **Signal red (thynkRed)**: `#FF2D2D` — punctuation and labels: headline full stops, the hero × and "2× Winner" stamp, page section labels (black text on a red block), square eyebrow markers, Lab step numbers, form errors, text selection. Never for hover/CTA states, and no full-width red bars (they read as alerts). No red tab under the header logo (removed with the brain logo).
 - **Primary font**: `Futura` (`font-futura`). Futura is only built into Apple devices, so the stack is `Futura, Jost, Century Gothic`: Google Fonts `Jost` (loaded in `src/app/layout.tsx`) is what Windows and Android visitors see.
 - **Logo wordmark font**: Google Fonts `Syncopate` Bold (`700`), uppercase, `0.2em` (200) letter spacing — loaded in `src/app/layout.tsx`
-- **Logo component**: `src/components/ThynkLogo.tsx` uses the liquid T emblem `/assets/brand/T-Logo.svg` (white, highlights cut out, 0.9:1 aspect) next to the THYNK wordmark. Favicons (`favicon.ico`, `icon.svg`, `icon-32/192/512.png`, `apple-touch-icon.png`) are the same T, white on black.
+- **Logo component**: `src/components/ThynkLogo.tsx` uses the brain-and-T emblem `/assets/brand/thynkbrain.svg` (white line work, square) next to the THYNK wordmark. Favicons (`favicon.ico`, `icon.svg`, `icon-32/192/512.png`, `apple-touch-icon.png`) are the same mark, white on black.
 
 ---
 
@@ -36,7 +36,7 @@ Official website for **THYNK** (`https://www.thynk.uk`), a multidisciplinary cre
 
 ### Layout & Chrome
 - `src/app/layout.tsx` — Root layout, Google Fonts `Syncopate:wght@400;700`, `HomeLoaderGate` (renders `PageLoader` only on `/`, so the intro plays in full on every visit to the home page and never on other pages), `Cursor`, `SiteHeader` (no water-ripple cursor filter).
-- `src/components/PageLoader.tsx` — Full-screen (`100vw × 100dvh`) intro loader playing `/Thynk-Lab-Videos/introdesktop.mp4` (16:9) or `intromobile.mp4` (9:16, portrait screens) once (`object-cover`), extracting the final-frame glass T (top-left; largest bright blob, so droplets are ignored) via canvas, which melts into the T-Logo.svg mark as it docks, fading in `"THYNK"` (`Syncopate 700`, `0.2em`), then docking both elements in a 650 ms eased transition to `[data-header-mark]` and `[data-header-wordmark]` in `SiteHeader`.
+- `src/components/PageLoader.tsx` — Full-screen (`100vw × 100dvh`) intro loader playing Doug's line-art film `/Thynk-Lab-Videos/introdesktop.mp4` (16:9) or `intromobile.mp4` (9:16, portrait screens) once (`object-cover`, 25% horizontal bias). The film ends with the brain mark gliding to the top-left; during that glide the video element is scaled/moved in step (per-film `glide` table + resting `mark` rect in `FILMS`) so the mark lands exactly on `[data-header-mark]`, then the header appears beneath and the loader fades. Re-measure `mark`/`glide` if the films change. If the film can't play, a static mark + THYNK wordmark docks into the header instead.
 - `src/components/SiteHeader.tsx` — Fixed top header (`ThynkLogo` + `[ Contact ]` + two-bar menu glyph (`MenuGlyph`, snaps to a red X) opening a full-screen drawer) synchronized with `PageLoader` handoff events (`thynk-loader-start`, `thynk-loader-reveal-header`).
 - `src/components/Cursor.tsx` — Custom `#03FFD1` circular reticle (`data-cursor="view" | "play" | "drag" | "next"`).
 
