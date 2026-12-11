@@ -9,6 +9,7 @@ import {
   useSpring,
   useTransform,
   useInView,
+  useMotionValue,
 } from 'framer-motion';
 import Link from 'next/link';
 import type { Project } from '../../data/projects';
@@ -223,31 +224,25 @@ function rng(seed) {
 
 function scatterFor(slug, throwId, index, compact, wide) {
   const r = rng(hashSeed(`${slug}:${throwId}`));
-  // Wide (two-column) cards swing their corners much further, so tilt less.
-  const tilt = wide ? 0.6 : 1;
-  // Alternate left / right, with the odd one breaking the pattern.
-  const side = (index % 2 === 0 ? -1 : 1) * (r() < 0.25 ? -1 : 1);
-  // dx is a fraction of the card's own width, so the scatter scales with
-  // the card on every screen size.
-  return compact
-    ? {
-        rot: side * (7 + r() * 16) * tilt,
-        dx: side * (0.08 + r() * 0.3),
-        dy: -40 + r() * 140,
-        fromX: -side * (50 + r() * 110),
-        spin: -side * (20 + r() * 35),
-        z: 1 + Math.floor(r() * 14),
-        delay: r() * 0.15,
-      }
-    : {
-        rot: side * (9 + r() * 24) * tilt,
-        dx: side * (0.12 + r() * 0.45) * (wide ? 0.55 : 1),
-        dy: -90 + r() * 260,
-        fromX: -side * (160 + r() * 280),
-        spin: -side * (25 + r() * 45),
-        z: 1 + Math.floor(r() * 14),
-        delay: r() * 0.25,
-      };
+  const side = (index % 2 === 0 ? -1 : 1) * (r() < 0.3 ? -1 : 1);
+  // A few cards land almost upside down.
+  const flip = r() < (compact ? 0.1 : 0.16);
+  const rot = flip
+    ? side * (95 + r() * 75)
+    : side * (12 + r() * (wide ? 28 : 45));
+  return {
+    rot,
+    // tx: where across the whole page the card lands (0 = left edge,
+    // 1 = right edge), regardless of its grid column.
+    tx: r(),
+    // ty: how far up/down it lands, in card heights: crosses into the
+    // neighbouring rows.
+    ty: -0.7 + r() * 1.5,
+    fromX: -side * ((compact ? 60 : 180) + r() * (compact ? 140 : 320)),
+    spin: -side * (30 + r() * 60),
+    z: 1 + Math.floor(r() * 20),
+    delay: r() * (compact ? 0.15 : 0.25),
+  };
 }
 
 const DROP = 520; // px above the slot that a card falls from
@@ -297,21 +292,40 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
   // that tidies itself just before it leaves.
   const { scrollYProgress } = useScroll({ target: slotRef, offset: ['start end', 'start 0.12'] });
   const scrolled = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.5 });
-  const [w, setW] = useState(300);
+  // Measure the slot inside the grid so a card can land anywhere across it.
+  const [box, setBox] = useState({ w: 300, h: 400, left: 0, top: 999, cw: 1200 });
   useEffect(() => {
     const el = slotRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setW(el.offsetWidth));
+    const grid = el?.parentElement;
+    if (!el || !grid) return;
+    const measure = () =>
+      setBox({
+        w: el.offsetWidth,
+        h: el.offsetHeight,
+        left: el.offsetLeft,
+        top: el.offsetTop,
+        cw: grid.clientWidth,
+      });
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
+    ro.observe(grid);
     return () => ro.disconnect();
   }, []);
+  // First-row cards only fall downwards so they never cover the filters.
+  const firstRow = box.top < box.h * 0.5;
+  const dxMv = useMotionValue(0);
+  const dyMv = useMotionValue(0);
+  useEffect(() => {
+    dxMv.set(sc.tx * Math.max(0, box.cw - box.w) - box.left);
+    dyMv.set((firstRow ? Math.abs(sc.ty) * 0.6 : sc.ty) * box.h);
+  }, [box, sc, firstRow, dxMv, dyMv]);
 
   const loose = useTransform([scrolled, held], ([s, h]) => {
     const t = Math.min(1, Math.max(0, (s - 0.68) / 0.32));
     return 1 - Math.max(smooth(t), h);
   });
-  const x = useTransform(loose, (l) => sc.dx * w * l);
-  const y = useTransform(loose, (l) => sc.dy * l);
+  const x = useTransform([loose, dxMv], ([l, d]) => d * l);
+  const y = useTransform([loose, dyMv], ([l, d]) => d * l);
   const rotate = useTransform(loose, (l) => sc.rot * l);
 
   const inView = useInView(slotRef, { once: true, margin: '0px 0px -6% 0px' });
