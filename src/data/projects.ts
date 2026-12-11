@@ -20,7 +20,6 @@ export interface Project {
   nextSlug: string;
   image?: string;          // primary thumbnail shown in WorkGrid & case hero
   secondaryImage?: string; // hover-reveal / open-cap / companion edition image
-  cutout?: string; // transparent product cut-out shown in the /work pile (photo appears on hover)
   hoverLabel?: string;     // micro badge for secondary image (e.g. "OPEN MECHANISM", "GOLD EDITION")
   orientation?: 'portrait' | 'landscape' | 'square';
   featureImages?: [string, string]; // two wide full-bleed frames used instead of the 4:5 two-up (e.g. UI work)
@@ -35,7 +34,6 @@ export interface Project {
 export const projects: Project[] = [
   {
     slug: 'velvora',
-    cutout: '/assets/work/cutouts/velvora.webp',
     name: 'VELVORA',
     subtitle: 'Architectural Fragrance Concept',
     year: 2026,
@@ -58,7 +56,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'valoire',
-    cutout: '/assets/work/cutouts/valoire.webp',
     name: 'VALOIRE',
     subtitle: 'Three-Scent Fragrance Collection',
     year: 2025,
@@ -81,7 +78,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'lumora',
-    cutout: '/assets/work/cutouts/lumora.webp',
     name: 'LUMORA',
     subtitle: 'Eau de Parfum — Obsidian & Gold Duo',
     year: 2026,
@@ -105,7 +101,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'mclaren-w1',
-    cutout: '/assets/work/cutouts/mclaren-w1.webp',
     name: 'McLAREN W1',
     subtitle: 'Eau de Parfum — Inspired by Speed',
     year: 2026,
@@ -129,7 +124,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'mayfair-amber',
-    cutout: '/assets/work/cutouts/mayfair-amber.webp',
     name: 'MAYFAIR AMBER',
     subtitle: 'True Agarwood — Extrait de Parfum',
     year: 2026,
@@ -153,7 +147,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'solaris',
-    cutout: '/assets/work/cutouts/solaris.webp',
     name: 'SOLARIS',
     subtitle: 'Lumière Dorée — Extrait de Parfum',
     year: 2026,
@@ -176,7 +169,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'lumiere-de-paris',
-    cutout: '/assets/work/cutouts/lumiere-de-paris.webp',
     name: 'LUMIÈRE DE PARIS',
     subtitle: 'French · Eau de Parfum — Architectural Heritage Flacon',
     year: 2025,
@@ -199,7 +191,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'dawn-kiss',
-    cutout: '/assets/work/cutouts/dawn-kiss.webp',
     name: 'DAWN KISS',
     subtitle: 'French · Eau de Parfum For Her',
     year: 2025,
@@ -222,7 +213,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'veiled-muse',
-    cutout: '/assets/work/cutouts/veiled-muse.webp',
     name: 'VEILED MUSE',
     subtitle: 'Cantilevered Ribbon & Sculptural Bust Flacon',
     year: 2026,
@@ -246,7 +236,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'lumera',
-    cutout: '/assets/work/cutouts/lumera.webp',
     name: 'LUMÉRA',
     subtitle: 'Frosted Rose Glass & Bronze Muse Sculpture',
     year: 2026,
@@ -269,7 +258,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'sculptura',
-    cutout: '/assets/work/cutouts/sculptura.webp',
     name: 'SCULPTURA',
     subtitle: 'Neoclassical Silhouette & Matte Obsidian Bust',
     year: 2025,
@@ -292,7 +280,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'nuit-de-paris',
-    cutout: '/assets/work/cutouts/nuit-de-paris.webp',
     name: 'NUIT DE PARIS',
     subtitle: 'Medallion Flacon & Sculpted Chrome Relief',
     year: 2025,
@@ -315,7 +302,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'arche',
-    cutout: '/assets/work/cutouts/arche.webp',
     name: 'ARCHE',
     subtitle: 'Minimalist Triple-Arch Crystal & Alabaster',
     year: 2026,
@@ -338,7 +324,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'layali',
-    cutout: '/assets/work/cutouts/layali.webp',
     name: 'LAYALI',
     subtitle: 'Arabic · Eau de Parfum — Nights Collection',
     year: 2026,
@@ -359,7 +344,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'layali-ii',
-    cutout: '/assets/work/cutouts/layali-ii.webp',
     name: 'LAYALI II',
     subtitle: 'Arabic · Eau de Parfum — Rose Teardrop Edition',
     year: 2026,
@@ -380,7 +364,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'sirr-al-noor',
-    cutout: '/assets/work/cutouts/sirr-al-noor.webp',
     name: 'SIRR AL NOOR',
     subtitle: 'Arabic · Eau de Parfum — Faceted Crystal & Filigree Crown',
     year: 2026,
@@ -401,7 +384,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'noor-al-oud',
-    cutout: '/assets/work/cutouts/noor-al-oud.webp',
     name: 'NOOR AL OUD',
     subtitle: 'Arabic · Extrait de Parfum — Square Crystal & Black Cap',
     year: 2026,
@@ -422,7 +404,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'salsabil',
-    cutout: '/assets/work/cutouts/salsabil.webp',
     name: 'SALSABIL',
     subtitle: 'Arabic · Eau de Parfum — Gold-to-Blue Gradient Crystal',
     year: 2026,
@@ -445,7 +426,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'ufuq',
-    cutout: '/assets/work/cutouts/ufuq.webp',
     name: 'UFUQ',
     subtitle: 'Arabic · Eau de Parfum — Arched Gold Cap Duo',
     year: 2026,
@@ -468,7 +448,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'athar',
-    cutout: '/assets/work/cutouts/athar.webp',
     name: 'ATHAR',
     subtitle: 'Arabic · Extrait de Parfum — Falcon Head Cap',
     year: 2026,
@@ -491,7 +470,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'nags-head',
-    cutout: '/assets/work/cutouts/nags-head.webp',
     name: 'NAGS HEAD',
     subtitle: 'English · Eau de Parfum — Twin Horse Cap',
     year: 2026,
@@ -514,7 +492,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'stag',
-    cutout: '/assets/work/cutouts/stag.webp',
     name: 'STAG',
     subtitle: 'English · Eau de Parfum — Antler Crown',
     year: 2026,
@@ -535,7 +512,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'orbits',
-    cutout: '/assets/work/cutouts/orbits.webp',
     name: 'ORBITS',
     subtitle: 'Eight-Planet Fragrance Collection',
     year: 2026,
@@ -558,7 +534,6 @@ export const projects: Project[] = [
   },
   {
     slug: 'dawn-concept',
-    cutout: '/assets/work/cutouts/dawn-concept.webp',
     name: 'DAWN CONCEPT',
     subtitle: 'Concept Car — Dawn Kiss Edition',
     year: 2026,
