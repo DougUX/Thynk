@@ -1,60 +1,31 @@
 // @ts-nocheck
 'use client';
 
-import { useState, useEffect, useRef, useId } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 
 const DOCK_EASE = [0.22, 1, 0.36, 1];
 const DOCK_DURATION = 0.65; // ~650 ms continuous eased transition
 
-/* ─── Static Transparent Brand-Teal (#03FFD1) T Fallback ────────────────── */
-function StaticTealT({ className = '', style = {} }) {
-  const rawId = useId();
-  const filterId = `thynk-teal-t-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+/* ─── Static T fallback: the liquid T logo (T-Logo.svg) ─────────────────── */
+const T_LOGO_SRC = '/assets/brand/T-Logo.svg';
 
+function StaticTealT({ className = '', style = {} }) {
   return (
-    <span className={`relative inline-block overflow-hidden select-none ${className}`} style={style}>
-      <svg
-        aria-hidden="true"
-        width="0"
-        height="0"
-        style={{ position: 'absolute', width: 0, height: 0, pointerEvents: 'none' }}
-      >
-        <defs>
-          <filter id={filterId} colorInterpolationFilters="sRGB">
-            <feColorMatrix
-              type="matrix"
-              values="
-                0.04 0 0 0 0
-                0 1.06 0 0 0
-                0 0 0.87 0 0
-                1.18 1.18 1.18 0 -0.14"
-            />
-          </filter>
-        </defs>
-      </svg>
+    <span className={`relative inline-block select-none ${className}`} style={style}>
       <img
-        src="/assets/brand/thynk-logo.jpg"
+        src={T_LOGO_SRC}
         alt="THYNK"
         draggable={false}
-        className="pointer-events-none max-w-none"
-        style={{
-          position: 'absolute',
-          width: '310%',
-          height: 'auto',
-          left: '50%',
-          top: '50%',
-          transform: 'translate(-50%, -42.5%)',
-          filter: `url(#${filterId})`,
-        }}
+        className="pointer-events-none absolute inset-0 w-full h-full object-contain"
       />
     </span>
   );
 }
 
 /* ─── Extract Transparent Teal-T PNG + Exact On-Screen Box from Video ───── */
-const LOADER_DESKTOP_SRC = '/Thynk-Lab-Videos/desktoploader.mp4';
-const LOADER_MOBILE_SRC = '/Thynk-Lab-Videos/mobileloader.mp4';
+const LOADER_DESKTOP_SRC = '/Thynk-Lab-Videos/introdesktop.mp4';
+const LOADER_MOBILE_SRC = '/Thynk-Lab-Videos/intromobile.mp4';
 
 function extractMarkFromVideo(videoEl) {
   try {
@@ -72,50 +43,72 @@ function extractMarkFromVideo(videoEl) {
     const imgData = ctx.getImageData(0, 0, vw, vh);
     const d = imgData.data;
 
-    let minX = vw, minY = vh, maxX = 0, maxY = 0;
-    let found = false;
-
+    // The liquid intro ends on a glass T over a dark, slightly grey stage
+    // scattered with droplets. Find the T as the largest bright blob on a
+    // coarse grid, so droplets and ripples never stretch the crop.
+    const CELL = Math.max(4, Math.round(Math.max(vw, vh) / 320));
+    const gw = Math.ceil(vw / CELL);
+    const gh = Math.ceil(vh / CELL);
+    const grid = new Uint8Array(gw * gh);
     for (let y = 0; y < vh; y++) {
       for (let x = 0; x < vw; x++) {
         const idx = (y * vw + x) * 4;
-        const r = d[idx];
-        const g = d[idx + 1];
-        const b = d[idx + 2];
-        const lum = Math.max(r, g, b);
-
-        if (lum <= 16) {
-          d[idx + 3] = 0;
-        } else {
-          let a = 255;
-          if (lum < 56) {
-            a = Math.round(((lum - 16) / 40) * 255);
-            // Gently lift dark anti-aliased edge pixels to prevent black fringing
-            const lift = 56 / lum;
-            d[idx] = Math.min(255, Math.round(r * lift));
-            d[idx + 1] = Math.min(255, Math.round(g * lift));
-            d[idx + 2] = Math.min(255, Math.round(b * lift));
-          }
-          d[idx + 3] = a;
-          // Bounding box only from clearly lit pixels, so stray dim specks
-          // elsewhere in the frame don't stretch the crop.
-          if (lum > 40) {
-            found = true;
-            if (x < minX) minX = x;
-            if (y < minY) minY = y;
-            if (x > maxX) maxX = x;
-            if (y > maxY) maxY = y;
-          }
+        if (Math.max(d[idx], d[idx + 1], d[idx + 2]) > 60) {
+          grid[((y / CELL) | 0) * gw + ((x / CELL) | 0)] = 1;
         }
       }
     }
 
-    if (!found || maxX <= minX || maxY <= minY) return null;
+    const seen = new Uint8Array(gw * gh);
+    const queue = new Int32Array(gw * gh);
+    let best = null;
+    for (let i = 0; i < grid.length; i++) {
+      if (!grid[i] || seen[i]) continue;
+      let head = 0, tail = 0, count = 0;
+      let gx0 = gw, gy0 = gh, gx1 = 0, gy1 = 0;
+      queue[tail++] = i;
+      seen[i] = 1;
+      while (head < tail) {
+        const c = queue[head++];
+        const cx = c % gw;
+        const cy = (c / gw) | 0;
+        count++;
+        if (cx < gx0) gx0 = cx;
+        if (cx > gx1) gx1 = cx;
+        if (cy < gy0) gy0 = cy;
+        if (cy > gy1) gy1 = cy;
+        for (let dy = -1; dy <= 1; dy++) {
+          const ny = cy + dy;
+          if (ny < 0 || ny >= gh) continue;
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = cx + dx;
+            if (nx < 0 || nx >= gw) continue;
+            const n = ny * gw + nx;
+            if (grid[n] && !seen[n]) {
+              seen[n] = 1;
+              queue[tail++] = n;
+            }
+          }
+        }
+      }
+      if (!best || count > best.count) best = { count, gx0, gy0, gx1, gy1 };
+    }
 
-    // Small 2px anti-aliasing padding inside bounds
-    minX = Math.max(0, minX - 2);
-    minY = Math.max(0, minY - 2);
-    maxX = Math.min(vw - 1, maxX + 2);
-    maxY = Math.min(vh - 1, maxY + 2);
+    if (!best || best.count < 40) return null;
+
+    let minX = Math.max(0, best.gx0 * CELL - 4);
+    let minY = Math.max(0, best.gy0 * CELL - 4);
+    let maxX = Math.min(vw - 1, (best.gx1 + 1) * CELL + 4);
+    let maxY = Math.min(vh - 1, (best.gy1 + 1) * CELL + 4);
+
+    // Key the stage out of the crop: dark grey goes clear, the glass stays.
+    for (let y = minY; y <= maxY; y++) {
+      for (let x = minX; x <= maxX; x++) {
+        const idx = (y * vw + x) * 4;
+        const lum = Math.max(d[idx], d[idx + 1], d[idx + 2]);
+        d[idx + 3] = lum <= 28 ? 0 : lum >= 70 ? 255 : Math.round(((lum - 28) / 42) * 255);
+      }
+    }
 
     ctx.putImageData(imgData, 0, 0);
 
@@ -542,7 +535,7 @@ export default function PageLoader() {
             <div className="absolute inset-0 w-full h-full flex flex-col items-center justify-center px-6">
               <div
                 ref={staticMarkRef}
-                className="w-[140px] h-[122px] sm:w-[172px] sm:h-[150px] flex items-center justify-center"
+                className="w-[110px] h-[122px] sm:w-[136px] sm:h-[150px] flex items-center justify-center"
               >
                 <StaticTealT className="w-full h-full" />
               </div>
@@ -598,15 +591,27 @@ export default function PageLoader() {
             }}
             style={{ position: 'fixed', pointerEvents: 'none', willChange: 'left, top, width, height, opacity' }}
           >
-            {capturedT?.dataUrl ? (
-              <img
+            {/* The glass T from the film melts into the logo T as it flies,
+                so it lands looking exactly like the header mark. */}
+            <motion.div
+              className="absolute inset-0"
+              initial={{ opacity: capturedT?.dataUrl ? 0 : 1 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: DOCK_DURATION * 0.8, ease: 'easeInOut' }}
+            >
+              <StaticTealT className="absolute inset-0 w-full h-full block" />
+            </motion.div>
+            {capturedT?.dataUrl && (
+              <motion.img
                 src={capturedT.dataUrl}
-                alt="THYNK"
+                alt=""
+                aria-hidden="true"
                 draggable={false}
-                className="w-full h-full object-contain block"
+                initial={{ opacity: 1 }}
+                animate={{ opacity: 0 }}
+                transition={{ duration: DOCK_DURATION * 0.8, ease: 'easeInOut' }}
+                className="absolute inset-0 w-full h-full object-contain block"
               />
-            ) : (
-              <StaticTealT className="w-full h-full block" />
             )}
           </motion.div>
 

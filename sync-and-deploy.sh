@@ -25,8 +25,7 @@ else
   echo "   WARNING: 'Refined champagne perfume box.png' not found in ThYnk/Desktop/Downloads/Documents!"
 fi
 
-# Metallic THYNK logo
-cp "$SRC/media_1795996955058_ad68c052.jpg" "$SITE/public/assets/brand/thynk-logo.jpg"
+# Logo is now public/assets/brand/T-Logo.svg (committed), nothing to copy.
 
 # 15 new fragrance & luxury packaging images
 cp "$SRC/media_1795998834814_2f258b93.jpg" "$SITE/public/assets/work/lumora-obsidian.jpg"

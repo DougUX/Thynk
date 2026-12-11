@@ -1,45 +1,42 @@
 // @ts-nocheck
 'use client';
 
-import { useId } from 'react';
-
 /* ───────────────────────────────────────────────────────────────────────────
-   ThynkLogo — Sculptural metallic ribbon T/Y emblem & wordmark
+   ThynkLogo — liquid T emblem (/assets/brand/T-Logo.svg) & THYNK wordmark
    ───────────────────────────────────────────────────────────────────────────
-   Uses /assets/brand/thynk-logo.jpg with a lightweight SVG feColorMatrix
-   luma-to-alpha key so the pure black backdrop becomes true alpha transparency
-   even inside Framer Motion transforms, opacity animations, and over video.
+   The emblem is Doug's vector liquid T: white fill, highlights cut out
+   (transparent), so it sits cleanly on any dark background and stays sharp
+   at every size. Its box keeps the artwork's 0.9 : 1 aspect.
 
    Variants:
-   - "horizontal": Cropped 3D chrome T/Y emblem + wide-tracked THYNK wordmark
-                   (for fixed SiteHeader & full-screen Menu)
-   - "mark":       Pure cropped 3D chrome T/Y emblem
-                   (for Hero centerpiece & watermarks)
-   - "stacked":    Full stacked 3D chrome T/Y emblem + original THYNK lockup
-                   (for PageLoader & Footer signature)
+   - "horizontal": T emblem + wide-tracked THYNK wordmark
+                   (fixed SiteHeader & full-screen Menu)
+   - "mark":       T emblem alone (Hero strip & menu watermark)
+   - "stacked":    T emblem above the THYNK wordmark
    ─────────────────────────────────────────────────────────────────────────── */
 
-function ChromeKeyFilter({ id }: { id: string }) {
+export const T_LOGO_SRC = '/assets/brand/T-Logo.svg';
+
+function TMark({ className = '', imgClassName = '', alt = 'THYNK' }) {
   return (
-    <svg
+    <span className={`relative block ${className}`}>
+      <img
+        src={T_LOGO_SRC}
+        alt={alt}
+        draggable={false}
+        className={`pointer-events-none absolute inset-0 w-full h-full object-contain ${imgClassName}`}
+      />
+    </span>
+  );
+}
+
+function Glow({ className, background }) {
+  return (
+    <span
       aria-hidden="true"
-      width="0"
-      height="0"
-      style={{ position: 'absolute', width: 0, height: 0, pointerEvents: 'none' }}
-    >
-      <defs>
-        <filter id={id} colorInterpolationFilters="sRGB">
-          <feColorMatrix
-            type="matrix"
-            values="
-              1.06 0 0 0 0
-              0 1.06 0 0 0
-              0 0 1.06 0 0
-              1.18 1.18 1.18 0 -0.14"
-          />
-        </filter>
-      </defs>
-    </svg>
+      className={`pointer-events-none absolute rounded-full ${className}`}
+      style={{ background }}
+    />
   );
 }
 
@@ -58,47 +55,23 @@ export default function ThynkLogo({
   brandTab?: boolean;
   className?: string;
 }) {
-  const rawId = useId();
-  const filterId = `thynk-chrome-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
-
   if (variant === 'mark') {
     const dims = {
-      sm: 'w-9 h-[31px]',
-      md: 'w-12 h-[42px]',
-      lg: 'w-20 h-[70px]',
-      xl: 'w-28 h-[97px] sm:w-36 sm:h-[125px]',
+      sm: 'w-[27px] h-[30px]',
+      md: 'w-9 h-10',
+      lg: 'w-[63px] h-[70px]',
+      xl: 'w-[87px] h-[97px] sm:w-28 sm:h-[125px]',
     }[size];
 
     return (
       <span className={`relative inline-block select-none ${dims} ${className}`}>
-        <ChromeKeyFilter id={filterId} />
         {glow && (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-5 rounded-full blur-2xl opacity-50"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(255,255,255,0.42) 0%, rgba(3,255,209,0.18) 55%, transparent 78%)',
-            }}
+          <Glow
+            className="-inset-5 blur-2xl opacity-50"
+            background="radial-gradient(circle, rgba(255,255,255,0.42) 0%, rgba(3,255,209,0.18) 55%, transparent 78%)"
           />
         )}
-        <span className="relative block w-full h-full overflow-hidden">
-          <img
-            src="/assets/brand/thynk-logo.jpg"
-            alt="THYNK"
-            draggable={false}
-            className="pointer-events-none max-w-none"
-            style={{
-              position: 'absolute',
-              width: '310%',
-              height: 'auto',
-              left: '50%',
-              top: '50%',
-              transform: 'translate(-50%, -42.5%)',
-              filter: `url(#${filterId}) drop-shadow(0 6px 24px rgba(0,0,0,0.45))`,
-            }}
-          />
-        </span>
+        <TMark className="w-full h-full" />
       </span>
     );
   }
@@ -112,82 +85,52 @@ export default function ThynkLogo({
     }[size];
 
     return (
-      <span className={`relative inline-block aspect-[3/2] select-none ${widths} ${className}`}>
-        <ChromeKeyFilter id={filterId} />
+      <span className={`relative inline-flex flex-col items-center gap-[8%] select-none ${widths} ${className}`}>
         {glow && (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-6 rounded-full blur-3xl opacity-40"
-            style={{
-              background:
-                'radial-gradient(ellipse at 50% 45%, rgba(255,255,255,0.34) 0%, rgba(3,255,209,0.16) 52%, transparent 75%)',
-            }}
+          <Glow
+            className="-inset-6 blur-3xl opacity-40"
+            background="radial-gradient(ellipse at 50% 45%, rgba(255,255,255,0.34) 0%, rgba(3,255,209,0.16) 52%, transparent 75%)"
           />
         )}
-        <span className="relative block w-full h-full overflow-hidden">
-          <img
-            src="/assets/brand/thynk-logo.jpg"
-            alt="THYNK"
-            draggable={false}
-            className="pointer-events-none max-w-none"
-            style={{
-              position: 'absolute',
-              width: '192%',
-              height: 'auto',
-              left: '50%',
-              top: '50%',
-              transform: 'translate(-50%, -47.5%)',
-              filter: `url(#${filterId})`,
-            }}
-          />
+        <TMark className="w-[45%] aspect-[9/10]" />
+        <span
+          className="text-white uppercase leading-none"
+          style={{ fontFamily: "'Syncopate', sans-serif", fontWeight: 700, letterSpacing: '0.2em', fontSize: '1.15em' }}
+        >
+          THYNK
         </span>
       </span>
     );
   }
 
-  // Default: "horizontal" — sculpted chrome T/Y emblem + sleek wide-tracked THYNK wordmark
+  // Default: "horizontal" — liquid T emblem + sleek wide-tracked THYNK wordmark
   return (
     <span className={`group/logo inline-flex items-center gap-2.5 sm:gap-3.5 select-none ${className}`}>
-      <ChromeKeyFilter id={filterId} />
       <span className="relative flex flex-shrink-0">
-      <span
-        data-header-mark={headerBrand ? 'true' : undefined}
-        className="relative w-10 h-[35px] md:w-11 md:h-[38px] overflow-hidden flex-shrink-0"
-      >
-        {glow && (
+        <span
+          data-header-mark={headerBrand ? 'true' : undefined}
+          className="relative w-[31px] h-[34px] md:w-[34px] md:h-[38px] flex-shrink-0"
+        >
+          {glow && (
+            <Glow
+              className="-inset-2 blur-lg opacity-0 group-hover/logo:opacity-65 transition-opacity duration-500"
+              background="radial-gradient(circle, rgba(255,255,255,0.45) 0%, rgba(3,255,209,0.24) 60%, transparent 80%)"
+            />
+          )}
+          <TMark
+            alt="THYNK Emblem"
+            className="w-full h-full"
+            imgClassName="transition-transform duration-500 group-hover/logo:scale-[1.06]"
+          />
+        </span>
+        {brandTab && (
+          /* Short red rule, measured to the T's crossbar: it spans 3.5%–94%
+             of the mark box. */
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-2 rounded-full blur-lg opacity-0 group-hover/logo:opacity-65 transition-opacity duration-500"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(255,255,255,0.45) 0%, rgba(3,255,209,0.24) 60%, transparent 80%)',
-            }}
+            className="pointer-events-none absolute left-[3.5%] w-[90.5%] top-[calc(100%+4px)] h-[3px] bg-thynkRed"
           />
         )}
-        <img
-          src="/assets/brand/thynk-logo.jpg"
-          alt="THYNK Emblem"
-          draggable={false}
-          className="pointer-events-none max-w-none transition-transform duration-500 group-hover/logo:scale-[1.06]"
-          style={{
-            position: 'absolute',
-            width: '310%',
-            height: 'auto',
-            left: '50%',
-            top: '50%',
-            transform: 'translate(-50%, -42.5%)',
-            filter: `url(#${filterId})`,
-          }}
-        />
-      </span>
-      {brandTab && (
-        /* Short red rule, measured to the emblem itself rather than its crop box:
-           the chrome T fills 4.5%–93.5% of the box and its stem sits at 49%. */
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute left-[4.5%] w-[89%] top-[calc(100%+4px)] h-[3px] bg-thynkRed"
-        />
-      )}
       </span>
 
       <span
