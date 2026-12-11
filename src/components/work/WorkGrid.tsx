@@ -235,9 +235,9 @@ function scatterFor(slug, throwId, index, compact, wide) {
     // tx: where across the whole page the card lands (0 = left edge,
     // 1 = right edge), regardless of its grid column.
     tx: r(),
-    // ty: how far up/down it lands, in card heights: crosses into the
-    // neighbouring rows.
-    ty: -0.7 + r() * 1.5,
+    // ty: how far up/down it lands, in card heights: cards from different
+    // rows pile on top of each other, several deep, like dropped books.
+    ty: -1.4 + r() * 2.9,
     fromX: -side * ((compact ? 60 : 180) + r() * (compact ? 140 : 320)),
     spin: -side * (30 + r() * 60),
     z: 1 + Math.floor(r() * 20),
@@ -280,12 +280,14 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
 
   // 0 = as thrown, 1 = straight (hover, keyboard focus or Tidy up).
   const held = useSpring(0, { stiffness: 320, damping: 26 });
+  const tidied = useSpring(0, { stiffness: 120, damping: 22 });
   const lift = useSpring(1, { stiffness: 380, damping: 28 });
 
   useEffect(() => {
-    held.set(hovered || focused || tidy ? 1 : 0);
+    held.set(hovered || focused ? 1 : 0);
+    tidied.set(tidy ? 1 : 0);
     lift.set(hovered && !compact ? 1.035 : 1);
-  }, [hovered, focused, tidy, compact, held, lift]);
+  }, [hovered, focused, tidy, compact, held, tidied, lift]);
 
   // Cards stay loose through the lower half of the screen and are pulled
   // straight as they rise towards the top, so you scroll through a pile
@@ -317,22 +319,30 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
   const dyMv = useMotionValue(0);
   useEffect(() => {
     dxMv.set(sc.tx * Math.max(0, box.cw - box.w) - box.left);
-    dyMv.set((firstRow ? Math.abs(sc.ty) * 0.6 : sc.ty) * box.h);
+    dyMv.set((firstRow ? Math.abs(sc.ty) * 0.5 : sc.ty) * box.h);
   }, [box, sc, firstRow, dxMv, dyMv]);
 
-  const loose = useTransform([scrolled, held], ([s, h]) => {
-    const t = Math.min(1, Math.max(0, (s - 0.68) / 0.32));
-    return 1 - Math.max(smooth(t), h);
-  });
-  const x = useTransform([loose, dxMv], ([l, d]) => d * l);
-  const y = useTransform([loose, dyMv], ([l, d]) => d * l);
-  const rotate = useTransform(loose, (l) => sc.rot * l);
+  // Position only returns to the grid on scroll or Tidy up. Hover just
+  // rights the card where it lies, so it never slides out from under the
+  // pointer (which made cards twitch between hovered and not).
+  const settle = (s, t) =>
+    Math.max(smooth(Math.min(1, Math.max(0, (s - 0.68) / 0.32))), t);
+  const away = useTransform([scrolled, tidied], ([s, t]) => 1 - settle(s, t));
+  const tilt = useTransform([scrolled, tidied, held], ([s, t, h]) => 1 - Math.max(settle(s, t), h));
+  const x = useTransform([away, dxMv], ([l, d]) => d * l);
+  const y = useTransform([away, dyMv], ([l, d]) => d * l);
+  const rotate = useTransform(tilt, (l) => sc.rot * l);
 
   const inView = useInView(slotRef, { once: true, margin: '0px 0px -6% 0px' });
   const dropDelay = sc.delay + (index < 8 ? index * 0.09 : 0);
   const wobble = -Math.sign(sc.rot || 1) * 2.5;
 
+  // Small grace period on leave so brushing past an edge doesn't flicker.
+  const leaveTimer = useRef(null);
+  useEffect(() => () => clearTimeout(leaveTimer.current), []);
+
   const handleEnter = () => {
+    clearTimeout(leaveTimer.current);
     setHovered(true);
     const v = vidRef.current;
     if (v) {
@@ -341,7 +351,8 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
   };
 
   const handleLeave = () => {
-    setHovered(false);
+    clearTimeout(leaveTimer.current);
+    leaveTimer.current = setTimeout(() => setHovered(false), 160);
     const v = vidRef.current;
     if (v) {
       v.pause();
