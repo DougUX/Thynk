@@ -24,10 +24,14 @@ import { BRAIN_PATHS } from './Cursor';
   · Other components can call window.__thynkNavigate(href) to use it.
 */
 
-const COVER = 0.62;   // s, panel rising to cover
-const UNCOVER = 0.78; // s, panel leaving through the top
-const TEXT_DONE = 800; // ms until the label has fully risen (0.2 s delay + 0.6 s)
-const HOLD_MIN = 380; // ms the label stays fully seen before uncovering (lets the brain finish)
+// Kept brisk: the whole cover → change → uncover runs in about 1 s, and a
+// "quick" one (going back) in about half that, with no label or line.
+const COVER = 0.4;    // s, panel rising to cover
+const UNCOVER = 0.38; // s, panel leaving through the top
+const TEXT_DONE = 480; // ms until the label has fully risen (0.08 s delay + 0.4 s)
+const HOLD_MIN = 80; // ms the label and brain stay fully seen before uncovering
+const QUICK_COVER = 0.22;
+const QUICK_UNCOVER = 0.24;
 const MAX_WAIT = 5000; // ms before uncovering even if the route hasn't landed
 
 const WIPE_GONE = 'inset(0% 0% 100% 0%)';
@@ -86,7 +90,8 @@ export default function PageTransition() {
   }, [pathname]);
 
   const navigate = useCallback(
-    async (href) => {
+    async (href, opts = {}) => {
+      const quick = !!opts.quick;
       const url = new URL(href, window.location.href);
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduce || busy.current) {
@@ -95,22 +100,22 @@ export default function PageTransition() {
       }
       busy.current = true;
       setActive(true);
-      setLabel(labelFor(url.pathname));
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      setLabel(quick ? '' : labelFor(url.pathname));
       setGeo(layoutLine(window.innerWidth, window.innerHeight));
       [lead, brain, tail].forEach((c) => c.set({ pathLength: 0, pathOffset: 0 }));
       fill.set({ opacity: 0 });
-      lead.start({ pathLength: 1, transition: { duration: 0.3, ease: [0.5, 0, 0.75, 0], delay: 0.05 } });
-      brain.start((i) => ({ pathLength: 1, transition: { duration: 0.6, ease: [0.3, 0, 0.3, 1], delay: 0.3 + i * 0.05 } }));
-      fill.start({ opacity: 1, transition: { duration: 0.35, ease: 'easeOut', delay: 0.95 } });
-      tail.start({ pathLength: 1, transition: { duration: 0.35, ease: [0.25, 1, 0.5, 1], delay: 0.95 } });
+      text.set({ y: '110%' });
+      if (!quick) {
+        lead.start({ pathLength: 1, transition: { duration: 0.14, ease: [0.5, 0, 0.75, 0], delay: 0.02 } });
+        brain.start((i) => ({ pathLength: 1, transition: { duration: 0.3, ease: [0.3, 0, 0.3, 1], delay: 0.1 + i * 0.03 } }));
+        fill.start({ opacity: 1, transition: { duration: 0.16, ease: 'easeOut', delay: 0.4 } });
+        tail.start({ pathLength: 1, transition: { duration: 0.16, ease: [0.25, 1, 0.5, 1], delay: 0.4 } });
+        text.start({ y: '0%', transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: 0.08 } });
+      }
 
       panel.set({ clipPath: WIPE_HIDDEN });
-      text.set({ y: '110%' });
       const shown = performance.now();
-      text.start({ y: '0%', transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.2 } });
-      await panel.start({ clipPath: WIPE_SHOWN, transition: { duration: COVER, ease: REVEAL_EASE } });
+      await panel.start({ clipPath: WIPE_SHOWN, transition: { duration: quick ? QUICK_COVER : COVER, ease: REVEAL_EASE } });
 
       const arrived = new Promise((res) => { landed.current = res; });
       router.push(url.pathname + url.search + url.hash);
@@ -119,17 +124,17 @@ export default function PageTransition() {
 
       if (!url.hash) window.scrollTo({ top: 0, behavior: 'instant' });
       // Let the label finish rising and be read for a beat.
-      const wait = shown + TEXT_DONE + HOLD_MIN - performance.now();
+      const wait = quick ? 0 : shown + TEXT_DONE + HOLD_MIN - performance.now();
       if (wait > 0) await sleep(wait);
 
-      window.dispatchEvent(new Event('thynk-page-reveal'));
-      text.start({ y: '-110%', transition: { duration: 0.5, ease: REVEAL_EASE } });
-      const off = { pathOffset: 1, pathLength: 0, transition: { duration: 0.6, ease: [0.55, 0, 0.45, 1] } };
+      window.dispatchEvent(new CustomEvent('thynk-page-reveal', { detail: { quick } }));
+      text.start({ y: '-110%', transition: { duration: 0.3, ease: REVEAL_EASE } });
+      const off = { pathOffset: 1, pathLength: 0, transition: { duration: 0.34, ease: [0.55, 0, 0.45, 1] } };
       lead.start(off);
       brain.start(off);
       tail.start(off);
-      fill.start({ opacity: 0, transition: { duration: 0.3 } });
-      await panel.start({ clipPath: WIPE_GONE, transition: { duration: UNCOVER, ease: REVEAL_EASE, delay: 0.08 } });
+      fill.start({ opacity: 0, transition: { duration: 0.2 } });
+      await panel.start({ clipPath: WIPE_GONE, transition: { duration: quick ? QUICK_UNCOVER : UNCOVER, ease: REVEAL_EASE, delay: quick ? 0 : 0.04 } });
       setActive(false);
       busy.current = false;
     },
@@ -233,9 +238,10 @@ export default function PageTransition() {
 export function PageShell({ children }) {
   const lift = useAnimationControls();
   useEffect(() => {
-    const onReveal = () => {
-      lift.set({ y: 90 });
-      lift.start({ y: 0, transition: { duration: UNCOVER + 0.25, ease: [0.22, 1, 0.36, 1] } });
+    const onReveal = (e) => {
+      const quick = e?.detail?.quick;
+      lift.set({ y: quick ? 40 : 70 });
+      lift.start({ y: 0, transition: { duration: (quick ? QUICK_UNCOVER : UNCOVER) + 0.2, ease: [0.22, 1, 0.36, 1] } });
     };
     window.addEventListener('thynk-page-reveal', onReveal);
     return () => window.removeEventListener('thynk-page-reveal', onReveal);
