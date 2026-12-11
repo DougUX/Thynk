@@ -411,9 +411,34 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
         onFocusCapture={() => setFocused(true)}
         onBlurCapture={() => setFocused(false)}
       >
-      {/* Visual Frame */}
+      {/* Visual: the product cut-out lies in the pile; hovering swaps it
+          for the photo card. Projects without a cut-out show the photo. */}
+      <div className={`relative w-full ${aspectClass}`}>
+      {project.cutout && (
+        <img
+          src={project.cutout}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          draggable={false}
+          className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none transition-all duration-500 ease-out"
+          style={{
+            opacity: hovered || focused ? 0 : 1,
+            transform: hovered || focused ? 'scale(1.08)' : 'scale(1)',
+            filter: 'drop-shadow(0 18px 22px rgba(0,0,0,0.65))',
+          }}
+        />
+      )}
       <div
-        className={`relative w-full ${aspectClass} overflow-hidden bg-[#08080a] border border-white/10 group-hover:border-thynkGreen/60 transition-colors duration-500`}
+        className={`${project.cutout ? 'absolute inset-0' : 'relative w-full h-full'} overflow-hidden bg-[#08080a] border border-white/10 group-hover:border-thynkGreen/60 transition-all duration-500 ease-out`}
+        style={
+          project.cutout
+            ? {
+                opacity: hovered || focused ? 1 : 0,
+                transform: hovered || focused ? 'scale(1)' : 'scale(0.9)',
+              }
+            : undefined
+        }
       >
         <Link
           href={project.externalUrl || `/work/${project.slug}`}
@@ -516,6 +541,7 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
             ⤢
           </button>
         )}
+      </div>
       </div>
 
       {/* Metadata Strip Below Frame */}
