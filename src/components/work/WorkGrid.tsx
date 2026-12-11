@@ -260,9 +260,91 @@ function useCompact() {
   return compact;
 }
 
+
+/* Shake the phone to throw the pile again. iOS asks permission for motion
+   sensors (only from a tap), Android just works. */
+function useShake(onShake, enabled) {
+  const [state, setState] = useState('idle'); // idle | needs-permission | on | denied | unsupported
+  const cb = useRef(onShake);
+  cb.current = onShake;
+  // -1 (phone tipped left) … 1 (tipped right): the pile slides that way.
+  const lean = useMotionValue(0);
+
+  useEffect(() => {
+    if (!enabled) return;
+    if (typeof window === 'undefined' || !('DeviceMotionEvent' in window)) {
+      setState('unsupported');
+      return;
+    }
+    if (typeof DeviceMotionEvent.requestPermission === 'function') setState('needs-permission');
+    else setState('on');
+  }, [enabled]);
+
+  useEffect(() => {
+    if (state !== 'on') return;
+    // Count strong jolts (beyond gravity) and fire on 2 within 700 ms.
+    // Comparing consecutive samples misses real shakes: at 60 Hz each step is small.
+    let hits = [];
+    let lastShake = 0;
+    const onMotion = (e) => {
+      let m = null;
+      const a = e.acceleration;
+      if (a && a.x != null) m = Math.hypot(a.x, a.y, a.z);
+      else {
+        const g = e.accelerationIncludingGravity;
+        if (g && g.x != null) m = Math.abs(Math.hypot(g.x, g.y, g.z) - 9.81);
+      }
+      if (m == null) return;
+      const now = Date.now();
+      if (m > 11) {
+        hits = hits.filter((t) => now - t < 700);
+        if (!hits.length || now - hits[hits.length - 1] > 120) hits.push(now);
+        if (hits.length >= 2 && now - lastShake > 1200) {
+          lastShake = now;
+          hits = [];
+          if (navigator.vibrate) navigator.vibrate(40);
+          cb.current();
+        }
+      }
+    };
+    // Tilt: left/right roll of the phone, whichever way up the screen is.
+    const onTilt = (e) => {
+      if (e.gamma == null) return;
+      const angle = (screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0;
+      let t = e.gamma;
+      if (angle === 90) t = -e.beta;
+      else if (angle === -90 || angle === 270) t = e.beta;
+      const dead = 5;
+      const v = Math.abs(t) < dead ? 0 : (t - Math.sign(t) * dead) / 30;
+      lean.set(Math.max(-1, Math.min(1, v)));
+    };
+    window.addEventListener('devicemotion', onMotion);
+    window.addEventListener('deviceorientation', onTilt);
+    return () => {
+      window.removeEventListener('devicemotion', onMotion);
+      window.removeEventListener('deviceorientation', onTilt);
+      lean.set(0);
+    };
+  }, [state, lean]);
+
+  const ask = async () => {
+    try {
+      // Ask for both sensors in the same tap (iOS forgets the tap after an await).
+      const asks = [DeviceMotionEvent.requestPermission()];
+      if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function')
+        asks.push(DeviceOrientationEvent.requestPermission().catch(() => 'denied'));
+      const [r] = await Promise.all(asks);
+      setState(r === 'granted' ? 'on' : 'denied');
+    } catch {
+      setState('denied');
+    }
+  };
+  return { state, ask, lean };
+}
+
 /* ─── Editorial Product Card (dual-image / video hover reveal + zoom) ───── */
 
-function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
+function ProjectCard({ project, index, onQuickView, throwId, tidy, compact, lean }) {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
@@ -329,9 +411,25 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
     Math.max(smooth(Math.min(1, Math.max(0, (s - 0.68) / 0.32))), t);
   const away = useTransform([scrolled, tidied], ([s, t]) => 1 - settle(s, t));
   const tilt = useTransform([scrolled, tidied, held], ([s, t, h]) => 1 - Math.max(settle(s, t), h));
-  const x = useTransform([away, dxMv], ([l, d]) => d * l);
+  // Tilting the phone tips the pile: each card slides towards the low edge
+  // (never past it) and leans, heavier ones lagging behind.
+  const zeroLean = useMotionValue(0);
+  const tipped = useSpring(lean || zeroLean, {
+    stiffness: 40 + sc.z * 2,
+    damping: 9 + (sc.z % 5),
+    mass: 1 + (sc.z % 3) * 0.3,
+  });
+  const boxRef = useRef(box);
+  boxRef.current = box;
+  const weight = 0.55 + ((sc.z * 37) % 45) / 100;
+  const x = useTransform([away, dxMv, tipped], ([l, d, g]) => {
+    const base = d * l;
+    const b = boxRef.current;
+    const room = g > 0 ? Math.max(0, b.cw - b.w - b.left - base) : Math.max(0, b.left + base);
+    return base + g * room * weight;
+  });
   const y = useTransform([away, dyMv], ([l, d]) => d * l);
-  const rotate = useTransform(tilt, (l) => sc.rot * l);
+  const rotate = useTransform([tilt, tipped], ([l, g]) => sc.rot * l + g * 22 * weight);
 
   const inView = useInView(slotRef, { once: true, margin: '0px 0px -6% 0px' });
   const dropDelay = sc.delay + (index < 8 ? index * 0.09 : 0);
@@ -663,6 +761,11 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
   const [throwId, setThrowId] = useState(0);
   const [tidy, setTidy] = useState(false);
   const compact = useCompact();
+  const rethrow = () => {
+    setTidy(false);
+    setThrowId((n) => n + 1);
+  };
+  const shake = useShake(rethrow, compact && viewMode === 'grid');
 
   const filtered = useMemo(() => {
     if (activeFilter === 'all') return projects;
@@ -796,6 +899,23 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                   <span className="hidden [@media(hover:none)]:inline">scroll and they straighten up, tap any to open</span>
                   <span className="text-thynkGreen"> ↓</span>
                 </p>
+                {compact && shake.state === 'denied' && (
+                  <p className="font-hand text-base text-white/60 -mt-3 mb-6">
+                    motion is switched off for this browser, tap Drop again instead
+                  </p>
+                )}
+                {compact && (shake.state === 'on' || shake.state === 'needs-permission') && (
+                  <button
+                    type="button"
+                    onClick={() => (shake.state === 'needs-permission' ? shake.ask() : rethrow())}
+                    className="font-hand text-lg text-thynkGreen -mt-3 mb-6 rotate-1 inline-flex items-center gap-2"
+                  >
+                    <span aria-hidden="true">〰</span>
+                    {shake.state === 'needs-permission'
+                      ? 'tap here, then tilt or shake your phone'
+                      : 'tilt or shake your phone'}
+                  </button>
+                )}
                 <div className="relative grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8 gap-x-4 md:gap-x-6 gap-y-12 md:gap-y-16 items-start">
                   {visualProjects.map((project, idx) => (
                     <ProjectCard
@@ -806,6 +926,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                       throwId={throwId}
                       tidy={tidy}
                       compact={compact}
+                      lean={shake.lean}
                     />
                   ))}
                 </div>
