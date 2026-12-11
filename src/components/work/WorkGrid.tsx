@@ -224,28 +224,28 @@ function rng(seed) {
 function scatterFor(slug, throwId, index, compact, wide) {
   const r = rng(hashSeed(`${slug}:${throwId}`));
   // Wide (two-column) cards swing their corners much further, so tilt less.
-  const tilt = wide ? 0.45 : 1;
+  const tilt = wide ? 0.6 : 1;
   // Alternate left / right, with the odd one breaking the pattern.
   const side = (index % 2 === 0 ? -1 : 1) * (r() < 0.25 ? -1 : 1);
   // dx is a fraction of the card's own width, so the scatter scales with
   // the card on every screen size.
   return compact
     ? {
-        rot: side * (5 + r() * 10) * tilt,
-        dx: side * (0.04 + r() * 0.16),
-        dy: -20 + r() * 80,
+        rot: side * (7 + r() * 16) * tilt,
+        dx: side * (0.08 + r() * 0.3),
+        dy: -40 + r() * 140,
         fromX: -side * (50 + r() * 110),
         spin: -side * (20 + r() * 35),
-        z: 1 + Math.floor(r() * 9),
+        z: 1 + Math.floor(r() * 14),
         delay: r() * 0.15,
       }
     : {
-        rot: side * (6 + r() * 16) * tilt,
-        dx: side * (0.06 + r() * 0.26) * (wide ? 0.5 : 1),
-        dy: -40 + r() * 150,
+        rot: side * (9 + r() * 24) * tilt,
+        dx: side * (0.12 + r() * 0.45) * (wide ? 0.55 : 1),
+        dy: -90 + r() * 260,
         fromX: -side * (160 + r() * 280),
         spin: -side * (25 + r() * 45),
-        z: 1 + Math.floor(r() * 9),
+        z: 1 + Math.floor(r() * 14),
         delay: r() * 0.25,
       };
 }
@@ -307,7 +307,7 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
   }, []);
 
   const loose = useTransform([scrolled, held], ([s, h]) => {
-    const t = Math.min(1, Math.max(0, (s - 0.55) / 0.45));
+    const t = Math.min(1, Math.max(0, (s - 0.68) / 0.32));
     return 1 - Math.max(smooth(t), h);
   });
   const x = useTransform(loose, (l) => sc.dx * w * l);
