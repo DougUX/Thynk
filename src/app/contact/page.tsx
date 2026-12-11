@@ -2,7 +2,8 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, AnimatePresence } from 'framer-motion';
+import { Note, Tick } from '../../components/contact/Guide';
 import { WhatsAppIcon, WHATSAPP_URL, WHATSAPP_NUMBER_DISPLAY } from '../../components/WhatsApp';
 
 const EASE = [0.16, 1, 0.3, 1];
@@ -38,14 +39,47 @@ function FadeUp({ children, delay = 0, className = '' }) {
   );
 }
 
-/* Animated underline input */
-function Field({ label, type = 'text', name, value, onChange, required = true, multiline = false }) {
+/* Animated underline input. What the visitor types is written in Indie
+   Flower, the same hand as the guide notes. */
+function Field({
+  label,
+  type = 'text',
+  name,
+  value,
+  onChange,
+  required = true,
+  multiline = false,
+  autoComplete,
+  onFocusField,
+  onBlurField,
+  hint = null,
+  done = false,
+}) {
   const [focused, setFocused] = useState(false);
   const filled = value.length > 0;
 
   const baseClass =
-    'w-full bg-transparent text-white font-futura outline-none border-b pb-3 pt-6 text-base md:text-[15px] tracking-wide resize-none transition-colors duration-300';
-  const borderColor = focused ? '#03FFD1' : 'rgba(255,255,255,0.2)';
+    'w-full bg-transparent text-white font-hand outline-none border-b pb-2 pt-6 pr-8 text-[22px] leading-snug tracking-wide resize-none transition-colors duration-300 caret-thynkGreen';
+  const borderColor = focused ? '#03FFD1' : done ? 'rgba(3,255,209,0.45)' : 'rgba(255,255,255,0.2)';
+
+  const common = {
+    id: `field-${name}`,
+    name,
+    required,
+    value,
+    onChange,
+    autoComplete,
+    onFocus: () => {
+      setFocused(true);
+      onFocusField?.(name);
+    },
+    onBlur: () => {
+      setFocused(false);
+      onBlurField?.(name);
+    },
+    className: baseClass,
+    style: { borderBottomColor: borderColor, borderBottomWidth: 1, borderBottomStyle: 'solid' },
+  };
 
   return (
     <div className="relative">
@@ -55,39 +89,55 @@ function Field({ label, type = 'text', name, value, onChange, required = true, m
         className="absolute left-0 font-futura uppercase tracking-[0.3em] pointer-events-none transition-all duration-300"
         style={{
           fontSize: focused || filled ? '10px' : '12px',
-          top: focused || filled ? '4px' : '24px',
+          top: focused || filled ? '4px' : '28px',
           color: focused ? '#03FFD1' : 'rgba(255,255,255,0.5)',
         }}
       >
         {label}
       </label>
 
-      {multiline ? (
-        <textarea
-          id={`field-${name}`}
-          name={name}
-          rows={4}
-          required={required}
-          value={value}
-          onChange={onChange}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          className={baseClass}
-          style={{ borderBottomColor: borderColor, borderBottomWidth: 1, borderBottomStyle: 'solid' }}
-        />
-      ) : (
-        <input
-          type={type}
-          id={`field-${name}`}
-          name={name}
-          required={required}
-          value={value}
-          onChange={onChange}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          className={baseClass}
-          style={{ borderBottomColor: borderColor, borderBottomWidth: 1, borderBottomStyle: 'solid' }}
-        />
+      {multiline ? <textarea rows={4} {...common} /> : <input type={type} {...common} />}
+
+      {/* Done: a hand-drawn tick at the end of the line */}
+      <AnimatePresence>
+        {done && (
+          <motion.span
+            key="tick"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute right-0 bottom-3"
+          >
+            <Tick />
+          </motion.span>
+        )}
+      </AnimatePresence>
+
+      {/* Guide note: sits in the gap above the field, arrow pointing in */}
+      <AnimatePresence>{hint}</AnimatePresence>
+    </div>
+  );
+}
+
+// Guide notes sit in the gap above a field: the arrow starts at the field's
+// left edge and the words run off to its right.
+const HINT_POS = 'absolute left-0 bottom-full -mb-1 gap-0.5';
+const ARROW_DIP = '-ml-1.5';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/* Handwritten nudge under the WhatsApp button: writes itself in once it
+   scrolls into view (on phones it's below the form). */
+function WhatsAppNote() {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: '0px 0px -15% 0px' });
+  return (
+    <div ref={ref} className="min-h-[96px] pl-6 pt-1">
+      {inView && (
+        <Note id="whatsapp" dir="up" delay={0.3}>
+          rather talk to me directly?
+          <br />
+          skip the form &amp; WhatsApp me :)
+        </Note>
       )}
     </div>
   );
@@ -104,6 +154,34 @@ export default function ContactPage() {
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error
   const [errorMsg, setErrorMsg] = useState('');
   const [honeypot, setHoneypot] = useState('');
+  const [sentName, setSentName] = useState('');
+
+  // Which part of the form the visitor is on. Blur waits a tick so that
+  // moving from one field to the next doesn't flash the guide back to the
+  // first empty field in between.
+  const [focus, setFocus] = useState(null);
+  const onFocusField = (k) => setFocus(k);
+  const onBlurField = (k) => setTimeout(() => setFocus((f) => (f === k ? null : f)), 0);
+
+  const firstName = form.name.trim().split(/\s+/)[0].slice(0, 10);
+  const nameDone = form.name.trim().length > 1;
+  const emailDone = EMAIL_RE.test(form.email.trim());
+  const messageDone = form.message.trim().length > 0;
+  const allDone = nameDone && emailDone && messageDone;
+
+  // The step the guide points at: wherever the visitor is, otherwise the
+  // first thing still to do. Services and company are optional, so they're
+  // only suggested before the message is written.
+  const nextStep = !nameDone
+    ? 'name'
+    : !emailDone
+    ? 'email'
+    : selected.length === 0 && !messageDone
+    ? 'services'
+    : !messageDone
+    ? 'message'
+    : 'submit';
+  const step = focus || nextStep;
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -132,6 +210,8 @@ export default function ContactPage() {
     };
 
     const done = () => {
+      setSentName(firstName);
+      setFocus(null);
       setStatus('sent');
       setForm({ name: '', email: '', company: '', message: '' });
       setSelected([]);
@@ -171,7 +251,7 @@ export default function ContactPage() {
   };
 
   return (
-    <main className="bg-black min-h-screen pt-32 pb-24 px-8 md:px-14 lg:px-20">
+    <main className="bg-black min-h-screen overflow-x-clip pt-32 pb-24 px-8 md:px-14 lg:px-20">
 
       {/* ── Hero ── */}
       <FadeUp>
@@ -210,6 +290,9 @@ export default function ContactPage() {
               >
                 We'll be in<br />touch soon.
               </p>
+              <p className="font-hand text-thynkGreen text-[24px] leading-tight -rotate-2 w-fit">
+                {sentName ? `thank you, ${sentName}! talk soon :)` : 'thank you! talk soon :)'}
+              </p>
               <p className="font-futura text-white/50 text-[13px] tracking-wide leading-relaxed mt-2">
                 Thank you for reaching out. A member of the THYNK team
                 will respond within 1–2 business days.
@@ -225,7 +308,7 @@ export default function ContactPage() {
               </div>
             </motion.div>
           ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-10">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-14">
               {/* Hidden honeypot for spam bots */}
               <input
                 type="text"
@@ -237,15 +320,98 @@ export default function ContactPage() {
                 className="hidden"
                 aria-hidden="true"
               />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
-                <Field label="Name" name="name" value={form.name} onChange={set('name')} />
-                <Field label="Email" type="email" name="email" value={form.email} onChange={set('email')} />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-14">
+                <Field
+                  label="Name"
+                  name="name"
+                  autoComplete="name"
+                  value={form.name}
+                  onChange={set('name')}
+                  onFocusField={onFocusField}
+                  onBlurField={onBlurField}
+                  done={nameDone}
+                  hint={
+                    step === 'name' && (
+                      <Note
+                        key="name"
+                        id={nameDone ? 'name-hi' : 'name'}
+                        delay={focus ? 0 : 1}
+                        className={HINT_POS}
+                        arrowClassName={ARROW_DIP}
+                      >
+                        {nameDone ? `hello, ${firstName}!` : 'start here: your name'}
+                      </Note>
+                    )
+                  }
+                />
+                <Field
+                  label="Email"
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  value={form.email}
+                  onChange={set('email')}
+                  onFocusField={onFocusField}
+                  onBlurField={onBlurField}
+                  done={emailDone}
+                  hint={
+                    step === 'email' && (
+                      <Note
+                        key="email"
+                        id={emailDone ? 'email-ok' : form.email ? 'email-typing' : 'email'}
+                        className={HINT_POS}
+                        arrowClassName={ARROW_DIP}
+                      >
+                        {emailDone
+                          ? 'perfect, we’ll write back here'
+                          : form.email
+                          ? 'keep going…'
+                          : nameDone
+                          ? `hi ${firstName}! now your email`
+                          : 'your email, so we can reply'}
+                      </Note>
+                    )
+                  }
+                />
               </div>
 
-              <Field label="Company / Brand" name="company" value={form.company} onChange={set('company')} required={false} />
+              <Field
+                label="Company / Brand"
+                name="company"
+                autoComplete="organization"
+                value={form.company}
+                onChange={set('company')}
+                required={false}
+                onFocusField={onFocusField}
+                onBlurField={onBlurField}
+                done={form.company.trim().length > 1}
+                hint={
+                  step === 'company' && (
+                    <Note key="company" id="company" className={HINT_POS} arrowClassName={ARROW_DIP}>
+                      your brand? (optional)
+                    </Note>
+                  )
+                }
+              />
 
               {/* Services */}
-              <div>
+              <div
+                className="relative"
+                onFocus={() => setFocus('services')}
+                onBlur={() => onBlurField('services')}
+              >
+                <AnimatePresence>
+                  {step === 'services' && (
+                    <Note
+                      key="services"
+                      id={selected.length ? 'services-more' : 'services'}
+                      className={HINT_POS}
+                      arrowClassName={ARROW_DIP}
+                    >
+                      {selected.length ? 'good choice! any more?' : 'so, what would you like to do?'}
+                    </Note>
+                  )}
+                </AnimatePresence>
                 <p id="services-label" className="font-futura text-[10px] tracking-[0.4em] uppercase text-white/50 mb-4">
                   I'm interested in
                 </p>
@@ -258,11 +424,11 @@ export default function ContactPage() {
                         type="button"
                         onClick={() => toggleService(s)}
                         aria-pressed={active}
-                        className="font-futura text-[10px] tracking-[0.3em] uppercase px-4 py-2 border transition-all duration-250"
+                        className="font-futura text-[10px] tracking-[0.3em] uppercase px-4 py-2.5 border transition-all duration-250 hover:border-white/60 hover:text-white active:scale-[0.97]"
                         style={{
                           borderColor: active ? '#03FFD1' : 'rgba(255,255,255,0.2)',
                           color: active ? '#03FFD1' : 'rgba(255,255,255,0.6)',
-                          background: active ? 'rgba(3,255,209,0.06)' : 'transparent',
+                          background: active ? 'rgba(3,255,209,0.08)' : 'transparent',
                         }}
                       >
                         {s}
@@ -278,6 +444,21 @@ export default function ContactPage() {
                 value={form.message}
                 onChange={set('message')}
                 multiline
+                onFocusField={onFocusField}
+                onBlurField={onBlurField}
+                done={messageDone}
+                hint={
+                  step === 'message' && (
+                    <Note
+                      key="message"
+                      id={messageDone ? 'message-ok' : 'message'}
+                      className={HINT_POS}
+                      arrowClassName={ARROW_DIP}
+                    >
+                      {messageDone ? 'lovely, tell us more…' : 'now, tell us a little about it'}
+                    </Note>
+                  )
+                }
               />
 
               {errorMsg && (
@@ -289,15 +470,44 @@ export default function ContactPage() {
                 </p>
               )}
 
-              {/* Submit */}
-              <div>
+              {/* Submit, with its note: to the right on wider screens, below on phones */}
+              <div
+                className="relative w-fit pb-20 sm:pb-0"
+                onFocus={() => setFocus('submit')}
+                onBlur={() => onBlurField('submit')}
+              >
+                <AnimatePresence>
+                  {step === 'submit' && (
+                    <Note
+                      key="submit-side"
+                      id={status === 'sending' ? 'sending' : 'submit'}
+                      dir="left"
+                      className="hidden sm:flex absolute left-full top-1/2 -translate-y-1/2 ml-2 gap-1"
+                      arrowClassName="mb-1"
+                    >
+                      {status === 'sending' ? 'off it goes…' : 'all set! click this one'}
+                    </Note>
+                  )}
+                  {step === 'submit' && (
+                    <Note
+                      key="submit-below"
+                      id={status === 'sending' ? 'sending' : 'submit'}
+                      dir="up"
+                      className="sm:hidden absolute left-10 top-full -mt-[72px]"
+                    >
+                      {status === 'sending' ? 'off it goes…' : 'all set! tap this one'}
+                    </Note>
+                  )}
+                </AnimatePresence>
                 <motion.button
                   type="submit"
                   disabled={status === 'sending'}
                   aria-busy={status === 'sending'}
                   whileHover={{ scale: 1.015 }}
                   whileTap={{ scale: 0.985 }}
-                  className="group relative font-futura text-[10px] tracking-[0.3em] uppercase px-10 py-5 border border-white/20 text-white/70 transition-all duration-300 overflow-hidden hover:border-thynkGreen hover:text-thynkGreen"
+                  className={`group relative font-futura text-[10px] tracking-[0.3em] uppercase px-10 py-5 border transition-all duration-300 overflow-hidden hover:border-thynkGreen hover:text-thynkGreen ${
+                    allDone ? 'border-thynkGreen text-thynkGreen' : 'border-white/20 text-white/70'
+                  }`}
                 >
                   <span className="absolute inset-0 bg-thynkGreen/5 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-400" />
                   <span className="relative">
@@ -343,6 +553,7 @@ export default function ContactPage() {
                 </span>
                 <span aria-hidden="true" className="font-futura text-sm ml-2">→</span>
               </a>
+              <WhatsAppNote />
             </div>
 
             <div>

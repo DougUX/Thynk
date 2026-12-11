@@ -19,7 +19,9 @@ module.exports = {
       },
       fontFamily: {
         sans: ["Futura", "Jost", "Century Gothic", "system-ui", "sans-serif"],
-        futura: ["Futura", "Jost", "Century Gothic", "system-ui", "sans-serif"]
+        futura: ["Futura", "Jost", "Century Gothic", "system-ui", "sans-serif"],
+        // Handwriting: the cursor labels and the contact form guide.
+        hand: ["\"Indie Flower\"", "cursive"]
       },
       // Tailwind 3.3 only ships opacity steps of 10 (plus 5/25/75/95).
       // These fill the in-between steps the codebase already uses
