@@ -129,3 +129,15 @@ button:focus-visible {
   background: #FF2D2D;
   color: #000;
 }
+
+/* ────────────────────────────────────────────────
+   SCENT NOTES — the moving line and sound bars
+──────────────────────────────────────────────── */
+@keyframes thynk-wave {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes thynk-eq {
+  from { transform: scaleY(0.25); }
+  to { transform: scaleY(1); }
+}

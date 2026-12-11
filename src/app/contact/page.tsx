@@ -171,6 +171,19 @@ export default function ContactPage() {
   const [sentName, setSentName] = useState('');
   const [waReplay, setWaReplay] = useState(0);
 
+  // Arriving from the Lab's "Build a scent": start the message with it.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const scent = (q.get('scent') || '').slice(0, 40);
+    const notes = (q.get('notes') || '').slice(0, 120);
+    if (!scent) return;
+    setForm((f) =>
+      f.message
+        ? f
+        : { ...f, message: `I built "${scent}" in the Lab${notes ? ` (${notes})` : ''} and I'd love to make a fragrance like it.` }
+    );
+  }, []);
+
   // Which part of the form the visitor is on. Blur waits a tick so that
   // moving from one field to the next doesn't flash the guide back to the
   // first empty field in between.

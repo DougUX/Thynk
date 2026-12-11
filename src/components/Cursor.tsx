@@ -58,6 +58,18 @@ const BRAIN_PATHS = [
   'M437.27,184.77c15.61,10.19,29.02,21.32,38.02,37.96,23.68,43.77,6.79,95.23-35.02,120l-9.34-23.33c18.84-14.07,31.34-33.82,29.88-58.18-1.45-24.12-14.77-39.07-32.88-53.11l9.34-23.33Z',
 ];
 
+// Fragrance pages set data-scent="#hex": the line takes that scent's colour,
+// lifted so even dark scents (oud, night) still read on black.
+const scentRgb = (hex) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  let c = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  const peak = Math.max(...c, 1);
+  if (peak < 200) c = c.map((v) => Math.min(255, (v * 200) / peak));
+  return c.map((v) => v + (255 - v) * 0.18);
+};
+
 const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
 const mixc = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
@@ -120,6 +132,9 @@ export const Cursor = () => {
     let brainAnim = null;
     let brainActive = false;
     let mixAt = -MIX_MS;
+    let scentTarget = WHITE;
+    let scentNow = WHITE;
+    let scentHex = '';
     let state = 'default';
     let pressed = false;
     let raf = 0;
@@ -153,7 +168,7 @@ export const Cursor = () => {
         if (d < 2) return;
         travelled += Math.min(d, 120);
       }
-      points.push({ x: px, y: py, t: now, life: fromScroll ? LIFE_SCROLL : LIFE_MOVE });
+      points.push({ x: px, y: py, t: now, life: fromScroll ? LIFE_SCROLL : LIFE_MOVE, c: scentNow });
       if (points.length > MAX_POINTS) points.splice(0, points.length - MAX_POINTS);
       lastActiveAt = now;
     };
@@ -259,7 +274,15 @@ export const Cursor = () => {
       }
     };
 
+    const readScent = (el) => {
+      const hex = el?.closest?.('[data-scent]')?.getAttribute('data-scent') || '';
+      if (hex === scentHex) return;
+      scentHex = hex;
+      scentTarget = scentRgb(hex) || WHITE;
+    };
+
     const readTarget = (el) => {
+      readScent(el);
       if (!el || !el.closest) return setState('default');
       const host = el.closest('[data-cursor]');
       const attr = host?.getAttribute('data-cursor');
@@ -365,6 +388,11 @@ export const Cursor = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       points = points.filter((p) => now - p.t < p.life);
+      // Ease the line's colour toward the scent under the pointer.
+      if (scentNow !== scentTarget) {
+        const d = Math.abs(scentNow[0] - scentTarget[0]) + Math.abs(scentNow[1] - scentTarget[1]) + Math.abs(scentNow[2] - scentTarget[2]);
+        scentNow = d < 3 ? scentTarget : mixc(scentNow, scentTarget, 0.08);
+      }
       const sx = scrollX();
       const sy = scrollY();
       const n = points.length;
@@ -374,7 +402,7 @@ export const Cursor = () => {
       if (n > 1) {
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        const P = points.map((p) => ({ x: p.x - sx, y: p.y - sy, t: p.t, life: p.life }));
+        const P = points.map((p) => ({ x: p.x - sx, y: p.y - sy, t: p.t, life: p.life, c: p.c || WHITE }));
         // The newest end of the line always meets the ring.
         P[n - 1] = { ...P[n - 1], x: cx, y: cy };
         let prevMid = P[0];
@@ -388,7 +416,7 @@ export const Cursor = () => {
           const alpha = fade * (0.25 + 0.6 * Math.sqrt(k));
           if (alpha > 0.01) {
             const tint = mixc(RED, TEAL, k);
-            const col = mixE > 0 ? mixc(WHITE, tint, mixE) : WHITE;
+            const col = mixE > 0 ? mixc(p.c, tint, mixE) : p.c;
             ctx.strokeStyle = rgb(col, alpha);
             ctx.lineWidth = 0.5 + 1.0 * fade * (0.4 + 0.6 * k);
             ctx.beginPath();

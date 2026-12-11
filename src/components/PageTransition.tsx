@@ -38,6 +38,22 @@ function labelFor(path) {
   return decodeURIComponent(parts[parts.length - 1]).replace(/[-_]+/g, ' ').toUpperCase();
 }
 
+/*
+  The line: the single stroke from the intro film carries on between pages.
+  It writes itself across the curtain as it rises, loops once, and lands
+  just above the page name; as the curtain lifts, its tail chases the head
+  off. Drawn in a 0–100 box and scaled to the screen in pixels, so the
+  stroke stays round on any shape of screen.
+*/
+const LINE = 'M104 16 C 88 10, 78 30, 66 25 S 50 7, 46 21 C 43 32, 53 38, 56 30 C 59 22, 50 16, 44 26 S 30 50, 21 52 S 7 58, 5 68';
+function fitLine(w, h) {
+  let i = 0;
+  return LINE.replace(/-?\d*\.?\d+/g, (n) => {
+    const v = parseFloat(n) * (i++ % 2 === 0 ? w / 100 : h / 100);
+    return String(Math.round(v * 10) / 10);
+  });
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export default function PageTransition() {
@@ -45,6 +61,8 @@ export default function PageTransition() {
   const pathname = usePathname();
   const panel = useAnimationControls();
   const text = useAnimationControls();
+  const line = useAnimationControls();
+  const [path, setPath] = useState(() => ({ d: fitLine(100, 100), w: 100, h: 100 }));
   const [label, setLabel] = useState('');
   const [active, setActive] = useState(false);
   const busy = useRef(false);
@@ -70,6 +88,11 @@ export default function PageTransition() {
       busy.current = true;
       setActive(true);
       setLabel(labelFor(url.pathname));
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      setPath({ d: fitLine(w, h), w, h });
+      line.set({ pathLength: 0, pathOffset: 0, opacity: 1 });
+      line.start({ pathLength: 1, transition: { duration: 1.05, ease: [0.45, 0, 0.2, 1], delay: 0.05 } });
 
       panel.set({ clipPath: WIPE_HIDDEN });
       text.set({ y: '110%' });
@@ -89,11 +112,12 @@ export default function PageTransition() {
 
       window.dispatchEvent(new Event('thynk-page-reveal'));
       text.start({ y: '-110%', transition: { duration: 0.5, ease: REVEAL_EASE } });
+      line.start({ pathOffset: 1, pathLength: 0, transition: { duration: 0.7, ease: [0.55, 0, 0.45, 1] } });
       await panel.start({ clipPath: WIPE_GONE, transition: { duration: UNCOVER, ease: REVEAL_EASE, delay: 0.08 } });
       setActive(false);
       busy.current = false;
     },
-    [router, panel, text],
+    [router, panel, text, line],
   );
 
   useEffect(() => {
@@ -131,7 +155,18 @@ export default function PageTransition() {
       initial={{ clipPath: WIPE_HIDDEN }}
       animate={panel}
     >
-      <div className="w-full px-5 sm:px-8 md:px-14 pb-10 md:pb-14 flex items-end justify-between gap-6">
+      <svg
+        className="absolute inset-0 w-full h-full overflow-visible"
+        viewBox={`0 0 ${path.w} ${path.h}`}
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {/* Off-register red under the teal, like the cursor's marks. */}
+        <motion.path d={path.d} stroke="#FF2D2D" strokeWidth="1.5" strokeOpacity="0.7" animate={line} initial={{ pathLength: 0 }} style={{ x: -3, y: 2 }} />
+        <motion.path d={path.d} stroke="#03FFD1" strokeWidth="2" animate={line} initial={{ pathLength: 0 }} />
+      </svg>
+      <div className="relative w-full px-5 sm:px-8 md:px-14 pb-10 md:pb-14 flex items-end justify-between gap-6">
         <div className="overflow-hidden">
           <motion.p
             className="flex items-center gap-4 font-futura font-bold text-white leading-none tracking-tight"

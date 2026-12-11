@@ -13,6 +13,8 @@ import ProjectInformation from '../../../components/work/ProjectInformation';
 import ProjectQuote from '../../../components/work/ProjectQuote';
 import SeeMoreProjects from '../../../components/work/SeeMoreProjects';
 import NextProject from '../../../components/work/NextProject';
+import ScentNotes from '../../../components/work/ScentNotes';
+import { getScent } from '../../../data/scents';
 import { pageMeta } from '../../../lib/seo';
 
 export async function generateStaticParams() {
@@ -37,6 +39,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
   if (!project) notFound();
 
   const nextProject = getNextProject(params.slug);
+  const scent = getScent(params.slug);
 
   // Build "see more" list: the next 2 projects with imagery after this one
   // (wrapping round), skipping the one already shown as "Next Project".
@@ -53,7 +56,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
     }));
 
   return (
-    <main className="bg-black min-h-screen">
+    <main className="bg-black min-h-screen" data-scent={scent?.color}>
       <BackButton href="/work" />
       {/* 1. Hero typography */}
       <ProjectHero
@@ -93,6 +96,9 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
           srcB={project.secondaryImage}
         />
       )}
+
+      {/* 4b. The scent, as we imagined it: notes that play as you scroll */}
+      {scent && <ScentNotes scent={scent} name={project.name} />}
 
       {/* 5. Large editorial statement */}
       <LargeStatement text={project.largeStatement} />
