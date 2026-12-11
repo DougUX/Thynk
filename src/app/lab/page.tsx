@@ -10,6 +10,7 @@ import LabSketchbook from '../../components/lab/LabSketchbook';
 import LabWorkInProgress from '../../components/lab/LabWorkInProgress';
 import LabSketchWall from '../../components/lab/LabSketchWall';
 import LabSomeIdeas from '../../components/lab/LabSomeIdeas';
+import LabScentBuilder from '../../components/lab/LabScentBuilder';
 import LabSketchToProduct from '../../components/lab/LabSketchToProduct';
 import LabNoBrief from '../../components/lab/LabNoBrief';
 import LabFinalImage from '../../components/lab/LabFinalImage';
@@ -275,6 +276,7 @@ export default function LabPage() {
       <LabSketchWall images={wallImages} />
       <LabSomeIdeas />
       <LabSketchToProduct leftImage={pairLeft} rightImage={pairRight} />
+      <LabScentBuilder />
       <LabNoBrief />
       <LabFinalImage image={finalImage} />
       <LabClosing />

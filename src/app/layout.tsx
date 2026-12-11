@@ -7,6 +7,7 @@ import { WhatsAppFloat } from '../components/WhatsApp';
 import SmoothScroll from '../components/SmoothScroll';
 import ScrollProgress from '../components/ScrollProgress';
 import PageTransition, { PageShell } from '../components/PageTransition';
+import SiteFooter from '../components/SiteFooter';
 import { SITE_URL, pageMeta } from '../lib/seo';
 
 export const metadata = {
@@ -58,7 +59,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <HomeLoaderGate />
           <Cursor />
           <SiteHeader />
-          <PageShell>{children}</PageShell>
+          <PageShell>
+            {children}
+            <SiteFooter />
+          </PageShell>
           <WhatsAppFloat />
           <PageTransition />
         </MotionProvider>

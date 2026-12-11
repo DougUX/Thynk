@@ -34,7 +34,7 @@ export default function BackButton({ href }: { href?: string }) {
 
   const handleClick = () => {
     if (href) {
-      if (window.__thynkNavigate) window.__thynkNavigate(href);
+      if (window.__thynkNavigate) window.__thynkNavigate(href, { quick: true });
       else router.push(href);
     } else {
       router.back();
