@@ -332,6 +332,7 @@ function ProjectCard({ project, index, onQuickView }) {
               onQuickView(project);
             }}
             aria-label={`Inspect ${project.name} full screen`}
+            data-cursor="expand"
             title="Inspect full screen"
             className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/55 hover:bg-black/85 backdrop-blur-md border border-white/15 hover:border-thynkGreen/70 text-white/80 hover:text-thynkGreen flex items-center justify-center text-xs transition-all duration-300"
           >
@@ -449,6 +450,7 @@ function IndexListView({ projects, onQuickView }) {
                   <button
                     type="button"
                     onClick={() => onQuickView(hoveredProject)}
+                    data-cursor="expand"
                     className="absolute top-4 right-4 px-3.5 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 hover:border-thynkGreen text-white hover:text-thynkGreen font-futura text-[10px] tracking-[0.2em] uppercase transition-colors"
                   >
                     Inspect ⤢
