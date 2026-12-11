@@ -198,7 +198,7 @@ function ProductLightbox({ project, projects, onClose, onSelect }) {
 }
 
 /* ─── Scatter physics ─────────────────────────────────────────────────────
-   Every card drops into its slot under gravity (fast fall, two small bounces,
+   (Now a still life.) Every card drops into its slot under gravity (fast fall, two small bounces,
    a little spin that rights itself on impact) and lands loose: tilted and
    knocked left or right of the grid like letters thrown on a table, and stay
    that way: scrolling keeps throwing new cards onto the pile, each one tossed
@@ -225,22 +225,19 @@ function rng(seed) {
 function scatterFor(slug, throwId, index, compact, wide) {
   const r = rng(hashSeed(`${slug}:${throwId}`));
   const side = (index % 2 === 0 ? -1 : 1) * (r() < 0.3 ? -1 : 1);
-  // A few cards land almost upside down.
-  const flip = r() < (compact ? 0.1 : 0.16);
-  const rot = flip
-    ? side * (95 + r() * 75)
-    : side * (12 + r() * (wide ? 28 : 45));
+  // A still life, not a heap: everything stands upright on the surface with
+  // at most a slight lean, and sits a little in front of or behind its
+  // neighbours so bottles and boxes overlap naturally.
+  const depth = r(); // 0 = back of the table, 1 = front
   return {
-    rot,
-    // tx: where across the whole page the card lands (0 = left edge,
-    // 1 = right edge), regardless of its grid column.
-    tx: r(),
-    // ty: how far up/down it lands, in card heights: cards from different
-    // rows pile on top of each other, several deep, like dropped books.
-    ty: -1.4 + r() * 2.9,
-    fromX: -side * ((compact ? 60 : 180) + r() * (compact ? 140 : 320)),
-    spin: -side * (30 + r() * 60),
-    z: 1 + Math.floor(r() * 20),
+    rot: side * r() * (compact ? 3 : 4.5),
+    nx: side * (0.08 + r() * (wide ? 0.22 : 0.42)), // sideways drift, in card widths
+    ty: -0.32 + depth * 0.6, // back items sit higher up the table
+    depth,
+    scale: 0.82 + depth * 0.3,
+    fromX: -side * ((compact ? 40 : 120) + r() * (compact ? 80 : 200)),
+    spin: -side * (6 + r() * 10),
+    z: 2 + Math.round(depth * 20),
     delay: r() * (compact ? 0.15 : 0.25),
   };
 }
@@ -318,8 +315,8 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
   const dxMv = useMotionValue(0);
   const dyMv = useMotionValue(0);
   useEffect(() => {
-    dxMv.set(sc.tx * Math.max(0, box.cw - box.w) - box.left);
-    dyMv.set((firstRow ? Math.abs(sc.ty) * 0.5 : sc.ty) * box.h);
+    dxMv.set(sc.nx * box.w);
+    dyMv.set((firstRow ? Math.max(0, sc.ty) : sc.ty) * box.h);
   }, [box, sc, firstRow, dxMv, dyMv]);
 
   // Position only returns to the grid on scroll or Tidy up. Hover just
@@ -332,10 +329,11 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
   const x = useTransform([away, dxMv], ([l, d]) => d * l);
   const y = useTransform([away, dyMv], ([l, d]) => d * l);
   const rotate = useTransform(tilt, (l) => sc.rot * l);
+  const depthScale = useTransform([lift, away], ([v, a]) => v * (1 + (sc.scale - 1) * a));
 
   const inView = useInView(slotRef, { once: true, margin: '0px 0px -6% 0px' });
   const dropDelay = sc.delay + (index < 8 ? index * 0.09 : 0);
-  const wobble = -Math.sign(sc.rot || 1) * 2.5;
+  const wobble = -Math.sign(sc.rot || 1) * 1.5;
 
   // Small grace period on leave so brushing past an edge doesn't flicker.
   const leaveTimer = useRef(null);
@@ -404,7 +402,7 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
       >
       {/* Scatter layer: loose tilt that scroll / hover straightens */}
       <motion.div
-        style={{ x, y, rotate, scale: lift }}
+        style={{ x, y, rotate, scale: depthScale }}
         className="group flex flex-col will-change-transform"
         onMouseEnter={handleEnter}
         onMouseLeave={handleLeave}
@@ -415,19 +413,46 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
           for the photo card. Projects without a cut-out show the photo. */}
       <div className={`relative w-full ${aspectClass}`}>
       {project.cutout && (
-        <img
-          src={project.cutout}
-          alt=""
+        <div
           aria-hidden="true"
-          loading="lazy"
-          draggable={false}
-          className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none transition-all duration-500 ease-out"
+          className="absolute inset-0 pointer-events-none select-none transition-all duration-500 ease-out"
           style={{
             opacity: hovered || focused ? 0 : 1,
-            transform: hovered || focused ? 'scale(1.08)' : 'scale(1)',
-            filter: 'drop-shadow(0 18px 22px rgba(0,0,0,0.65))',
+            transform: hovered || focused ? 'scale(1.06)' : 'scale(1)',
           }}
-        />
+        >
+          {/* contact shadow where the base meets the surface */}
+          <div
+            className="absolute left-[12%] right-[12%] -bottom-[3%] h-[7%] rounded-[50%]"
+            style={{
+              background:
+                'radial-gradient(ellipse at center, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.55) 40%, transparent 72%)',
+            }}
+          />
+          {/* reflection in the glossy black surface */}
+          <img
+            src={project.cutout}
+            alt=""
+            loading="lazy"
+            draggable={false}
+            className="absolute left-0 top-full w-full h-full object-contain object-bottom"
+            style={{
+              transform: 'scaleY(-1)',
+              opacity: 0.32,
+              filter: 'blur(1.5px)',
+              WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 38%)',
+              maskImage: 'linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 38%)',
+            }}
+          />
+          <img
+            src={project.cutout}
+            alt=""
+            loading="lazy"
+            draggable={false}
+            className="absolute inset-0 w-full h-full object-contain object-bottom"
+            style={{ filter: 'drop-shadow(-8px 10px 14px rgba(0,0,0,0.55))' }}
+          />
+        </div>
       )}
       <div
         className={`${project.cutout ? 'absolute inset-0' : 'relative w-full h-full'} overflow-hidden bg-[#08080a] border border-white/10 group-hover:border-thynkGreen/60 transition-all duration-500 ease-out`}
@@ -818,8 +843,8 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                     tidy ? 'opacity-0' : 'opacity-100'
                   }`}
                 >
-                  <span className="[@media(hover:none)]:hidden">scroll and they straighten up, or hover one</span>
-                  <span className="hidden [@media(hover:none)]:inline">scroll and they straighten up, tap any to open</span>
+                  <span className="[@media(hover:none)]:hidden">hover over a bottle or box to see the project</span>
+                  <span className="hidden [@media(hover:none)]:inline">tap a bottle or box to open it</span>
                   <span className="text-thynkGreen"> ↓</span>
                 </p>
                 <div className="relative grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8 gap-x-4 md:gap-x-6 gap-y-12 md:gap-y-16 items-start">
