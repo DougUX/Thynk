@@ -5,6 +5,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import {
   motion,
   AnimatePresence,
+  useScroll,
   useSpring,
   useTransform,
   useInView,
@@ -226,21 +227,23 @@ function scatterFor(slug, throwId, index, compact, wide) {
   const tilt = wide ? 0.45 : 1;
   // Alternate left / right, with the odd one breaking the pattern.
   const side = (index % 2 === 0 ? -1 : 1) * (r() < 0.25 ? -1 : 1);
+  // dx is a fraction of the card's own width, so the scatter scales with
+  // the card on every screen size.
   return compact
     ? {
-        rot: side * (4 + r() * 7),
-        dx: side * (6 + r() * 14),
-        dy: -10 + r() * 30,
-        fromX: -side * (60 + r() * 120),
-        spin: -side * (20 + r() * 30),
+        rot: side * (5 + r() * 10) * tilt,
+        dx: side * (0.04 + r() * 0.16),
+        dy: -20 + r() * 80,
+        fromX: -side * (50 + r() * 110),
+        spin: -side * (20 + r() * 35),
         z: 1 + Math.floor(r() * 9),
         delay: r() * 0.15,
       }
     : {
-        rot: side * (6 + r() * 14) * tilt,
-        dx: side * (24 + r() * 80) * (wide ? 0.6 : 1),
-        dy: -50 + r() * 110,
-        fromX: -side * (160 + r() * 260),
+        rot: side * (6 + r() * 16) * tilt,
+        dx: side * (0.06 + r() * 0.26) * (wide ? 0.5 : 1),
+        dy: -40 + r() * 150,
+        fromX: -side * (160 + r() * 280),
         spin: -side * (25 + r() * 45),
         z: 1 + Math.floor(r() * 9),
         delay: r() * 0.25,
@@ -248,6 +251,7 @@ function scatterFor(slug, throwId, index, compact, wide) {
 }
 
 const DROP = 520; // px above the slot that a card falls from
+const smooth = (t) => t * t * (3 - 2 * t);
 
 function useCompact() {
   const [compact, setCompact] = useState(false);
@@ -271,7 +275,7 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
   const slotRef = useRef(null);
 
   const isLandscape = project.orientation === 'landscape';
-  const colSpanClass = isLandscape ? 'md:col-span-2 lg:col-span-2' : 'md:col-span-1 lg:col-span-1';
+  const colSpanClass = isLandscape ? 'col-span-1 md:col-span-2' : 'col-span-1';
   const aspectClass = isLandscape ? 'aspect-[16/10]' : 'aspect-[4/5]';
 
   const sc = useMemo(
@@ -288,14 +292,30 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
     lift.set(hovered && !compact ? 1.035 : 1);
   }, [hovered, focused, tidy, compact, held, lift]);
 
-  const loose = useTransform(held, (h) => 1 - h);
-  const x = useTransform(loose, (l) => sc.dx * l);
+  // Cards stay loose through the lower half of the screen and are pulled
+  // straight as they rise towards the top, so you scroll through a pile
+  // that tidies itself just before it leaves.
+  const { scrollYProgress } = useScroll({ target: slotRef, offset: ['start end', 'start 0.12'] });
+  const scrolled = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.5 });
+  const [w, setW] = useState(300);
+  useEffect(() => {
+    const el = slotRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setW(el.offsetWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const loose = useTransform([scrolled, held], ([s, h]) => {
+    const t = Math.min(1, Math.max(0, (s - 0.55) / 0.45));
+    return 1 - Math.max(smooth(t), h);
+  });
+  const x = useTransform(loose, (l) => sc.dx * w * l);
   const y = useTransform(loose, (l) => sc.dy * l);
   const rotate = useTransform(loose, (l) => sc.rot * l);
 
   const inView = useInView(slotRef, { once: true, margin: '0px 0px -6% 0px' });
-  const col = index % 3;
-  const dropDelay = sc.delay + (index < 6 ? col * 0.12 + Math.floor(index / 3) * 0.2 : 0);
+  const dropDelay = sc.delay + (index < 8 ? index * 0.09 : 0);
   const wobble = -Math.sign(sc.rot || 1) * 2.5;
 
   const handleEnter = () => {
@@ -427,7 +447,7 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
           {/* Top-left micro-badge for dual-view or film projects */}
           {(project.secondaryImage || project.video) && (
             <span
-              className={`absolute top-4 left-4 px-3 py-1.5 rounded-full backdrop-blur-md border font-futura text-[10px] tracking-[0.25em] uppercase transition-all duration-300 ${
+              className={`hidden md:inline-block absolute top-3 left-3 px-3 py-1.5 rounded-full backdrop-blur-md border font-futura text-[10px] tracking-[0.25em] uppercase transition-all duration-300 ${
                 hovered
                   ? 'bg-black/75 border-thynkGreen/70 text-thynkGreen'
                   : 'bg-black/50 border-white/15 text-white/75'
@@ -448,7 +468,7 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
           )}
 
           {/* Bottom-left View Case Pill */}
-          <div className="absolute bottom-4 left-4 flex items-center gap-2 px-4 py-2 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white font-futura text-[10px] tracking-[0.25em] uppercase transition-all duration-300 group-hover:border-thynkGreen/65 group-hover:text-thynkGreen">
+          <div className="hidden md:flex absolute bottom-4 left-4 items-center gap-2 px-4 py-2 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white font-futura text-[10px] tracking-[0.25em] uppercase transition-all duration-300 group-hover:border-thynkGreen/65 group-hover:text-thynkGreen">
             <span>View Case</span>
             <span className="transition-transform duration-300 group-hover:translate-x-0.5">→</span>
           </div>
@@ -480,12 +500,12 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact }) {
             <span className="font-futura text-[10px] tracking-[0.25em] text-white/50">{num}</span>
             <Link
               href={project.externalUrl || `/work/${project.slug}`}
-              className="font-futura font-bold text-base sm:text-lg tracking-[0.08em] uppercase text-white group-hover:text-thynkGreen transition-colors duration-300 truncate"
+              className="font-futura font-bold text-xs sm:text-sm md:text-base tracking-[0.08em] uppercase text-white group-hover:text-thynkGreen transition-colors duration-300 truncate"
             >
               {project.name}
             </Link>
           </div>
-          <p className="mt-1 pl-7 font-futura text-[11px] tracking-[0.25em] uppercase text-white/50 truncate">
+          <p className="mt-1 font-futura text-[10px] tracking-[0.2em] uppercase text-white/50 truncate">
             {project.subtitle || project.disciplines.slice(0, 2).join(' · ')}
           </p>
         </div>
@@ -627,7 +647,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
   const archiveProjects = useMemo(() => filtered.filter((p) => !p.image && !p.video), [filtered]);
 
   return (
-    <div className="bg-black text-white min-h-screen">
+    <div className="bg-black text-white min-h-screen overflow-x-clip">
       {/* Lightbox modal */}
       <ProductLightbox
         project={lightboxProject}
@@ -734,18 +754,18 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
           <>
             {/* Photography & Film Showcase Grid */}
             {visualProjects.length > 0 && (
-              <div className="overflow-x-clip -mx-6 px-6 sm:-mx-10 sm:px-10 md:-mx-14 md:px-14 pt-2">
+              <div className="relative left-1/2 w-screen -translate-x-1/2 overflow-x-clip px-3 sm:px-5 md:px-8 pt-2">
                 <p
                   aria-hidden="true"
-                  className={`font-hand text-xl text-white/70 mb-6 -rotate-2 transition-opacity duration-500 ${
+                  className={`font-hand text-lg md:text-xl text-white/70 mb-6 md:mb-10 -rotate-2 max-w-[1440px] mx-auto md:px-6 transition-opacity duration-500 ${
                     tidy ? 'opacity-0' : 'opacity-100'
                   }`}
                 >
-                  <span className="[@media(hover:none)]:hidden">hover one to straighten it, or tidy up the lot</span>
-                  <span className="hidden [@media(hover:none)]:inline">tap one to open it, or tidy up the lot</span>
+                  <span className="[@media(hover:none)]:hidden">scroll and they straighten up, or hover one</span>
+                  <span className="hidden [@media(hover:none)]:inline">scroll and they straighten up, tap any to open</span>
                   <span className="text-thynkGreen"> ↓</span>
                 </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16 items-start">
+                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8 gap-x-4 md:gap-x-6 gap-y-12 md:gap-y-16 items-start">
                   {visualProjects.map((project, idx) => (
                     <ProjectCard
                       key={`${project.slug}-${throwId}`}
