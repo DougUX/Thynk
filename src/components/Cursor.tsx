@@ -14,8 +14,10 @@ import { useEffect, useRef, useState } from 'react';
     THYNK brain mark traces itself in line beside the pointer, red and teal
     first, closing into white, then the line runs off and it is gone again.
     Rate-limited so it reads as a signature, not a distraction.
-  - Over [data-cursor] targets the ring draws itself larger and the label
-    (VIEW, PLAY, DRAG, NEXT, EXPAND) appears as outline lettering.
+  - Over [data-cursor] targets the ring steps aside and the word (view,
+    play, drag, next, expand) writes itself in Indie Flower handwriting,
+    left to right like a pen. Links and buttons write a small "click"
+    beside the ring. A click writes the word again.
   - A click sends out two line rings, teal and red, slightly off register so
     they cross and mix, and the trail briefly runs teal into red.
   - Text fields turn the ring into a thin I-beam line.
@@ -28,11 +30,12 @@ const TEAL = [3, 255, 209];
 const RED = [255, 45, 45];
 const WHITE = [255, 255, 255];
 
-const LABELS = { view: 'VIEW', play: 'PLAY', drag: 'DRAG', next: 'NEXT', expand: 'EXPAND' };
+const LABELS = { view: 'view', play: 'play', drag: 'drag', next: 'next', expand: 'expand' };
+const LINK_WORD = 'click';
 const INTERACTIVE = 'a[href],button,[role="button"],summary,select,label[for],input[type="submit"],input[type="button"],input[type="checkbox"],input[type="radio"]';
 const TEXTUAL = 'input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,[contenteditable="true"]';
 
-const RING = { default: 9, link: 17, label: 36, text: 9 };
+const RING = { default: 9, link: 9, label: 9, text: 9 };
 
 // Trail
 const LIFE_MOVE = 520; // ms a pointer-drawn point lives
@@ -66,6 +69,7 @@ export const Cursor = () => {
   const ringRef = useRef(null);
   const beamRef = useRef(null);
   const labelRef = useRef(null);
+  const writerRef = useRef(null);
   const burstRef = useRef(null);
   const brainRef = useRef(null);
 
@@ -84,10 +88,13 @@ export const Cursor = () => {
     const ring = ringRef.current;
     const beam = beamRef.current;
     const label = labelRef.current;
+    const writer = writerRef.current;
     const burst = burstRef.current;
     const brain = brainRef.current;
     if (!canvas || !head || !ring) return;
     const ctx = canvas.getContext('2d');
+    // Fetch the handwriting font up front so the first word isn't a fallback.
+    document.fonts?.load?.('30px "Indie Flower"').catch(() => {});
 
     let dpr = 1;
     const resize = () => {
@@ -163,30 +170,71 @@ export const Cursor = () => {
       }
     };
 
-    const setState = (next, text) => {
-      if (next === state && (next !== 'label' || label.textContent === text)) return;
-      const prev = state;
-      state = next;
-      ring.style.opacity = next === 'text' ? '0' : '1';
-      // A faint dark lens behind labels so they read over photography.
-      ring.style.fill = next === 'label' ? 'rgba(0,0,0,0.42)' : 'rgba(0,0,0,0)';
-      beam.style.opacity = next === 'text' ? '1' : '0';
-      setRing(RING[next] ?? RING.default, next === 'label' && prev !== 'label');
-      if (next === 'label') {
-        label.textContent = text;
-        label.getAnimations().forEach((a) => a.cancel());
-        label.animate(
-          [
-            { strokeDashoffset: 80, fillOpacity: 0, opacity: 1 },
-            { strokeDashoffset: 0, fillOpacity: 0, opacity: 1, offset: 0.7 },
-            { strokeDashoffset: 0, fillOpacity: 0.3, opacity: 1 },
-          ],
-          { duration: 700, easing: EASE, fill: 'forwards' }
-        );
-        hideBrain(true);
+    // Handwriting: a clip rectangle sweeps left to right over the word,
+    // so it appears the way a pen writes it.
+    let word = '';
+    let wordMode = '';
+    const writeWord = () => {
+      if (!word) return;
+      const box = label.getBBox();
+      const x0 = box.x - 3;
+      writer.setAttribute('x', String(x0));
+      writer.setAttribute('y', String(box.y - 6));
+      writer.setAttribute('width', String(box.width + 10));
+      writer.setAttribute('height', String(box.height + 12));
+      writer.style.transformOrigin = `${x0}px 0px`;
+      writer.getAnimations().forEach((a) => a.cancel());
+      label.getAnimations().forEach((a) => a.cancel());
+      const ms = 160 + word.length * 85;
+      writer.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
+        duration: ms,
+        easing: 'cubic-bezier(0.3, 0.1, 0.4, 1)',
+        fill: 'both',
+      });
+      label.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: ms, easing: 'linear', fill: 'both' });
+    };
+
+    const showWord = (text, mode) => {
+      if (word === text && wordMode === mode) return;
+      word = text;
+      wordMode = mode;
+      label.textContent = text;
+      label.classList.toggle('is-small', mode === 'link');
+      if (mode === 'link') {
+        label.setAttribute('x', '15');
+        label.setAttribute('y', '21');
+        label.setAttribute('text-anchor', 'start');
       } else {
-        label.getAnimations().forEach((a) => a.cancel());
-        label.style.opacity = '0';
+        label.setAttribute('x', '0');
+        label.setAttribute('y', '0');
+        label.setAttribute('text-anchor', 'middle');
+      }
+      writeWord();
+    };
+
+    const hideWord = () => {
+      if (!word) return;
+      word = '';
+      wordMode = '';
+      writer.getAnimations().forEach((a) => a.cancel());
+      label.getAnimations().forEach((a) => a.cancel());
+      label.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'linear', fill: 'forwards' });
+    };
+
+    const setState = (next, text) => {
+      if (next === state && (next !== 'label' || word === text)) return;
+      state = next;
+      // The written word is the cursor over [data-cursor] targets: no circle.
+      ring.style.opacity = next === 'text' || next === 'label' ? '0' : '1';
+      beam.style.opacity = next === 'text' ? '1' : '0';
+      setRing(RING[next] ?? RING.default, false);
+      if (next === 'label') {
+        showWord(text, 'label');
+        hideBrain(true);
+      } else if (next === 'link') {
+        showWord(LINK_WORD, 'link');
+      } else {
+        hideWord();
       }
     };
 
@@ -378,6 +426,8 @@ export const Cursor = () => {
       hideBrain(true);
       head.style.setProperty('--press', '0.82');
       clickBurst();
+      // Click writes the word again.
+      if (word) writeWord();
     };
     const onUp = () => {
       pressed = false;
@@ -486,18 +536,22 @@ export const Cursor = () => {
             strokeLinecap="round"
             style={{ opacity: 0, transition: 'opacity 160ms linear' }}
           />
+<defs>
+            <clipPath id="line-cursor-writer" clipPathUnits="userSpaceOnUse">
+              <rect ref={writerRef} x="-60" y="-30" width="0" height="60" />
+            </clipPath>
+          </defs>
           <text
             ref={labelRef}
             x="0"
             y="0"
-            dy="0.36em"
-            dx="0.12em"
+            dy="0.32em"
             textAnchor="middle"
             className="line-cursor-label"
             fill={teal}
             stroke={teal}
-            strokeWidth="0.6"
-            strokeDasharray="80"
+            strokeWidth="0.35"
+            clipPath="url(#line-cursor-writer)"
             style={{ opacity: 0 }}
           />
         </svg>

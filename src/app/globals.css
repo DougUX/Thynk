@@ -100,11 +100,15 @@ button:focus-visible {
 }
 
 .line-cursor-label {
-  font-family: 'Futura', 'Jost', 'Century Gothic', system-ui, sans-serif;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  paint-order: stroke;
+  font-family: 'Indie Flower', 'Comic Sans MS', cursive;
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.85));
+}
+
+.line-cursor-label.is-small {
+  font-size: 19px;
 }
 
 
