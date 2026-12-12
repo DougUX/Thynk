@@ -35,7 +35,7 @@ export default function LabSketchbook({
   if (displayItems.length === 0) return null;
 
   return (
-    <section ref={ref} className="bg-black px-8 md:px-16 py-24 md:py-40">
+    <section ref={ref} className="bg-black px-8 md:px-16 py-24 md:py-40 overflow-x-clip">
       {/* Section label */}
       <motion.p
         className="flex items-center gap-2.5 text-white/50 text-[10px] tracking-[0.4em] uppercase font-futura mb-12"
