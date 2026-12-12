@@ -9,6 +9,11 @@
  * The confirmation deliberately does NOT repeat the visitor's message text, so
  * the form can't be abused to send arbitrary content to arbitrary addresses.
  * A per-IP rate limit and a honeypot field keep bots out.
+ *
+ * kind = "idea" comes from the "Draw your idea" pad on /lab: the visitor's
+ * drawing (a JPEG or PNG data URL, max ~3 MB) is shown inline in the studio
+ * email and attached; the note is optional. The visitor's confirmation never
+ * includes the drawing.
  */
 header('Content-Type: application/json; charset=UTF-8');
 
@@ -72,7 +77,29 @@ $services = isset($data['services']) && is_array($data['services'])
   ? implode(', ', array_map(function ($s) use ($clean) { return $clean($s, 60); }, array_slice($data['services'], 0, 10)))
   : $clean($data['services'] ?? '', 300);
 
-if ($name === '' || $email === '' || $message === '') {
+$isIdea  = (($data['kind'] ?? '') === 'idea');
+$drawing = null;
+if ($isIdea) {
+  if ($name === '') $name = 'Lab visitor';
+  $raw = (string)($data['drawing'] ?? '');
+  if (!preg_match('#^data:image/(jpeg|png);base64,([A-Za-z0-9+/=\s]+)$#', $raw, $m)) {
+    respond(400, ['ok' => false, 'error' => 'The drawing did not come through. Please try again.']);
+  }
+  $bin = base64_decode($m[2], true);
+  $isJpeg = $bin !== false && substr($bin, 0, 3) === "\xFF\xD8\xFF";
+  $isPng  = $bin !== false && substr($bin, 0, 8) === "\x89PNG\r\n\x1A\n";
+  if (!$bin || strlen($bin) > 3 * 1024 * 1024 || !($isJpeg || $isPng)) {
+    respond(400, ['ok' => false, 'error' => 'The drawing did not come through. Please try again.']);
+  }
+  $drawing = [
+    'data' => $bin,
+    'mime' => $isPng ? 'image/png' : 'image/jpeg',
+    'name' => 'thynk-idea-' . gmdate('Ymd-His') . ($isPng ? '.png' : '.jpg'),
+    'cid'  => 'idea_' . bin2hex(random_bytes(8)) . '@thynk.uk',
+  ];
+}
+
+if ($name === '' || $email === '' || ($message === '' && !$isIdea)) {
   respond(400, ['ok' => false, 'error' => 'Please fill in your name, email, and message.']);
 }
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -186,12 +213,15 @@ function thynk_address($name, $email) {
   return $encoded . ' <' . $email . '>';
 }
 
-function thynk_send($to, $subject, $html, $text, $replyTo = null) {
+function thynk_send($to, $subject, $html, $text, $replyTo = null, $image = null) {
   $boundary = 'thynk_' . bin2hex(random_bytes(12));
+  $outer = 'thynk_rel_' . bin2hex(random_bytes(12));
   $domain = substr(strrchr(FROM_ADDRESS, '@'), 1);
   $headers = [
     'MIME-Version: 1.0',
-    'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
+    $image
+      ? 'Content-Type: multipart/related; type="multipart/alternative"; boundary="' . $outer . '"'
+      : 'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
     'From: ' . thynk_address(FROM_NAME, FROM_ADDRESS),
     'Date: ' . date('r'),
     'Message-ID: <' . bin2hex(random_bytes(16)) . '@' . $domain . '>',
@@ -203,6 +233,18 @@ function thynk_send($to, $subject, $html, $text, $replyTo = null) {
   $body .= "--{$boundary}\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
          . chunk_split(base64_encode($html)) . "\r\n";
   $body .= "--{$boundary}--\r\n";
+
+  // With an image: the text/html pair sits inside multipart/related, next to
+  // the picture, which the HTML shows through cid: and clients offer to save.
+  if ($image) {
+    $body = "--{$outer}\r\nContent-Type: multipart/alternative; boundary=\"{$boundary}\"\r\n\r\n" . $body . "\r\n"
+          . "--{$outer}\r\nContent-Type: {$image['mime']}; name=\"{$image['name']}\"\r\n"
+          . "Content-Transfer-Encoding: base64\r\n"
+          . "Content-ID: <{$image['cid']}>\r\n"
+          . "Content-Disposition: inline; filename=\"{$image['name']}\"\r\n\r\n"
+          . chunk_split(base64_encode($image['data'])) . "\r\n"
+          . "--{$outer}--\r\n";
+  }
 
   $encSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
   $hdr = implode("\r\n", $headers);
@@ -251,7 +293,41 @@ $studioText = implode("\r\n", [
   'Received ' . $sentAt,
 ]);
 
-$sent = thynk_send(STUDIO_INBOX, 'Message from THYNK', $studioHtml, $studioText, thynk_address($name, $email));
+if ($isIdea) {
+  $ideaInner =
+    '<div style="border-bottom:2px solid #FFFFFF;">'
+    .   '<img src="cid:' . $drawing['cid'] . '" alt="Drawing from ' . $h($name) . '" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;">'
+    . '</div>'
+    . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">'
+    .   thynk_row('Name', $h($name))
+    .   thynk_row('Email', '<a href="mailto:' . $h($email) . '" style="color:#03FFD1;text-decoration:none;">' . $h($email) . '</a>')
+    .   thynk_row('Their words', $message !== '' ? nl2br($h($message)) : '<span style="color:#808080;">&mdash;</span>', true)
+    . '</table>'
+    . '<div style="padding:24px 28px 28px;border-top:2px solid #FFFFFF;">'
+    .   thynk_button($h('mailto:' . rawurlencode($email) . '?subject=' . rawurlencode('Re: your idea for THYNK')), 'Reply to ' . $h($name) . ' &rarr;')
+    .   '<div style="margin-top:14px;font-family:\'Courier New\',Courier,monospace;font-size:11px;color:#BFBFBF;">Drawn ' . $h($sentAt) . ' on thynk.uk/lab. The drawing is attached too.</div>'
+    . '</div>';
+  $studioHtml = thynk_email_shell(
+    $h("{$name} drew you an idea"),
+    'Lab idea',
+    'An idea<br>from ' . $h($name) . '.',
+    $ideaInner
+  );
+  $studioText = implode("\r\n", [
+    'IDEA FROM THYNK LAB — drawn on thynk.uk/lab (drawing attached)',
+    '------------------------------------------------------------',
+    'Name:  ' . $name,
+    'Email: ' . $email,
+    '------------------------------------------------------------',
+    '',
+    $message !== '' ? $message : '(no words, just the drawing)',
+    '',
+    'Received ' . $sentAt,
+  ]);
+  $sent = thynk_send(STUDIO_INBOX, 'Idea from THYNK Lab', $studioHtml, $studioText, thynk_address($name, $email), $drawing);
+} else {
+  $sent = thynk_send(STUDIO_INBOX, 'Message from THYNK', $studioHtml, $studioText, thynk_address($name, $email));
+}
 
 if (!$sent) {
   respond(500, ['ok' => false, 'error' => 'Server mail delivery failed.']);
@@ -262,12 +338,16 @@ $first = $h(preg_split('/\s+/', $name)[0]);
 $confirmInner =
   '<div style="padding:28px;font-family:Futura,\'Century Gothic\',\'Trebuchet MS\',Arial,sans-serif;font-size:17px;line-height:27px;color:#FFFFFF;">'
   .   '<p style="margin:0 0 18px;">Hi ' . $first . ',</p>'
-  .   '<p style="margin:0 0 18px;">Thanks for getting in touch. Your message reached the THYNK studio, and a member of the team will reply within 1&ndash;2 business days.</p>'
+  .   '<p style="margin:0 0 18px;">' . ($isIdea
+        ? 'Thanks for the drawing. Your idea is on the studio desk now, and we&rsquo;ll get back to you within 1&ndash;2 business days.'
+        : 'Thanks for getting in touch. Your message reached the THYNK studio, and a member of the team will reply within 1&ndash;2 business days.') . '</p>'
   .   '<p style="margin:0;color:#BFBFBF;">If anything is urgent, just reply to this email.</p>'
   . '</div>'
   . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:2px solid #FFFFFF;">'
   .   thynk_row('Sent', $h($sentAt))
-  .   thynk_row('Interested in', $services !== '' ? $h($services) : '<span style="color:#808080;">&mdash;</span>', true)
+  .   ($isIdea
+        ? thynk_row('From', 'The Lab drawing pad', true)
+        : thynk_row('Interested in', $services !== '' ? $h($services) : '<span style="color:#808080;">&mdash;</span>', true))
   . '</table>'
   . '<div style="padding:24px 28px 28px;border-top:2px solid #FFFFFF;">'
   .   thynk_button(SITE_URL . '/work/', 'See our work &rarr;')
@@ -276,14 +356,15 @@ $confirmInner =
 $confirmHtml = thynk_email_shell(
   'We received your message. We will reply within 1-2 business days.',
   'Received',
-  'Message<br>received.',
+  $isIdea ? 'Idea<br>received.' : 'Message<br>received.',
   $confirmInner
 );
 $confirmText = implode("\r\n", [
   'Hi ' . preg_split('/\s+/', $name)[0] . ',',
   '',
-  'Thanks for getting in touch. Your message reached the THYNK studio, and a',
-  'member of the team will reply within 1-2 business days.',
+  $isIdea
+    ? 'Thanks for the drawing. Your idea is on the studio desk now, and we will get back to you within 1-2 business days.'
+    : 'Thanks for getting in touch. Your message reached the THYNK studio, and a member of the team will reply within 1-2 business days.',
   '',
   'If anything is urgent, just reply to this email.',
   '',
@@ -293,6 +374,6 @@ $confirmText = implode("\r\n", [
 
 // Best effort: the inquiry is already delivered, so a failed confirmation
 // must not turn into an error for the visitor.
-thynk_send($email, 'We received your message — THYNK', $confirmHtml, $confirmText, thynk_address(FROM_NAME, FROM_ADDRESS));
+thynk_send($email, $isIdea ? 'We got your idea — THYNK' : 'We received your message — THYNK', $confirmHtml, $confirmText, thynk_address(FROM_NAME, FROM_ADDRESS));
 
 respond(200, ['ok' => true]);

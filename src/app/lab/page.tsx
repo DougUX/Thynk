@@ -12,6 +12,7 @@ import LabSketchWall from '../../components/lab/LabSketchWall';
 import LabSomeIdeas from '../../components/lab/LabSomeIdeas';
 import LabSketchToProduct from '../../components/lab/LabSketchToProduct';
 import LabNoBrief from '../../components/lab/LabNoBrief';
+import LabDrawIdea from '../../components/lab/LabDrawIdea';
 import LabFinalImage from '../../components/lab/LabFinalImage';
 import LabClosing from '../../components/lab/LabClosing';
 import BackButton from '../../components/BackButton';
@@ -276,6 +277,7 @@ export default function LabPage() {
       <LabSomeIdeas />
       <LabSketchToProduct leftImage={pairLeft} rightImage={pairRight} />
       <LabNoBrief />
+      <LabDrawIdea />
       <LabFinalImage image={finalImage} />
       <LabClosing />
     </main>
