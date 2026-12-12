@@ -835,8 +835,12 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
             transition={{ duration: 0.85, delay: 0.16, ease: EASE }}
             className="text-white/50 text-sm md:text-base max-w-md leading-relaxed"
           >
-            Sculptural fragrance flacons, haute-parfumerie packaging, industrial concepts, and
-            digital platforms crafted with material precision.
+            <span className="block text-white font-bold uppercase tracking-[0.2em] text-[11px] md:text-xs mb-3">
+              What we made<span className="text-thynkRed">.</span>
+            </span>
+            The finished work. Fragrance bottles, luxury packaging, products and digital
+            platforms, designed for clients and taken all the way to launch. Open any piece
+            for the full story behind it.
           </motion.p>
         </div>
 

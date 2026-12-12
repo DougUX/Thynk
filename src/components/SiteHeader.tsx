@@ -50,11 +50,11 @@ function MenuGlyph({ open = false }: { open?: boolean }) {
 const EASE_SHARP = [0.76, 0, 0.24, 1];
 
 const NAV_ITEMS = [
-  { label: 'Work',    href: '/work'    },
-  { label: 'Studio',  href: '/studio'  },
-  { label: 'Lab',     href: '/lab'     },
-  { label: 'Our Process', href: '/lab/my-process' },
-  { label: 'Contact', href: '/contact' },
+  { label: 'Work',    href: '/work',    hint: 'What we made' },
+  { label: 'Studio',  href: '/studio',  hint: 'Who makes it' },
+  { label: 'Lab',     href: '/lab',     hint: 'How it gets made' },
+  { label: 'Our Process', href: '/lab/my-process', hint: 'Step by step' },
+  { label: 'Contact', href: '/contact', hint: 'Start a project' },
 ];
 
 /* ────────────────────────────────────────────────────────────────────
@@ -247,7 +247,7 @@ export default function SiteHeader() {
 
             {/* ── Nav links — rise from below on open + roll on hover ── */}
             <nav className="flex flex-col gap-2 md:gap-3 mt-auto mb-auto">
-              {NAV_ITEMS.map(({ label, href }, i) => (
+              {NAV_ITEMS.map(({ label, href, hint }, i) => (
                 <div key={label} style={{ overflow: 'hidden' }}>
                   <motion.div
                     initial={{ y: '110%' }}
@@ -267,12 +267,19 @@ export default function SiteHeader() {
                         {String(i + 1).padStart(2, '0')}
                       </span>
 
+                      <span className="flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-6">
                       {/* Roll text — letter by letter */}
                       <span
                         className="font-futura font-bold text-white leading-none tracking-tight"
                         style={{ fontSize: 'clamp(3rem, min(9vw, 11vh), 10rem)' }}
                       >
                         <RollText text={label} />
+                      </span>
+
+                      {/* One-line hint: what this page is */}
+                      <span className="font-futura text-[10px] sm:text-[11px] md:text-[12px] tracking-[0.3em] uppercase text-white/50 group-hover:text-thynkGreen transition-colors duration-300 leading-none whitespace-nowrap">
+                        {hint}
+                      </span>
                       </span>
                     </Link>
                   </motion.div>
