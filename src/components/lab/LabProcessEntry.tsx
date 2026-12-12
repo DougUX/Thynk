@@ -80,7 +80,7 @@ export default function LabProcessEntry() {
                 ) : (
                   <img
                     src={s.src}
-                    alt=""
+                    alt={s.title}
                     loading="lazy"
                     className="absolute inset-0 w-full h-full object-cover opacity-75 group-hover:opacity-100 transition-opacity duration-500"
                   />

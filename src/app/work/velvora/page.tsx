@@ -4,6 +4,8 @@
 import { useRef, useEffect } from 'react';
 import { motion, useScroll, useTransform, useInView } from 'framer-motion';
 import Link from 'next/link';
+import LoopVideo from '../../../components/work/LoopVideo';
+import StartProject from '../../../components/work/StartProject';
 
 /* ── Design tokens ── */
 const T = {
@@ -243,7 +245,7 @@ function MaterialSection() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4 }}>
           <div style={{ overflow: 'hidden', aspectRatio: '4/3', position: 'relative', background: '#0a0908' }}>
             <img
-              src="/assets/work/bottle.png"
+              src="/assets/work/bottle.webp"
               alt="VELVORA Sculpture Pour Homme bottle"
               style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
             />
@@ -277,9 +279,9 @@ function MaterialSection() {
 function VideoSection() {
   return (
     <section style={{ position: 'relative', height: '100vh', overflow: 'hidden', background: T.black }}>
-      <video
+      <LoopVideo
         src="/assets/work/velvora.mp4"
-        autoPlay muted loop playsInline
+        label="VELVORA film"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: .92 }}
       />
       {/* Gradient scrim */}
@@ -461,6 +463,7 @@ export default function VelvoraPage() {
         <LargeStat />
         <ProductInfo />
         <Quote />
+        <StartProject />
         <NextSection />
       </main>
     </>

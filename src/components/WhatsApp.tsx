@@ -47,7 +47,7 @@ export function WhatsAppFloat() {
       >
         chat with me
       </span>
-      <span className="flex items-center justify-center w-16 h-16 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6 group-active:scale-95 motion-reduce:transition-none">
+      <span className="flex items-center justify-center w-16 h-16 rounded-full group-focus-visible:ring-2 group-focus-visible:ring-thynkGreen transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6 group-active:scale-95 motion-reduce:transition-none">
         <WhatsAppDoodle
           className="w-14 h-14 drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
           replay={replay}

@@ -4,6 +4,7 @@
 import { useRef } from 'react';
 import Link from 'next/link';
 import { motion, useInView } from 'framer-motion';
+import StartProject from './StartProject';
 
 interface NextProjectProps {
   slug: string;
@@ -17,6 +18,8 @@ export default function NextProject({ slug, name, label, image }: NextProjectPro
   const inView = useInView(ref, { once: true, margin: '0px' });
 
   return (
+    <>
+    <StartProject />
     <motion.div
       ref={ref}
       initial={{ opacity: 0, y: 40 }}
@@ -45,8 +48,8 @@ export default function NextProject({ slug, name, label, image }: NextProjectPro
 
         {/* Content */}
         <div className="absolute bottom-0 left-0 px-8 md:px-16 pb-12">
-          <p className="text-white/60 text-xs tracking-[0.3em] uppercase font-futura mb-2">
-            Next Project
+          <p className="text-white/70 text-xs tracking-[0.3em] uppercase font-futura mb-2">
+            Next Project <span aria-hidden="true">→</span>
           </p>
           <p
             className="font-futura font-bold text-white leading-none"
@@ -57,5 +60,6 @@ export default function NextProject({ slug, name, label, image }: NextProjectPro
         </div>
       </Link>
     </motion.div>
+    </>
   );
 }

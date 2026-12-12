@@ -1,5 +1,6 @@
 // @ts-nocheck
 'use client';
+import LoopVideo from '../../work/LoopVideo';
 
 import { useRef, useEffect, useState } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
@@ -223,13 +224,10 @@ export function ConceptVisual({ video }: { video?: string | null }) {
     <div>
       <div ref={ref} className="relative aspect-[16/9] overflow-hidden bg-[#08080a] border border-white/10">
         {video && !reduce ? (
-          <video
+          <LoopVideo
             src={video}
             poster={HERO}
-            autoPlay
-            muted
-            loop
-            playsInline
+            label="Tidebloom bottle and gift box film"
             className="absolute inset-0 w-full h-full object-cover"
           />
         ) : (
@@ -443,7 +441,7 @@ export function BrandVisual() {
           <div className="md:col-span-2 bg-[#05080a] p-6 md:p-8">
             <p className="text-white/50 font-futura text-[10px] tracking-[0.3em] uppercase mb-3">Product card</p>
             <div className="max-w-[260px] md:max-w-none bg-[#0d4a4c]/40 border border-white/10">
-              <img src={`${P}/bottle-render.jpg`} alt="" loading="lazy" className="w-full aspect-[4/5] object-cover" />
+              <img src={`${P}/bottle-render.jpg`} alt="Tidebloom bottle render on the product card" loading="lazy" className="w-full aspect-[4/5] object-cover" />
               <div className="p-4">
                 <p className="text-[#c9a45c] font-futura text-[10px] tracking-[0.4em] uppercase">Eau de Parfum</p>
                 <p className="mt-1 text-white" style={{ ...SERIF, fontSize: '1.4rem' }}>Tidebloom</p>
@@ -501,7 +499,7 @@ function MiniSite({ phone = false }) {
       <div className={`relative ${phone ? 'aspect-[3/4]' : 'aspect-[16/8]'}`}>
         <img
           src={phone ? `${P}/bottle-render.jpg` : HERO}
-          alt=""
+          alt={phone ? "Tidebloom bottle render" : "Tidebloom bottle and gift box on a wet black stone"}
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/30 to-transparent" />
@@ -525,7 +523,7 @@ function MiniSite({ phone = false }) {
       <div className={`grid ${phone ? 'grid-cols-1' : 'grid-cols-2'} gap-[3em] px-[4em] py-[5em] items-center`}>
         <img
           src={phone ? `${P}/box-final.jpg` : `${P}/bottle-render.jpg`}
-          alt=""
+          alt={phone ? "Tidebloom gift box" : "Tidebloom bottle render"}
           className="w-full aspect-[4/5] object-cover"
         />
         <div>
@@ -552,7 +550,7 @@ function MiniSite({ phone = false }) {
         </p>
         <div className={`grid ${phone ? 'grid-cols-2' : 'grid-cols-4'} gap-[1em]`}>
           {['story-sea', 'story-petal', 'story-copper', 'story-rock'].map((f) => (
-            <img key={f} src={`${P}/${f}.jpg`} alt="" className="w-full aspect-square object-cover" />
+            <img key={f} src={`${P}/${f}.jpg`} alt={`Tidebloom story image: ${f.replace("story-", "")}`} className="w-full aspect-square object-cover" />
           ))}
         </div>
       </div>

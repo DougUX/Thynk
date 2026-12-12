@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react';
     and fades within a fraction of a second. The line is drawn "onto the
     page", so when you scroll it is carried with the content and keeps being
     drawn: a scroll leaves a soft hand-drawn stroke behind the pointer.
-  - After a long stretch of line (moving or scrolling) and a short rest, the
+  - (Switched off, see BRAIN_ENABLED.) After a long stretch of line and a rest, the
     THYNK brain mark traces itself in line beside the pointer, red and teal
     first, closing into white, then the line runs off and it is gone again.
     Rate-limited so it reads as a signature, not a distraction.
@@ -45,6 +45,9 @@ const MAX_POINTS = 90;
 const MIX_MS = 900; // how long a click tints the line
 
 // Brain mark
+// Off since 2026-12-12: a mark popping up beside the pointer pulled eyes
+// away from the work. Set true to bring the signature back.
+const BRAIN_ENABLED = false;
 const BRAIN_AFTER_PX = 2200; // line length drawn before the mark may form
 const BRAIN_REST_MS = 650; // the pointer has to rest this long
 const BRAIN_GAP_MS = 12000; // at most once every 12 s
@@ -402,6 +405,7 @@ export const Cursor = () => {
 
       // Brain: a long stretch of line, then a short rest.
       if (
+        BRAIN_ENABLED &&
         !brainActive &&
         state !== 'label' &&
         !pressed &&
@@ -414,7 +418,7 @@ export const Cursor = () => {
         showBrain();
       }
 
-      const waitingForBrain = !brainActive && travelled > BRAIN_AFTER_PX && now - lastActiveAt <= BRAIN_REST_MS + 50;
+      const waitingForBrain = BRAIN_ENABLED && !brainActive && travelled > BRAIN_AFTER_PX && now - lastActiveAt <= BRAIN_REST_MS + 50;
       // The word floats after the pointer on a soft spring-less ease.
       let floating = false;
       if (wordShown) {
