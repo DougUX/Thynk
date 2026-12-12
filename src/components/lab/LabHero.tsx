@@ -250,8 +250,12 @@ export default function LabHero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease: EASE, delay: 0.55 }}
         >
-          <p className="text-white/60 font-futura text-sm md:text-base tracking-wide max-w-md">
-            A space for sketches, experiments and ideas in progress.
+          <p className="text-white/60 font-futura text-sm md:text-base tracking-wide max-w-md leading-relaxed">
+            <span className="block text-white font-bold uppercase tracking-[0.2em] text-[11px] md:text-xs mb-3">
+              How it gets made<span className="text-thynkRed">.</span>
+            </span>
+            The thinking behind the work. Sketches, experiments and ideas still in progress,
+            showing how a single pencil line becomes a finished product.
           </p>
           <p className="text-white/50 font-futura text-sm md:text-base tracking-wide max-w-md mt-3">
             Not everything starts with an answer.
