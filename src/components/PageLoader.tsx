@@ -50,11 +50,17 @@ const FILMS = {
   },
 };
 
-/* The full film plays on the first home view of a visit. After that (logo
+/* The full film plays (at double speed until the glide) on the first home
+   view of a visit. After that (logo
    clicks, back, reload in the same tab) it starts just before the glide, so
    the mark still draws its way into the header but the wait is ~2 s. */
 const SEEN_KEY = 'thynk-intro-seen';
 const SHORT_LEAD = 0.6; // s of film shown before the glide starts on a short run
+// First view of a visit: the drawing (head, brain, T) runs at double speed and
+// eases back to normal just before the glide, so the whole film takes about
+// 6 s instead of 11 s and the landing glide still matches the header.
+const FIRST_RATE = 2;
+const RATE_BACK_AT = 0.4; // s before the glide when the film returns to 1x
 
 const OBJECT_POS_X = 0.25; // keep the left of the frame (where the mark lands) when the sides are cropped
 const FADE_S = 0.45;
@@ -242,6 +248,10 @@ export default function PageLoader() {
         seen = sessionStorage.getItem(SEEN_KEY) === '1';
         sessionStorage.setItem(SEEN_KEY, '1');
       } catch (e) {}
+      if (!seen) {
+        v.defaultPlaybackRate = FIRST_RATE;
+        v.playbackRate = FIRST_RATE;
+      }
       if (seen) {
         const startAt = Math.max(0, film.glide[0][0] - SHORT_LEAD);
         // Hidden until the seek lands, so the opening frames never flash.
@@ -263,7 +273,12 @@ export default function PageLoader() {
       const onResize = () => { landingRef.current = landingTransform(film); };
       window.addEventListener('resize', onResize);
 
+      const rateBackAt = film.glide[0][0] - RATE_BACK_AT;
       const tick = () => {
+        if (v.playbackRate !== 1 && (v.currentTime || 0) >= rateBackAt) {
+          v.defaultPlaybackRate = 1;
+          v.playbackRate = 1;
+        }
         const q = glideAt(film, v.currentTime || 0);
         const { s, tx, ty } = landingRef.current;
         v.style.transform =

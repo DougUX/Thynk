@@ -359,7 +359,7 @@ function useShake(onShake, enabled) {
 
 /* ─── Editorial Product Card (dual-image / video hover reveal + zoom) ───── */
 
-function ProjectCard({ project, index, onQuickView, throwId, tidy, compact, lean }) {
+function ProjectCard({ project, index, onQuickView, throwId, tidy, compact, lean, calm = false }) {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
@@ -474,56 +474,8 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact, lean
 
   const num = String(index + 1).padStart(2, '0');
 
-  return (
-    <article
-      ref={slotRef}
-      className={`relative ${colSpanClass}`}
-      style={{ zIndex: hovered || focused ? 40 : sc.z }}
-    >
-      {/* Drop layer: gravity fall, bounce, spin rights itself on impact */}
-      <motion.div
-        initial={{ x: sc.fromX, y: -DROP, rotate: sc.spin, opacity: 0 }}
-        animate={
-          inView
-            ? {
-                x: [sc.fromX, 0, 0, 0, 0, 0],
-                y: [-DROP, 0, -26, 0, -7, 0],
-                rotate: [sc.spin, 0, wobble, 0, -wobble * 0.4, 0],
-                opacity: 1,
-              }
-            : undefined
-        }
-        transition={{
-          x: {
-            duration: 1.1,
-            delay: dropDelay,
-            times: [0, 0.5, 0.66, 0.8, 0.9, 1],
-            ease: ['easeOut', 'linear', 'linear', 'linear', 'linear'],
-          },
-          y: {
-            duration: 1.1,
-            delay: dropDelay,
-            times: [0, 0.5, 0.66, 0.8, 0.9, 1],
-            ease: ['easeIn', 'easeOut', 'easeIn', 'easeOut', 'easeIn'],
-          },
-          rotate: {
-            duration: 1.1,
-            delay: dropDelay,
-            times: [0, 0.5, 0.66, 0.8, 0.9, 1],
-            ease: ['easeIn', 'easeOut', 'easeIn', 'easeOut', 'easeIn'],
-          },
-          opacity: { duration: 0.22, delay: dropDelay },
-        }}
-      >
-      {/* Scatter layer: loose tilt that scroll / hover straightens */}
-      <motion.div
-        style={{ x, y, rotate, scale: lift }}
-        className="group flex flex-col will-change-transform"
-        onMouseEnter={handleEnter}
-        onMouseLeave={handleLeave}
-        onFocusCapture={() => setFocused(true)}
-        onBlurCapture={() => setFocused(false)}
-      >
+  const content = (
+    <>
       {/* Visual Frame */}
       <div
         className={`relative w-full ${aspectClass} overflow-hidden bg-[#08080a] border border-white/10 group-hover:border-thynkGreen/60 transition-colors duration-500`}
@@ -637,8 +589,8 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact, lean
       <div
         className="mt-3 md:mt-4 flex items-start justify-between gap-4 transition-all duration-300 ease-out"
         style={{
-          opacity: hovered || focused || compact || tidy ? 1 : 0,
-          transform: hovered || focused || compact || tidy ? 'translateY(0)' : 'translateY(-6px)',
+          opacity: calm || hovered || focused || compact || tidy ? 1 : 0,
+          transform: calm || hovered || focused || compact || tidy ? 'translateY(0)' : 'translateY(-6px)',
         }}
       >
         <div className="min-w-0">
@@ -660,6 +612,78 @@ function ProjectCard({ project, index, onQuickView, throwId, tidy, compact, lean
           {project.year}
         </span>
       </div>
+    </>
+  );
+
+  // Gallery: a calm, straight grid. Same card, no throw, names always shown.
+  if (calm) {
+    return (
+      <motion.article
+        ref={slotRef}
+        className={`relative ${colSpanClass} group flex flex-col`}
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '0px 0px -8% 0px' }}
+        transition={{ duration: 0.7, ease: EASE, delay: (index % 3) * 0.06 }}
+        onMouseEnter={handleEnter}
+        onMouseLeave={handleLeave}
+      >
+        {content}
+      </motion.article>
+    );
+  }
+
+  return (
+    <article
+      ref={slotRef}
+      className={`relative ${colSpanClass}`}
+      style={{ zIndex: hovered || focused ? 40 : sc.z }}
+    >
+      {/* Drop layer: gravity fall, bounce, spin rights itself on impact */}
+      <motion.div
+        initial={{ x: sc.fromX, y: -DROP, rotate: sc.spin, opacity: 0 }}
+        animate={
+          inView
+            ? {
+                x: [sc.fromX, 0, 0, 0, 0, 0],
+                y: [-DROP, 0, -26, 0, -7, 0],
+                rotate: [sc.spin, 0, wobble, 0, -wobble * 0.4, 0],
+                opacity: 1,
+              }
+            : undefined
+        }
+        transition={{
+          x: {
+            duration: 1.1,
+            delay: dropDelay,
+            times: [0, 0.5, 0.66, 0.8, 0.9, 1],
+            ease: ['easeOut', 'linear', 'linear', 'linear', 'linear'],
+          },
+          y: {
+            duration: 1.1,
+            delay: dropDelay,
+            times: [0, 0.5, 0.66, 0.8, 0.9, 1],
+            ease: ['easeIn', 'easeOut', 'easeIn', 'easeOut', 'easeIn'],
+          },
+          rotate: {
+            duration: 1.1,
+            delay: dropDelay,
+            times: [0, 0.5, 0.66, 0.8, 0.9, 1],
+            ease: ['easeIn', 'easeOut', 'easeIn', 'easeOut', 'easeIn'],
+          },
+          opacity: { duration: 0.22, delay: dropDelay },
+        }}
+      >
+      {/* Scatter layer: loose tilt that scroll / hover straightens */}
+      <motion.div
+        style={{ x, y, rotate, scale: lift }}
+        className="group flex flex-col will-change-transform"
+        onMouseEnter={handleEnter}
+        onMouseLeave={handleLeave}
+        onFocusCapture={() => setFocused(true)}
+        onBlurCapture={() => setFocused(false)}
+      >
+      {content}
       </motion.div>
       </motion.div>
     </article>
@@ -773,12 +797,14 @@ function IndexListView({ projects, onQuickView }) {
 
 export default function WorkGrid({ projects }: { projects: Project[] }) {
   const [activeFilter, setActiveFilter] = useState('all');
-  const [viewMode, setViewModeState] = useState<'grid' | 'list'>('grid');
-  // Remember Pile / List for the visit, so coming back from a case study
-  // lands on the view the visitor chose.
+  // Gallery (default, straight grid) / List / Pile (the scattered throw).
+  // Remembered for the visit, so coming back from a case study lands on the
+  // view the visitor chose.
+  const [viewMode, setViewModeState] = useState<'gallery' | 'pile' | 'list'>('gallery');
   useEffect(() => {
     try {
-      if (sessionStorage.getItem('thynk-work-view') === 'list') setViewModeState('list');
+      const v = sessionStorage.getItem('thynk-work-view');
+      if (v === 'list' || v === 'pile') setViewModeState(v);
     } catch (e) {}
   }, []);
   const setViewMode = (m) => {
@@ -793,7 +819,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
     setTidy(false);
     setThrowId((n) => n + 1);
   };
-  const shake = useShake(rethrow, compact && viewMode === 'grid');
+  const shake = useShake(rethrow, compact && viewMode === 'pile');
 
   const filtered = useMemo(() => {
     if (activeFilter === 'all') return projects;
@@ -876,7 +902,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
-            {viewMode === 'grid' && (
+            {viewMode === 'pile' && (
               <button
                 type="button"
                 onClick={() => {
@@ -892,7 +918,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                 {tidy ? 'Drop again ↓' : 'Tidy up'}
               </button>
             )}
-            {(['grid', 'list'] as const).map((m) => (
+            {(['gallery', 'list', 'pile'] as const).map((m) => (
               <button
                 key={m}
                 type="button"
@@ -904,7 +930,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                     : 'border-white/10 text-white/50 hover:text-white/80'
                 }`}
               >
-                {m === 'grid' ? 'Pile' : 'List'}
+                {m === 'gallery' ? 'Gallery' : m === 'list' ? 'List' : 'Pile'}
               </button>
             ))}
           </div>
@@ -918,14 +944,15 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
             {/* Photography & Film Showcase Grid */}
             {visualProjects.length > 0 && (
               <div className="pt-2">
+                {viewMode === 'pile' && (<>
                 <p
                   aria-hidden="true"
                   className={`font-hand text-lg md:text-xl text-white/70 mb-6 md:mb-10 -rotate-2 transition-opacity duration-500 ${
                     tidy ? 'opacity-0' : 'opacity-100'
                   }`}
                 >
-                  <span className="[@media(hover:none)]:hidden">scroll and they straighten up, or hover one. Looking for one? try List</span>
-                  <span className="hidden [@media(hover:none)]:inline">scroll and they straighten up, tap any to open, or try List</span>
+                  <span className="[@media(hover:none)]:hidden">scroll and they straighten up, or hover one. Looking for one? try Gallery</span>
+                  <span className="hidden [@media(hover:none)]:inline">scroll and they straighten up, tap any to open, or try Gallery</span>
                   <span className="text-thynkGreen"> ↓</span>
                 </p>
                 {compact && shake.state === 'denied' && (
@@ -945,10 +972,18 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                       : 'tilt or shake your phone'}
                   </button>
                 )}
-                <div className="relative grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8 gap-x-4 md:gap-x-6 gap-y-12 md:gap-y-16 items-start">
+                </>)}
+                <div
+                  className={
+                    viewMode === 'pile'
+                      ? 'relative grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8 gap-x-4 md:gap-x-6 gap-y-12 md:gap-y-16 items-start'
+                      : 'relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 grid-flow-row-dense gap-x-5 md:gap-x-6 gap-y-12 md:gap-y-14 items-start'
+                  }
+                >
                   {visualProjects.map((project, idx) => (
                     <ProjectCard
-                      key={`${project.slug}-${throwId}`}
+                      key={viewMode === 'pile' ? `${project.slug}-${throwId}` : project.slug}
+                      calm={viewMode !== 'pile'}
                       project={project}
                       index={idx}
                       onQuickView={setLightboxProject}
