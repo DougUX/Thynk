@@ -804,12 +804,13 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
   useEffect(() => {
     try {
       const v = sessionStorage.getItem('thynk-work-view');
-      if (v === 'list' || v === 'pile') setViewModeState(v);
+      if (v === 'list') setViewModeState(v);
     } catch (e) {}
   }, []);
   const setViewMode = (m) => {
     setViewModeState(m);
-    try { sessionStorage.setItem('thynk-work-view', m); } catch (e) {}
+    // Only List is remembered: the fun pile never becomes the default view.
+    try { sessionStorage.setItem('thynk-work-view', m === 'list' ? 'list' : 'gallery'); } catch (e) {}
   };
   const [lightboxProject, setLightboxProject] = useState<Project | null>(null);
   const [throwId, setThrowId] = useState(0);
@@ -918,7 +919,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                 {tidy ? 'Drop again ↓' : 'Tidy up'}
               </button>
             )}
-            {(['gallery', 'list', 'pile'] as const).map((m) => (
+            {(['gallery', 'list'] as const).map((m) => (
               <button
                 key={m}
                 type="button"
@@ -930,9 +931,25 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                     : 'border-white/10 text-white/50 hover:text-white/80'
                 }`}
               >
-                {m === 'gallery' ? 'Gallery' : m === 'list' ? 'List' : 'Pile'}
+                {m === 'gallery' ? 'Gallery' : 'List'}
               </button>
             ))}
+            {/* The scattered pile, just for fun. Never the default. */}
+            <button
+              type="button"
+              aria-pressed={viewMode === 'pile'}
+              onClick={() => {
+                if (viewMode === 'pile') return setViewMode('gallery');
+                setTidy(false);
+                setThrowId((n) => n + 1);
+                setViewMode('pile');
+              }}
+              className={`ml-3 pl-4 border-l border-white/15 font-hand text-[20px] leading-none transition-colors duration-300 ${
+                viewMode === 'pile' ? 'text-thynkGreen' : 'text-white/70 hover:text-thynkGreen'
+              }`}
+            >
+              {viewMode === 'pile' ? 'back to normal' : 'have some fun ✦'}
+            </button>
           </div>
         </div>
 
@@ -951,8 +968,8 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                     tidy ? 'opacity-0' : 'opacity-100'
                   }`}
                 >
-                  <span className="[@media(hover:none)]:hidden">scroll and they straighten up, or hover one. Looking for one? try Gallery</span>
-                  <span className="hidden [@media(hover:none)]:inline">scroll and they straighten up, tap any to open, or try Gallery</span>
+                  <span className="[@media(hover:none)]:hidden">scroll and they straighten up, or hover one. Looking for one? go back to normal</span>
+                  <span className="hidden [@media(hover:none)]:inline">scroll and they straighten up, tap any to open, or go back to normal</span>
                   <span className="text-thynkGreen"> ↓</span>
                 </p>
                 {compact && shake.state === 'denied' && (
