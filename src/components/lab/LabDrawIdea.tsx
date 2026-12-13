@@ -2,39 +2,38 @@
 'use client';
 
 /*
-  "Your turn": a sketch pad on the Lab where visitors draw an idea (serious or
-  not) and send it to the studio. The drawing goes to the PHP mailer as a JPEG
-  and lands in Doug's inbox as an image, with the visitor's email to reply to.
-  The pad is a bounded box, so on phones a finger draws inside it and the page
-  still scrolls everywhere else.
+  Send your idea (on the Lab hero): the button opens a full-screen drawing
+  area. Visitors draw (serious or not), press Done, then give their name and
+  email, and the drawing goes to the PHP mailer (kind = "idea") as a JPEG,
+  arriving in Doug's inbox as an image he can reply to.
 */
 
 import { useRef, useEffect, useState } from 'react';
-import { motion, useInView, AnimatePresence } from 'framer-motion';
-import Scribble, { HandNote } from './Scribble';
+import { createPortal } from 'react-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const EASE = [0.16, 1, 0.3, 1];
 const ENDPOINT =
   process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || 'https://mailer.thynk.uk/api-contact.php';
 
-// Drawing surface in its own units; the canvas is scaled to fit the box.
-const W = 1200;
-const H = 900;
 const BG = '#0b0b0d';
+const LONG_SIDE = 1400; // drawing resolution on the longer side of the pad
 const INK = [
   { c: '#FFFFFF', name: 'White pencil' },
   { c: '#03FFD1', name: 'Teal pencil' },
   { c: '#FF2D2D', name: 'Red pencil' },
 ];
 
-function paint(ctx, strokes) {
+function paint(ctx, size, strokes) {
+  const { w, h } = size;
   ctx.fillStyle = BG;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(0, 0, w, h);
   // Faint sketch-paper grid, so the sent image looks like the pad.
+  const g = Math.round(Math.max(w, h) / 24);
   ctx.strokeStyle = 'rgba(255,255,255,0.06)';
   ctx.lineWidth = 1;
-  for (let x = 60; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-  for (let y = 60; y < H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  for (let x = g; x < w; x += g) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+  for (let y = g; y < h; y += g) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   for (const s of strokes) drawStroke(ctx, s);
@@ -63,37 +62,57 @@ function drawStroke(ctx, s) {
   ctx.stroke();
 }
 
-export default function LabDrawIdea() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '0px 0px -10% 0px' });
+/* ── The full-screen drawing area ─────────────────────────────────────── */
+function IdeaPad({ onClose }) {
   const canvasRef = useRef(null);
+  const size = useRef({ w: 1200, h: 900 });
   const strokes = useRef([]);
   const live = useRef(null);
   const [ink, setInk] = useState(1);
-  const [count, setCount] = useState(0); // strokes drawn, drives the buttons
+  const [count, setCount] = useState(0);
+  const [step, setStep] = useState('draw'); // draw | details | sent
+  const [preview, setPreview] = useState('');
   const [form, setForm] = useState({ name: '', email: '', note: '' });
-  const [status, setStatus] = useState('idle'); // idle | sending | sent | error
+  const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  useEffect(() => setError(''), [form]);
 
+  // Lock the page behind, close on Escape.
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+
+  // Size the drawing to the pad's shape (portrait on phones, wide on desktop).
   useEffect(() => {
     const c = canvasRef.current;
     if (!c) return;
-    c.width = W;
-    c.height = H;
-    paint(c.getContext('2d'), strokes.current);
+    const r = c.getBoundingClientRect();
+    const k = LONG_SIDE / Math.max(r.width, r.height, 1);
+    size.current = { w: Math.round(r.width * k), h: Math.round(r.height * k) };
+    c.width = size.current.w;
+    c.height = size.current.h;
+    paint(c.getContext('2d'), size.current, strokes.current);
   }, []);
 
   const toPad = (e) => {
     const r = canvasRef.current.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
+    return {
+      x: ((e.clientX - r.left) / r.width) * size.current.w,
+      y: ((e.clientY - r.top) / r.height) * size.current.h,
+    };
   };
 
   const onDown = (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (status === 'sent') return;
     e.preventDefault();
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
-    const s = { color: INK[ink].c, width: 5, points: [toPad(e)] };
+    const s = { color: INK[ink].c, width: Math.max(4, LONG_SIDE / 280), points: [toPad(e)] };
     live.current = s;
     strokes.current.push(s);
     drawStroke(canvasRef.current.getContext('2d'), s);
@@ -119,49 +138,46 @@ export default function LabDrawIdea() {
   const onUp = () => {
     if (!live.current) return;
     live.current = null;
-    // Repaint smoothed once the stroke is finished.
-    paint(canvasRef.current.getContext('2d'), strokes.current);
+    paint(canvasRef.current.getContext('2d'), size.current, strokes.current);
     setCount(strokes.current.length);
   };
 
   const undo = () => {
     strokes.current.pop();
-    paint(canvasRef.current.getContext('2d'), strokes.current);
+    paint(canvasRef.current.getContext('2d'), size.current, strokes.current);
     setCount(strokes.current.length);
   };
 
   const clear = () => {
     strokes.current = [];
-    paint(canvasRef.current.getContext('2d'), strokes.current);
+    paint(canvasRef.current.getContext('2d'), size.current, strokes.current);
     setCount(0);
+  };
+
+  const done = () => {
+    if (!strokes.current.length) return;
+    setPreview(canvasRef.current.toDataURL('image/jpeg', 0.86));
+    setError('');
+    setStep('details');
   };
 
   const send = async (e) => {
     e.preventDefault();
-    if (status === 'sending') return;
-    if (!strokes.current.length) {
-      setError('Draw something first, even a squiggle.');
-      setStatus('error');
-      return;
-    }
-    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) {
-      setError('Add your email so we can reply.');
-      setStatus('error');
-      return;
-    }
-    setStatus('sending');
+    if (sending) return;
+    if (!form.name.trim()) return setError('What should we call you?');
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return setError('Add your email so we can reply.');
+    setSending(true);
     setError('');
-    const drawing = canvasRef.current.toDataURL('image/jpeg', 0.86);
     try {
       const res = await fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           kind: 'idea',
-          name: form.name.trim() || 'Lab visitor',
+          name: form.name.trim(),
           email: form.email.trim(),
           message: form.note.trim(),
-          drawing,
+          drawing: preview,
           _gotcha: e.currentTarget.elements?._gotcha?.value || '',
         }),
       });
@@ -169,99 +185,140 @@ export default function LabDrawIdea() {
         ? await res.json()
         : null;
       if (res.ok && data?.ok) {
-        setStatus('sent');
-        return;
+        setStep('sent');
+      } else {
+        setError(
+          res.status === 400 || res.status === 429
+            ? data?.error || 'Please check the form and try again.'
+            : 'Could not send it right now. Try again, or email doug@thynk.uk.'
+        );
       }
-      setError(
-        res.status === 400 || res.status === 429
-          ? data?.error || 'Please check the form and try again.'
-          : 'Could not send it right now. Try again, or email doug@thynk.uk.'
-      );
     } catch {
       setError('Could not send it right now. Check your connection and try again.');
     }
-    setStatus('error');
+    setSending(false);
   };
 
   const again = () => {
     clear();
     setForm((f) => ({ ...f, note: '' }));
-    setStatus('idle');
+    setStep('draw');
   };
 
   const field =
-    'w-full bg-transparent border-b border-white/25 focus:border-thynkGreen outline-none py-2 font-hand text-[22px] text-white placeholder:text-white/35 transition-colors duration-300';
+    'w-full bg-transparent border-b border-white/25 focus:border-thynkGreen outline-none py-2 font-hand text-[22px] text-white placeholder:text-white/40 transition-colors duration-300';
+  const tool =
+    'font-hand text-[22px] leading-none text-white/80 hover:text-thynkGreen disabled:text-white/30 transition-colors';
 
   return (
-    <section ref={ref} id="draw-your-idea" className="bg-black px-6 sm:px-8 md:px-16 pb-24 md:pb-40">
-      {/* Phones: copy, pad, form. Desktop: copy and form left, pad right. */}
-      <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] gap-x-16 gap-y-10 items-start">
-        {/* Copy */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-          transition={{ duration: 0.9, ease: EASE }}
-          className="order-1 lg:col-start-1 lg:row-start-1"
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Draw your idea"
+      className="fixed inset-0 z-[150] bg-black flex flex-col"
+      style={{ height: '100dvh' }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.3 }}
+    >
+      {/* Top bar */}
+      <div className="flex items-center justify-between gap-4 px-4 sm:px-8 md:px-14 py-4 md:py-5 border-b border-white/10">
+        <p className="font-hand text-thynkGreen text-[22px] md:text-[26px] leading-none">
+          {step === 'draw' ? 'draw your idea ✎' : step === 'details' ? 'nearly there' : 'sent ✓'}
+        </p>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="w-10 h-10 flex items-center justify-center border border-white/20 hover:border-thynkRed text-white hover:text-thynkRed text-lg transition-colors"
         >
-          <p className="w-fit bg-thynkRed text-black px-2.5 py-1 text-[10px] tracking-[0.4em] uppercase font-futura mb-8">
-            Your turn
-          </p>
-          <h2
-            className="font-futura font-bold text-white leading-[0.95]"
-            style={{ fontSize: 'clamp(2.2rem, 5vw, 5.5rem)' }}
-          >
-            DRAW YOUR <span className="whitespace-nowrap"><Scribble kind="circle" color="#03FFD1" width={3} delay={0.8}>IDEA</Scribble><span className="text-thynkRed">.</span></span>
-          </h2>
-          <p className="text-white/60 font-futura text-sm md:text-base leading-relaxed mt-6 max-w-md">
-            Serious or not. A bottle, a box, a thing that doesn&apos;t exist yet. Sketch it here and
-            send it to the studio, and we&apos;ll see what we can make of it.
-          </p>
-          <HandNote className="mt-6 text-[22px] -rotate-1" delay={1.4}>
-            stick figures welcome
-          </HandNote>
-        </motion.div>
+          ✕
+        </button>
+      </div>
 
-        {/* Form */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-          transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
-          className="order-3 lg:col-start-1 lg:row-start-2"
-        >
-
-          <AnimatePresence mode="wait">
-            {status === 'sent' ? (
-              <motion.div
-                key="sent"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className=""
-              >
-                <p className="font-hand text-thynkGreen text-[28px] leading-tight">
-                  got it! it&apos;s on Doug&apos;s desk now ✓
-                </p>
-                <p className="text-white/60 font-futura text-sm mt-3">
-                  We&apos;ll reply to {form.email}.
-                </p>
-                <button
-                  type="button"
-                  onClick={again}
-                  className="mt-6 px-5 py-3 border border-white/30 hover:border-thynkGreen hover:text-thynkGreen text-white font-futura text-[11px] tracking-[0.25em] uppercase transition-colors duration-300"
-                >
-                  Draw another
-                </button>
-              </motion.div>
-            ) : (
-              <motion.form
-                key="form"
-                onSubmit={send}
-                noValidate
+      {/* Drawing step (kept mounted so the drawing survives "keep drawing") */}
+      <div className={`flex-1 min-h-0 flex flex-col px-4 sm:px-8 md:px-14 py-4 md:py-6 ${step === 'draw' ? '' : 'hidden'}`}>
+        <div className="relative flex-1 min-h-0 border border-white/20">
+          <canvas
+            ref={canvasRef}
+            aria-label="Drawing area"
+            onPointerDown={onDown}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerCancel={onUp}
+            className="absolute inset-0 w-full h-full cursor-crosshair select-none"
+            style={{ touchAction: 'none' }}
+          />
+          <AnimatePresence>
+            {count === 0 && (
+              <motion.p
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="space-y-5 max-w-md"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-6 font-hand text-white/45 text-[24px] md:text-[32px] leading-snug"
               >
+                <span>draw anything here</span>
+                <span className="text-[18px] md:text-[22px] text-white/35">serious or not, stick figures welcome</span>
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <span className="flex items-center gap-1">
+              {INK.map((p, i) => (
+                <button
+                  key={p.c}
+                  type="button"
+                  onClick={() => setInk(i)}
+                  aria-label={p.name}
+                  aria-pressed={ink === i}
+                  className="w-9 h-9 flex items-center justify-center"
+                >
+                  <span
+                    className="block w-4 h-4 transition-transform duration-200"
+                    style={{
+                      background: p.c,
+                      transform: ink === i ? 'scale(1.2) rotate(45deg)' : 'scale(0.85)',
+                      outline: ink === i ? '1px solid rgba(255,255,255,0.6)' : 'none',
+                      outlineOffset: 3,
+                    }}
+                  />
+                </button>
+              ))}
+            </span>
+            <button type="button" onClick={undo} disabled={!count} className={tool}>undo</button>
+            <button type="button" onClick={clear} disabled={!count} className={tool}>rub it out</button>
+          </div>
+          <button
+            type="button"
+            onClick={done}
+            disabled={!count}
+            className="inline-flex items-center gap-3 px-7 py-3.5 border border-thynkGreen text-thynkGreen hover:bg-thynkGreen hover:text-black disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-thynkGreen font-futura text-xs tracking-[0.25em] uppercase transition-colors duration-300"
+          >
+            <span>Done</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Details / sent */}
+      {step !== 'draw' && (
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 sm:px-8 md:px-14 py-6 md:py-10">
+          <div className="max-w-4xl mx-auto grid grid-cols-[minmax(0,1fr)] md:grid-cols-2 gap-8 md:gap-12 items-start">
+            <img
+              src={preview}
+              alt="Your drawing"
+              className="w-full max-h-[34vh] md:max-h-[60vh] object-contain border border-white/20 bg-[#0b0b0d] -rotate-1"
+            />
+            {step === 'details' ? (
+              <form onSubmit={send} noValidate className="space-y-5">
+                <h3 className="font-futura font-bold text-white text-3xl md:text-4xl leading-none">
+                  WHO&apos;S IT FROM<span className="text-thynkRed">?</span>
+                </h3>
                 <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
                 <label className="block">
                   <span className="sr-only">Your name</span>
@@ -280,7 +337,6 @@ export default function LabDrawIdea() {
                     type="email"
                     placeholder="your email (so we can reply)"
                     autoComplete="email"
-                    required
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                   />
@@ -295,98 +351,68 @@ export default function LabDrawIdea() {
                     onChange={(e) => setForm({ ...form, note: e.target.value })}
                   />
                 </label>
-                {status === 'error' && error && (
-                  <p role="alert" className="font-futura text-sm text-thynkRed">{error}</p>
-                )}
-                <button
-                  type="submit"
-                  disabled={status === 'sending'}
-                  className="inline-flex items-center gap-3 px-7 py-3.5 border border-thynkGreen text-thynkGreen hover:bg-thynkGreen hover:text-black disabled:opacity-60 font-futura text-xs tracking-[0.25em] uppercase transition-colors duration-300"
-                >
-                  <span>{status === 'sending' ? 'Sending…' : 'Send my idea'}</span>
-                  <span aria-hidden="true">→</span>
-                </button>
-              </motion.form>
+                {error && <p role="alert" className="font-futura text-sm text-thynkRed">{error}</p>}
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-2">
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className="inline-flex items-center gap-3 px-7 py-3.5 border border-thynkGreen text-thynkGreen hover:bg-thynkGreen hover:text-black disabled:opacity-60 font-futura text-xs tracking-[0.25em] uppercase transition-colors duration-300"
+                  >
+                    <span>{sending ? 'Sending…' : 'Send my idea'}</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
+                  <button type="button" onClick={() => setStep('draw')} className={tool}>
+                    ← keep drawing
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div>
+                <p className="font-hand text-thynkGreen text-[30px] leading-tight">
+                  got it! it&apos;s on Doug&apos;s desk now ✓
+                </p>
+                <p className="text-white/60 font-futura text-sm mt-3">We&apos;ll reply to {form.email}.</p>
+                <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+                  <button
+                    type="button"
+                    onClick={again}
+                    className="px-6 py-3 border border-white/30 hover:border-thynkGreen hover:text-thynkGreen text-white font-futura text-[11px] tracking-[0.25em] uppercase transition-colors duration-300"
+                  >
+                    Draw another
+                  </button>
+                  <button type="button" onClick={onClose} className={tool}>close</button>
+                </div>
+              </div>
             )}
-          </AnimatePresence>
-        </motion.div>
-
-        {/* Pad */}
-        <motion.div
-          initial={{ opacity: 0, y: 30, rotate: 1.2 }}
-          animate={inView ? { opacity: 1, y: 0, rotate: 0 } : { opacity: 0, y: 30, rotate: 1.2 }}
-          transition={{ duration: 1, ease: EASE, delay: 0.15 }}
-          className="order-2 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-28"
-        >
-          <div className="relative border border-white/20">
-            <canvas
-              ref={canvasRef}
-              aria-label="Drawing pad: draw your idea here"
-              role="img"
-              onPointerDown={onDown}
-              onPointerMove={onMove}
-              onPointerUp={onUp}
-              onPointerCancel={onUp}
-              className="block w-full aspect-[4/3] cursor-crosshair select-none"
-              style={{ touchAction: 'none' }}
-            />
-            <AnimatePresence>
-              {count === 0 && status !== 'sent' && (
-                <motion.p
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 flex items-center justify-center font-hand text-white/45 text-[24px] md:text-[30px]"
-                >
-                  draw here ✎
-                </motion.p>
-              )}
-            </AnimatePresence>
           </div>
+        </div>
+      )}
+    </motion.div>
+  );
+}
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <span className="flex items-center gap-2">
-              {INK.map((p, i) => (
-                <button
-                  key={p.c}
-                  type="button"
-                  onClick={() => setInk(i)}
-                  aria-label={p.name}
-                  aria-pressed={ink === i}
-                  className="w-8 h-8 flex items-center justify-center"
-                >
-                  <span
-                    className="block w-4 h-4 transition-transform duration-200"
-                    style={{
-                      background: p.c,
-                      transform: ink === i ? 'scale(1.2) rotate(45deg)' : 'scale(0.85)',
-                      outline: ink === i ? '1px solid rgba(255,255,255,0.6)' : 'none',
-                      outlineOffset: 3,
-                    }}
-                  />
-                </button>
-              ))}
-            </span>
-            <button
-              type="button"
-              onClick={undo}
-              disabled={!count || status === 'sent'}
-              className="font-hand text-[22px] text-white/80 hover:text-thynkGreen disabled:text-white/30 transition-colors"
-            >
-              undo
-            </button>
-            <button
-              type="button"
-              onClick={clear}
-              disabled={!count || status === 'sent'}
-              className="font-hand text-[22px] text-white/80 hover:text-thynkGreen disabled:text-white/30 transition-colors"
-            >
-              rub it out
-            </button>
-          </div>
-        </motion.div>
-      </div>
-    </section>
+/* ── The button that opens the pad (used on the Lab hero) ───────────── */
+export function SendIdeaButton({ className = '' }) {
+  const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={`inline-flex items-center gap-3 px-7 py-3.5 md:px-8 md:py-4 border border-thynkGreen bg-black/40 backdrop-blur-sm text-thynkGreen hover:bg-thynkGreen hover:text-black font-futura text-xs md:text-sm tracking-[0.25em] uppercase transition-colors duration-300 ${className}`}
+      >
+        <span>Send your idea</span>
+        <span aria-hidden="true">✎</span>
+      </button>
+      {/* Portalled to <body> so no transformed ancestor can trap the fixed layer. */}
+      {mounted &&
+        createPortal(
+          <AnimatePresence>{open && <IdeaPad onClose={() => setOpen(false)} />}</AnimatePresence>,
+          document.body
+        )}
+    </>
   );
 }

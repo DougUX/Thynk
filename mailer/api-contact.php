@@ -216,11 +216,12 @@ function thynk_address($name, $email) {
 function thynk_send($to, $subject, $html, $text, $replyTo = null, $image = null) {
   $boundary = 'thynk_' . bin2hex(random_bytes(12));
   $outer = 'thynk_rel_' . bin2hex(random_bytes(12));
+  $mixed = 'thynk_mix_' . bin2hex(random_bytes(12));
   $domain = substr(strrchr(FROM_ADDRESS, '@'), 1);
   $headers = [
     'MIME-Version: 1.0',
     $image
-      ? 'Content-Type: multipart/related; type="multipart/alternative"; boundary="' . $outer . '"'
+      ? 'Content-Type: multipart/mixed; boundary="' . $mixed . '"'
       : 'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
     'From: ' . thynk_address(FROM_NAME, FROM_ADDRESS),
     'Date: ' . date('r'),
@@ -234,16 +235,27 @@ function thynk_send($to, $subject, $html, $text, $replyTo = null, $image = null)
          . chunk_split(base64_encode($html)) . "\r\n";
   $body .= "--{$boundary}--\r\n";
 
-  // With an image: the text/html pair sits inside multipart/related, next to
-  // the picture, which the HTML shows through cid: and clients offer to save.
+  // With an image: belt and braces, because some mail apps drop or hide
+  // inline (cid:) pictures. multipart/mixed holds
+  //   1. multipart/related: the text/html pair + the picture the HTML shows
+  //      through cid:, and
+  //   2. the same picture again as a plain attachment, which every client
+  //      lists and lets you open or save.
   if ($image) {
-    $body = "--{$outer}\r\nContent-Type: multipart/alternative; boundary=\"{$boundary}\"\r\n\r\n" . $body . "\r\n"
-          . "--{$outer}\r\nContent-Type: {$image['mime']}; name=\"{$image['name']}\"\r\n"
+    $b64 = chunk_split(base64_encode($image['data']));
+    $related = "--{$outer}\r\nContent-Type: multipart/alternative; boundary=\"{$boundary}\"\r\n\r\n" . $body . "\r\n"
+             . "--{$outer}\r\nContent-Type: {$image['mime']}\r\n"
+             . "Content-Transfer-Encoding: base64\r\n"
+             . "Content-ID: <{$image['cid']}>\r\n"
+             . "Content-Disposition: inline\r\n\r\n"
+             . $b64 . "\r\n"
+             . "--{$outer}--\r\n";
+    $body = "--{$mixed}\r\nContent-Type: multipart/related; type=\"multipart/alternative\"; boundary=\"{$outer}\"\r\n\r\n" . $related . "\r\n"
+          . "--{$mixed}\r\nContent-Type: {$image['mime']}; name=\"{$image['name']}\"\r\n"
           . "Content-Transfer-Encoding: base64\r\n"
-          . "Content-ID: <{$image['cid']}>\r\n"
-          . "Content-Disposition: inline; filename=\"{$image['name']}\"\r\n\r\n"
-          . chunk_split(base64_encode($image['data'])) . "\r\n"
-          . "--{$outer}--\r\n";
+          . "Content-Disposition: attachment; filename=\"{$image['name']}\"\r\n\r\n"
+          . $b64 . "\r\n"
+          . "--{$mixed}--\r\n";
   }
 
   $encSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
