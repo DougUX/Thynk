@@ -13,8 +13,9 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const EASE = [0.16, 1, 0.3, 1];
+// Its own endpoint, separate from the contact form's api-contact.php.
 const ENDPOINT =
-  process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || 'https://mailer.thynk.uk/api-contact.php';
+  process.env.NEXT_PUBLIC_IDEA_ENDPOINT || 'https://mailer.thynk.uk/api-idea.php';
 
 const BG = '#0b0b0d';
 const LONG_SIDE = 1400; // drawing resolution on the longer side of the pad
