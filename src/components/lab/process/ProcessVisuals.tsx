@@ -47,7 +47,8 @@ export function StoryVisual() {
       {/* Moodboard */}
       <div className="mt-14 grid grid-cols-2 gap-3 md:gap-5">
         <RevealImage
-          src={`${P}/story-sea.jpg`}
+          src={`${P}/night-tide-poster.jpg`}
+          video={`${P}/night-tide.mp4`}
           alt="Mist drifting over a dark sea at night under the stars"
           label="Ref 01 · Night tide"
           className="col-span-2 aspect-[16/9]"
