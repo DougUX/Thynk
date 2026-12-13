@@ -2,7 +2,7 @@
 'use client';
 
 /*
-  "Your turn" on the Lab: a Send your idea button opens a full-screen drawing
+  Send your idea (on the Lab hero): the button opens a full-screen drawing
   area. Visitors draw (serious or not), press Done, then give their name and
   email, and the drawing goes to the PHP mailer (kind = "idea") as a JPEG,
   arriving in Doug's inbox as an image he can reply to.
@@ -10,8 +10,7 @@
 
 import { useRef, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, useInView, AnimatePresence } from 'framer-motion';
-import Scribble, { HandNote } from './Scribble';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const EASE = [0.16, 1, 0.3, 1];
 const ENDPOINT =
@@ -392,57 +391,28 @@ function IdeaPad({ onClose }) {
   );
 }
 
-/* ── The section on the page: copy + the Send your idea button ────────── */
-export default function LabDrawIdea() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '0px 0px -10% 0px' });
+/* ── The button that opens the pad (used on the Lab hero) ───────────── */
+export function SendIdeaButton({ className = '' }) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
   return (
-    <section ref={ref} id="send-your-idea" className="bg-black px-6 sm:px-8 md:px-16 pb-24 md:pb-40">
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-        transition={{ duration: 0.9, ease: EASE }}
-        className="max-w-3xl"
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={`inline-flex items-center gap-3 px-7 py-3.5 md:px-8 md:py-4 border border-thynkGreen bg-black/40 backdrop-blur-sm text-thynkGreen hover:bg-thynkGreen hover:text-black font-futura text-xs md:text-sm tracking-[0.25em] uppercase transition-colors duration-300 ${className}`}
       >
-        <p className="w-fit bg-thynkRed text-black px-2.5 py-1 text-[10px] tracking-[0.4em] uppercase font-futura mb-8">
-          Your turn
-        </p>
-        <h2
-          className="font-futura font-bold text-white leading-[0.95]"
-          style={{ fontSize: 'clamp(2.2rem, 5vw, 5.5rem)' }}
-        >
-          GOT AN <span className="whitespace-nowrap"><Scribble kind="circle" color="#03FFD1" width={3} delay={0.8}>IDEA</Scribble><span className="text-thynkRed">?</span></span>
-        </h2>
-        <p className="text-white/60 font-futura text-sm md:text-base leading-relaxed mt-6 max-w-md">
-          Serious or not. A bottle, a box, a thing that doesn&apos;t exist yet. Draw it and send it
-          to the studio, and we&apos;ll see what we can make of it.
-        </p>
-
-        <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            className="inline-flex items-center gap-3 px-8 py-4 border border-thynkGreen bg-thynkGreen/10 text-thynkGreen hover:bg-thynkGreen hover:text-black font-futura text-xs md:text-sm tracking-[0.25em] uppercase transition-colors duration-300"
-          >
-            <span>Send your idea</span>
-            <span aria-hidden="true">✎</span>
-          </button>
-          <HandNote className="text-[22px] -rotate-2" delay={1.2}>
-            it opens a drawing pad
-          </HandNote>
-        </div>
-      </motion.div>
-
+        <span>Send your idea</span>
+        <span aria-hidden="true">✎</span>
+      </button>
       {/* Portalled to <body> so no transformed ancestor can trap the fixed layer. */}
       {mounted &&
         createPortal(
           <AnimatePresence>{open && <IdeaPad onClose={() => setOpen(false)} />}</AnimatePresence>,
           document.body
         )}
-    </section>
+    </>
   );
 }

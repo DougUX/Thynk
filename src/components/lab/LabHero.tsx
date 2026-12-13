@@ -10,6 +10,7 @@
 import { useRef, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import Scribble from './Scribble';
+import { SendIdeaButton } from './LabDrawIdea';
 
 const EASE = [0.16, 1, 0.3, 1];
 
@@ -142,6 +143,19 @@ export default function LabHero() {
             Not everything starts with an answer.
             <span className="block">Sometimes it starts with a line.</span>
           </p>
+        </motion.div>
+
+        {/* Got an idea? Send it: opens the drawing pad */}
+        <motion.div
+          className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3 pointer-events-auto w-fit"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: EASE, delay: 0.8 }}
+        >
+          <SendIdeaButton />
+          <span className="font-hand text-thynkGreen text-[22px] leading-none -rotate-2">
+            got an idea? draw it, send it
+          </span>
         </motion.div>
 
       </div>
