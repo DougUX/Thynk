@@ -17,7 +17,7 @@ export default function AboutHero() {
   return (
     <section
       ref={ref}
-      className="min-h-[100svh] flex flex-col justify-end px-8 md:px-16 pb-24 md:pb-32 pt-40"
+      className="min-h-[100svh] flex flex-col justify-end px-8 md:px-16 pb-10 md:pb-14 pt-40"
     >
       {/* Label */}
       <motion.p

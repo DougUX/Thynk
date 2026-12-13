@@ -15,7 +15,7 @@ export default function AboutIntro() {
   });
 
   return (
-    <section ref={ref} className="py-32 md:py-40 px-8 md:px-16">
+    <section ref={ref} className="pt-10 md:pt-14 pb-32 md:pb-40 px-8 md:px-16">
       <div className="max-w-3xl">
         <motion.p
           className="text-white font-futura font-bold leading-tight"
